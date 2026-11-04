@@ -1,0 +1,2181 @@
+[
+  {
+    "id": "student-1",
+    "initials": "MN",
+    "name": "Meera Nair",
+    "rollNo": "22BCA041",
+    "course": "BCA · Semester 4",
+    "email": "meera.nair@university.edu",
+    "phone": "+91 98765 43210",
+    "reason": "Attendance dropped to 62%",
+    "tone": "risk",
+    "tag": "Attendance",
+    "status": "needs_attention",
+    "currentClass": {
+      "name": "Data Structures Lab",
+      "time": "10:00 AM - 12:00 PM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 10:00 AM",
+        "title": "Database Management Systems",
+        "type": "class"
+      },
+      {
+        "time": "10:00 - 12:00 PM",
+        "title": "Data Structures Lab",
+        "type": "class"
+      },
+      {
+        "time": "12:00 - 01:00 PM",
+        "title": "Lunch Break",
+        "type": "free",
+        "recommended": true
+      },
+      {
+        "time": "01:00 - 02:30 PM",
+        "title": "Operating Systems Lecture",
+        "type": "class"
+      },
+      {
+        "time": "02:30 - 03:00 PM",
+        "title": "Afternoon Tea / Free Window",
+        "type": "free",
+        "recommended": true
+      },
+      {
+        "time": "03:00 - 04:00 PM",
+        "title": "Web Technologies Seminar",
+        "type": "class"
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 86
+      },
+      {
+        "week": "W2",
+        "pct": 82
+      },
+      {
+        "week": "W3",
+        "pct": 79
+      },
+      {
+        "week": "W4",
+        "pct": 71
+      },
+      {
+        "week": "W5",
+        "pct": 65
+      },
+      {
+        "week": "W6",
+        "pct": 62
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Binary Trees & Graphs Lab File",
+        "deadline": "Sep 16",
+        "status": "missed"
+      },
+      {
+        "title": "SQL Joins & Normalization Worksheet",
+        "deadline": "Sep 12",
+        "status": "submitted"
+      },
+      {
+        "title": "Process Scheduling Algorithm Code",
+        "deadline": "Sep 24",
+        "status": "pending"
+      }
+    ],
+    "notes": [
+      {
+        "id": "note-1",
+        "author": "Arjun Kumar",
+        "date": "Sep 11, 2026",
+        "text": "Missed morning sessions this week due to commute issue."
+      }
+    ]
+  },
+  {
+    "id": "student-2",
+    "initials": "RS",
+    "name": "Rohan Shah",
+    "rollNo": "22BCA018",
+    "course": "BCA · Semester 4",
+    "email": "rohan.shah@university.edu",
+    "phone": "+91 98451 12345",
+    "reason": "Missed 2 assignments",
+    "tone": "warning",
+    "tag": "Academics",
+    "status": "needs_attention",
+    "currentClass": {
+      "name": "Computer Networks",
+      "time": "11:00 AM - 12:30 PM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "09:30 - 11:00 AM",
+        "title": "OOP in Java",
+        "type": "class"
+      },
+      {
+        "time": "11:00 - 12:30 PM",
+        "title": "Computer Networks",
+        "type": "class"
+      },
+      {
+        "time": "12:30 - 01:30 PM",
+        "title": "Lunch Break",
+        "type": "free",
+        "recommended": true
+      },
+      {
+        "time": "01:30 - 03:00 PM",
+        "title": "Software Engineering",
+        "type": "class"
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 90
+      },
+      {
+        "week": "W2",
+        "pct": 88
+      },
+      {
+        "week": "W3",
+        "pct": 84
+      },
+      {
+        "week": "W4",
+        "pct": 85
+      },
+      {
+        "week": "W5",
+        "pct": 80
+      },
+      {
+        "week": "W6",
+        "pct": 78
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Socket Programming Client-Server Code",
+        "deadline": "Sep 14",
+        "status": "missed"
+      },
+      {
+        "title": "Agile Sprint Estimation Report",
+        "deadline": "Sep 17",
+        "status": "missed"
+      }
+    ],
+    "notes": [
+      {
+        "id": "note-2",
+        "author": "Arjun Kumar",
+        "date": "Sep 15, 2026",
+        "text": "Struggling with multi-threading sockets in Java."
+      }
+    ]
+  },
+  {
+    "id": "student-3",
+    "initials": "AP",
+    "name": "Aarav Patel",
+    "rollNo": "22BCA059",
+    "course": "BCA · Semester 4",
+    "email": "aarav.patel@university.edu",
+    "phone": "+91 97123 78901",
+    "reason": "No activity for 8 days",
+    "tone": "inactive",
+    "tag": "Engagement",
+    "status": "needs_attention",
+    "currentClass": {
+      "name": "None (Free Hour)",
+      "time": "Free until 01:30 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 10:30 AM",
+        "title": "Discrete Mathematics",
+        "type": "class"
+      },
+      {
+        "time": "10:30 - 01:30 PM",
+        "title": "Free Period & Lunch",
+        "type": "free",
+        "recommended": true
+      },
+      {
+        "time": "01:30 - 03:00 PM",
+        "title": "Cloud Fundamentals",
+        "type": "class"
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 95
+      },
+      {
+        "week": "W2",
+        "pct": 92
+      },
+      {
+        "week": "W3",
+        "pct": 89
+      },
+      {
+        "week": "W4",
+        "pct": 85
+      },
+      {
+        "week": "W5",
+        "pct": 76
+      },
+      {
+        "week": "W6",
+        "pct": 70
+      }
+    ],
+    "assignments": [
+      {
+        "title": "AWS EC2 Deployment Lab",
+        "deadline": "Sep 18",
+        "status": "missed"
+      }
+    ],
+    "notes": [
+      {
+        "id": "note-3",
+        "author": "Arjun Kumar",
+        "date": "Sep 12, 2026",
+        "text": "No portal logins recorded for 8 consecutive days."
+      }
+    ]
+  },
+  {
+    "id": "student-4",
+    "initials": "SK",
+    "name": "Sara Khan",
+    "rollNo": "22BCA012",
+    "course": "BCA · Semester 4",
+    "email": "sara.khan@university.edu",
+    "phone": "+91 99234 56789",
+    "reason": "Requested a career discussion",
+    "tone": "info",
+    "tag": "Request",
+    "status": "needs_attention",
+    "currentClass": {
+      "name": "None (Free Hour)",
+      "time": "Free until 02:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 11:30 AM",
+        "title": "Full-Stack Development",
+        "type": "class"
+      },
+      {
+        "time": "11:30 - 02:00 PM",
+        "title": "Free Block & Lunch",
+        "type": "free",
+        "recommended": true
+      },
+      {
+        "time": "02:00 - 03:30 PM",
+        "title": "UI/UX Design Studio",
+        "type": "class"
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 94
+      },
+      {
+        "week": "W2",
+        "pct": 96
+      },
+      {
+        "week": "W3",
+        "pct": 92
+      },
+      {
+        "week": "W4",
+        "pct": 90
+      },
+      {
+        "week": "W5",
+        "pct": 91
+      },
+      {
+        "week": "W6",
+        "pct": 89
+      }
+    ],
+    "assignments": [
+      {
+        "title": "React Portfolio Submission",
+        "deadline": "Sep 14",
+        "status": "submitted"
+      }
+    ],
+    "notes": [
+      {
+        "id": "note-4",
+        "author": "Arjun Kumar",
+        "date": "Sep 16, 2026",
+        "text": "Seeking guidance for Summer 2027 frontend internships."
+      }
+    ]
+  },
+  {
+    "id": "student-5",
+    "initials": "AV",
+    "name": "Aakash Verma",
+    "rollNo": "22BCA011",
+    "course": "BCA · Semester 4",
+    "email": "aakash.verma@university.edu",
+    "phone": "+91 98111 22334",
+    "reason": "Attendance dropped to 68%",
+    "tone": "risk",
+    "tag": "Attendance",
+    "status": "needs_attention",
+    "currentClass": {
+      "name": "Data Structures Lab",
+      "time": "10:00 - 12:00 PM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 12:00 PM",
+        "title": "Data Structures Lab",
+        "type": "class"
+      },
+      {
+        "time": "12:00 - 01:30 PM",
+        "title": "Lunch & Open Hour",
+        "type": "free",
+        "recommended": true
+      },
+      {
+        "time": "01:30 - 03:00 PM",
+        "title": "Operating Systems",
+        "type": "class"
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 85
+      },
+      {
+        "week": "W2",
+        "pct": 80
+      },
+      {
+        "week": "W3",
+        "pct": 75
+      },
+      {
+        "week": "W4",
+        "pct": 72
+      },
+      {
+        "week": "W5",
+        "pct": 70
+      },
+      {
+        "week": "W6",
+        "pct": 68
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Linux Bash Scripts",
+        "deadline": "Sep 15",
+        "status": "missed"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-6",
+    "initials": "DS",
+    "name": "Divya Sharma",
+    "rollNo": "22BCA024",
+    "course": "BCA · Semester 4",
+    "email": "divya.sharma@university.edu",
+    "phone": "+91 98222 33445",
+    "reason": "Missed OS Project Milestone",
+    "tone": "warning",
+    "tag": "Academics",
+    "status": "needs_attention",
+    "currentClass": {
+      "name": "Operating Systems",
+      "time": "01:30 - 03:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 11:00 AM",
+        "title": "Database Systems",
+        "type": "class"
+      },
+      {
+        "time": "11:00 - 01:30 PM",
+        "title": "Library Study",
+        "type": "free",
+        "recommended": true
+      },
+      {
+        "time": "01:30 - 03:00 PM",
+        "title": "Operating Systems",
+        "type": "class"
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 88
+      },
+      {
+        "week": "W2",
+        "pct": 86
+      },
+      {
+        "week": "W3",
+        "pct": 89
+      },
+      {
+        "week": "W4",
+        "pct": 87
+      },
+      {
+        "week": "W5",
+        "pct": 90
+      },
+      {
+        "week": "W6",
+        "pct": 88
+      }
+    ],
+    "assignments": [
+      {
+        "title": "OS Kernel Compilation File",
+        "deadline": "Sep 18",
+        "status": "missed"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-7",
+    "initials": "KM",
+    "name": "Karan Malhotra",
+    "rollNo": "23BCA005",
+    "course": "BCA · Semester 2",
+    "email": "karan.malhotra@university.edu",
+    "phone": "+91 98333 44556",
+    "reason": "Portal inactivity for 6 days",
+    "tone": "inactive",
+    "tag": "Engagement",
+    "status": "needs_attention",
+    "currentClass": {
+      "name": "None (Free Window)",
+      "time": "Free until 02:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 11:00 AM",
+        "title": "C++ Programming Lab",
+        "type": "class"
+      },
+      {
+        "time": "11:00 - 02:00 PM",
+        "title": "Free Period & Lunch",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 86
+      },
+      {
+        "week": "W2",
+        "pct": 84
+      },
+      {
+        "week": "W3",
+        "pct": 85
+      },
+      {
+        "week": "W4",
+        "pct": 78
+      },
+      {
+        "week": "W5",
+        "pct": 72
+      },
+      {
+        "week": "W6",
+        "pct": 69
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Pointers & Dynamic Memory",
+        "deadline": "Sep 16",
+        "status": "missed"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-8",
+    "initials": "NI",
+    "name": "Neha Iyer",
+    "rollNo": "23BCA019",
+    "course": "BCA · Semester 2",
+    "email": "neha.iyer@university.edu",
+    "phone": "+91 98444 55667",
+    "reason": "Requested guidance on Data Science minor",
+    "tone": "info",
+    "tag": "Request",
+    "status": "needs_attention",
+    "currentClass": {
+      "name": "Data Structures Foundations",
+      "time": "02:00 - 03:30 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 12:00 PM",
+        "title": "Computer Architecture",
+        "type": "class"
+      },
+      {
+        "time": "12:00 - 02:00 PM",
+        "title": "Lunch Break",
+        "type": "free",
+        "recommended": true
+      },
+      {
+        "time": "02:00 - 03:30 PM",
+        "title": "Data Structures Foundations",
+        "type": "class"
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 96
+      },
+      {
+        "week": "W2",
+        "pct": 95
+      },
+      {
+        "week": "W3",
+        "pct": 93
+      },
+      {
+        "week": "W4",
+        "pct": 94
+      },
+      {
+        "week": "W5",
+        "pct": 95
+      },
+      {
+        "week": "W6",
+        "pct": 94
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Boolean Algebra Worksheet",
+        "deadline": "Sep 14",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-9",
+    "initials": "AR",
+    "name": "Ananya Rao",
+    "rollNo": "22BCA003",
+    "course": "BCA · Semester 4",
+    "email": "ananya.rao@university.edu",
+    "phone": "+91 98555 11223",
+    "reason": "On track · 96% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "None (Free Slot)",
+      "time": "Free until 03:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "11:00 - 01:00 PM",
+        "title": "Database Lab",
+        "type": "class"
+      },
+      {
+        "time": "01:00 - 03:00 PM",
+        "title": "Free Slot",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 98
+      },
+      {
+        "week": "W2",
+        "pct": 96
+      },
+      {
+        "week": "W3",
+        "pct": 95
+      },
+      {
+        "week": "W4",
+        "pct": 97
+      },
+      {
+        "week": "W5",
+        "pct": 96
+      },
+      {
+        "week": "W6",
+        "pct": 96
+      }
+    ],
+    "assignments": [
+      {
+        "title": "ER Diagram Project",
+        "deadline": "Sep 18",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-10",
+    "initials": "CJ",
+    "name": "Chirag Joshi",
+    "rollNo": "22BCA008",
+    "course": "BCA · Semester 4",
+    "email": "chirag.joshi@university.edu",
+    "phone": "+91 98666 22334",
+    "reason": "On track · 91% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Web Technologies",
+      "time": "10:00 - 11:30 AM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 11:30 AM",
+        "title": "Web Technologies",
+        "type": "class"
+      },
+      {
+        "time": "11:30 - 01:00 PM",
+        "title": "Free Hour",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 90
+      },
+      {
+        "week": "W2",
+        "pct": 92
+      },
+      {
+        "week": "W3",
+        "pct": 91
+      },
+      {
+        "week": "W4",
+        "pct": 89
+      },
+      {
+        "week": "W5",
+        "pct": 93
+      },
+      {
+        "week": "W6",
+        "pct": 91
+      }
+    ],
+    "assignments": [
+      {
+        "title": "CSS Flexbox Grid Layout",
+        "deadline": "Sep 17",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-11",
+    "initials": "DJ",
+    "name": "Deepa Joseph",
+    "rollNo": "22BCA015",
+    "course": "BCA · Semester 4",
+    "email": "deepa.joseph@university.edu",
+    "phone": "+91 98777 33445",
+    "reason": "On track · 87% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Software Testing",
+      "time": "02:00 - 03:30 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 11:00 AM",
+        "title": "C++ Lab",
+        "type": "class"
+      },
+      {
+        "time": "11:00 - 02:00 PM",
+        "title": "Lunch & Reading",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 88
+      },
+      {
+        "week": "W2",
+        "pct": 87
+      },
+      {
+        "week": "W3",
+        "pct": 85
+      },
+      {
+        "week": "W4",
+        "pct": 86
+      },
+      {
+        "week": "W5",
+        "pct": 88
+      },
+      {
+        "week": "W6",
+        "pct": 87
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Unit Testing JUnit Suite",
+        "deadline": "Sep 19",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-12",
+    "initials": "FK",
+    "name": "Farhan Kazi",
+    "rollNo": "22BCA021",
+    "course": "BCA · Semester 4",
+    "email": "farhan.kazi@university.edu",
+    "phone": "+91 98888 44556",
+    "reason": "On track · 93% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "None (Free Window)",
+      "time": "Free until 02:30 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 11:30 AM",
+        "title": "Cloud Computing",
+        "type": "class"
+      },
+      {
+        "time": "11:30 - 02:30 PM",
+        "title": "Free Slot & Lunch",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 95
+      },
+      {
+        "week": "W2",
+        "pct": 94
+      },
+      {
+        "week": "W3",
+        "pct": 92
+      },
+      {
+        "week": "W4",
+        "pct": 91
+      },
+      {
+        "week": "W5",
+        "pct": 93
+      },
+      {
+        "week": "W6",
+        "pct": 93
+      }
+    ],
+    "assignments": [
+      {
+        "title": "AWS S3 Bucket Setup",
+        "deadline": "Sep 16",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-13",
+    "initials": "GG",
+    "name": "Gautam Gupta",
+    "rollNo": "22BCA027",
+    "course": "BCA · Semester 4",
+    "email": "gautam.gupta@university.edu",
+    "phone": "+91 98999 55667",
+    "reason": "On track · 89% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Operating Systems",
+      "time": "11:30 - 01:00 PM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "11:30 - 01:00 PM",
+        "title": "Operating Systems",
+        "type": "class"
+      },
+      {
+        "time": "01:00 - 02:30 PM",
+        "title": "Lunch & Break",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 91
+      },
+      {
+        "week": "W2",
+        "pct": 90
+      },
+      {
+        "week": "W3",
+        "pct": 88
+      },
+      {
+        "week": "W4",
+        "pct": 89
+      },
+      {
+        "week": "W5",
+        "pct": 88
+      },
+      {
+        "week": "W6",
+        "pct": 89
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Process Synchronization File",
+        "deadline": "Sep 20",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-14",
+    "initials": "HS",
+    "name": "Harshita Sen",
+    "rollNo": "22BCA033",
+    "course": "BCA · Semester 4",
+    "email": "harshita.sen@university.edu",
+    "phone": "+91 98123 66778",
+    "reason": "On track · 95% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "None (Free Window)",
+      "time": "Free until 03:30 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 10:30 AM",
+        "title": "DBMS Architecture",
+        "type": "class"
+      },
+      {
+        "time": "10:30 - 01:00 PM",
+        "title": "Open Lab",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 97
+      },
+      {
+        "week": "W2",
+        "pct": 96
+      },
+      {
+        "week": "W3",
+        "pct": 94
+      },
+      {
+        "week": "W4",
+        "pct": 95
+      },
+      {
+        "week": "W5",
+        "pct": 96
+      },
+      {
+        "week": "W6",
+        "pct": 95
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Relational Algebra Queries",
+        "deadline": "Sep 15",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-15",
+    "initials": "IB",
+    "name": "Ishaan Bhatia",
+    "rollNo": "22BCA039",
+    "course": "BCA · Semester 4",
+    "email": "ishaan.bhatia@university.edu",
+    "phone": "+91 98234 77889",
+    "reason": "On track · 86% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Computer Networks Lab",
+      "time": "01:30 - 03:30 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "10:30 - 12:00 PM",
+        "title": "Software Engineering",
+        "type": "class"
+      },
+      {
+        "time": "12:00 - 01:30 PM",
+        "title": "Lunch Break",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 87
+      },
+      {
+        "week": "W2",
+        "pct": 88
+      },
+      {
+        "week": "W3",
+        "pct": 85
+      },
+      {
+        "week": "W4",
+        "pct": 84
+      },
+      {
+        "week": "W5",
+        "pct": 86
+      },
+      {
+        "week": "W6",
+        "pct": 86
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Wireshark Packet Analysis",
+        "deadline": "Sep 18",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-16",
+    "initials": "JD",
+    "name": "Jhanvi Dave",
+    "rollNo": "22BCA045",
+    "course": "BCA · Semester 4",
+    "email": "jhanvi.dave@university.edu",
+    "phone": "+91 98345 88990",
+    "reason": "On track · 92% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Full-Stack Web Dev",
+      "time": "11:00 - 12:30 PM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "11:00 - 12:30 PM",
+        "title": "Full-Stack Web Dev",
+        "type": "class"
+      },
+      {
+        "time": "12:30 - 02:00 PM",
+        "title": "Lunch & Break",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 93
+      },
+      {
+        "week": "W2",
+        "pct": 94
+      },
+      {
+        "week": "W3",
+        "pct": 91
+      },
+      {
+        "week": "W4",
+        "pct": 92
+      },
+      {
+        "week": "W5",
+        "pct": 91
+      },
+      {
+        "week": "W6",
+        "pct": 92
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Node.js Express REST API",
+        "deadline": "Sep 14",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-17",
+    "initials": "KC",
+    "name": "Kabir Chawla",
+    "rollNo": "22BCA051",
+    "course": "BCA · Semester 4",
+    "email": "kabir.chawla@university.edu",
+    "phone": "+91 98456 99001",
+    "reason": "On track · 90% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "None (Free Window)",
+      "time": "Free until 02:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 10:30 AM",
+        "title": "Computer Graphics",
+        "type": "class"
+      },
+      {
+        "time": "10:30 - 02:00 PM",
+        "title": "Study Hall",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 92
+      },
+      {
+        "week": "W2",
+        "pct": 90
+      },
+      {
+        "week": "W3",
+        "pct": 89
+      },
+      {
+        "week": "W4",
+        "pct": 91
+      },
+      {
+        "week": "W5",
+        "pct": 90
+      },
+      {
+        "week": "W6",
+        "pct": 90
+      }
+    ],
+    "assignments": [
+      {
+        "title": "OpenGL 3D Mesh Rendering",
+        "deadline": "Sep 21",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-18",
+    "initials": "LM",
+    "name": "Lavanya Mohan",
+    "rollNo": "22BCA057",
+    "course": "BCA · Semester 4",
+    "email": "lavanya.mohan@university.edu",
+    "phone": "+91 98567 10112",
+    "reason": "On track · 94% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Cyber Security Essentials",
+      "time": "01:30 - 03:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 11:30 AM",
+        "title": "Cryptography",
+        "type": "class"
+      },
+      {
+        "time": "11:30 - 01:30 PM",
+        "title": "Lunch Break",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 96
+      },
+      {
+        "week": "W2",
+        "pct": 95
+      },
+      {
+        "week": "W3",
+        "pct": 93
+      },
+      {
+        "week": "W4",
+        "pct": 94
+      },
+      {
+        "week": "W5",
+        "pct": 93
+      },
+      {
+        "week": "W6",
+        "pct": 94
+      }
+    ],
+    "assignments": [
+      {
+        "title": "RSA Algorithm Implementation",
+        "deadline": "Sep 17",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-19",
+    "initials": "MS",
+    "name": "Manish Singhania",
+    "rollNo": "23BCA002",
+    "course": "BCA · Semester 2",
+    "email": "manish.s@university.edu",
+    "phone": "+91 98678 21223",
+    "reason": "On track · 88% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "C++ OOP Lab",
+      "time": "10:00 - 12:00 PM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 12:00 PM",
+        "title": "C++ OOP Lab",
+        "type": "class"
+      },
+      {
+        "time": "12:00 - 01:30 PM",
+        "title": "Lunch Hour",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 89
+      },
+      {
+        "week": "W2",
+        "pct": 90
+      },
+      {
+        "week": "W3",
+        "pct": 87
+      },
+      {
+        "week": "W4",
+        "pct": 88
+      },
+      {
+        "week": "W5",
+        "pct": 89
+      },
+      {
+        "week": "W6",
+        "pct": 88
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Inheritance & Polymorphism Lab",
+        "deadline": "Sep 19",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-20",
+    "initials": "NV",
+    "name": "Nisha Varma",
+    "rollNo": "23BCA007",
+    "course": "BCA · Semester 2",
+    "email": "nisha.varma@university.edu",
+    "phone": "+91 98789 32334",
+    "reason": "On track · 95% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "None (Free Window)",
+      "time": "Free until 02:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 10:30 AM",
+        "title": "Digital Electronics",
+        "type": "class"
+      },
+      {
+        "time": "10:30 - 01:30 PM",
+        "title": "Library Hour",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 97
+      },
+      {
+        "week": "W2",
+        "pct": 96
+      },
+      {
+        "week": "W3",
+        "pct": 95
+      },
+      {
+        "week": "W4",
+        "pct": 94
+      },
+      {
+        "week": "W5",
+        "pct": 96
+      },
+      {
+        "week": "W6",
+        "pct": 95
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Logic Gate Circuits Project",
+        "deadline": "Sep 16",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-21",
+    "initials": "OK",
+    "name": "Omkar Kulkarni",
+    "rollNo": "23BCA014",
+    "course": "BCA · Semester 2",
+    "email": "omkar.k@university.edu",
+    "phone": "+91 98890 43445",
+    "reason": "On track · 87% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Discrete Math",
+      "time": "11:30 - 01:00 PM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "11:30 - 01:00 PM",
+        "title": "Discrete Math",
+        "type": "class"
+      },
+      {
+        "time": "01:00 - 02:30 PM",
+        "title": "Lunch Break",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 88
+      },
+      {
+        "week": "W2",
+        "pct": 86
+      },
+      {
+        "week": "W3",
+        "pct": 87
+      },
+      {
+        "week": "W4",
+        "pct": 89
+      },
+      {
+        "week": "W5",
+        "pct": 87
+      },
+      {
+        "week": "W6",
+        "pct": 87
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Set Theory & Combinatorics",
+        "deadline": "Sep 18",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-22",
+    "initials": "PR",
+    "name": "Pooja Reddy",
+    "rollNo": "23BCA022",
+    "course": "BCA · Semester 2",
+    "email": "pooja.reddy@university.edu",
+    "phone": "+91 98901 54556",
+    "reason": "On track · 92% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "None (Free Window)",
+      "time": "Free until 03:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:30 - 11:00 AM",
+        "title": "Environmental Studies",
+        "type": "class"
+      },
+      {
+        "time": "11:00 - 02:00 PM",
+        "title": "Open Lab",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 93
+      },
+      {
+        "week": "W2",
+        "pct": 91
+      },
+      {
+        "week": "W3",
+        "pct": 94
+      },
+      {
+        "week": "W4",
+        "pct": 92
+      },
+      {
+        "week": "W5",
+        "pct": 93
+      },
+      {
+        "week": "W6",
+        "pct": 92
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Sustainability Case Study",
+        "deadline": "Sep 15",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-23",
+    "initials": "RT",
+    "name": "Rahul Trivedi",
+    "rollNo": "23BCA028",
+    "course": "BCA · Semester 2",
+    "email": "rahul.t@university.edu",
+    "phone": "+91 98012 65667",
+    "reason": "On track · 91% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Data Structures Lab",
+      "time": "01:30 - 03:30 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 11:30 AM",
+        "title": "Programming in C",
+        "type": "class"
+      },
+      {
+        "time": "11:30 - 01:30 PM",
+        "title": "Lunch Break",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 92
+      },
+      {
+        "week": "W2",
+        "pct": 90
+      },
+      {
+        "week": "W3",
+        "pct": 91
+      },
+      {
+        "week": "W4",
+        "pct": 93
+      },
+      {
+        "week": "W5",
+        "pct": 91
+      },
+      {
+        "week": "W6",
+        "pct": 91
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Linked Lists & Stacks File",
+        "deadline": "Sep 20",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-24",
+    "initials": "RN",
+    "name": "Riya Nambiar",
+    "rollNo": "23BCA035",
+    "course": "BCA · Semester 2",
+    "email": "riya.n@university.edu",
+    "phone": "+91 98123 76778",
+    "reason": "On track · 97% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Python for Data Science",
+      "time": "11:00 - 12:30 PM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "11:00 - 12:30 PM",
+        "title": "Python for Data Science",
+        "type": "class"
+      },
+      {
+        "time": "12:30 - 02:00 PM",
+        "title": "Lunch Break",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 98
+      },
+      {
+        "week": "W2",
+        "pct": 97
+      },
+      {
+        "week": "W3",
+        "pct": 96
+      },
+      {
+        "week": "W4",
+        "pct": 98
+      },
+      {
+        "week": "W5",
+        "pct": 97
+      },
+      {
+        "week": "W6",
+        "pct": 97
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Pandas & Numpy Notebook",
+        "deadline": "Sep 17",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-25",
+    "initials": "SG",
+    "name": "Sameer Ghosh",
+    "rollNo": "23BCA041",
+    "course": "BCA · Semester 2",
+    "email": "sameer.g@university.edu",
+    "phone": "+91 98234 87889",
+    "reason": "On track · 89% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "None (Free Window)",
+      "time": "Free until 02:30 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 10:30 AM",
+        "title": "Probability & Stats",
+        "type": "class"
+      },
+      {
+        "time": "10:30 - 01:30 PM",
+        "title": "Study Session",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 91
+      },
+      {
+        "week": "W2",
+        "pct": 89
+      },
+      {
+        "week": "W3",
+        "pct": 88
+      },
+      {
+        "week": "W4",
+        "pct": 90
+      },
+      {
+        "week": "W5",
+        "pct": 89
+      },
+      {
+        "week": "W6",
+        "pct": 89
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Bayes Theorem Lab",
+        "deadline": "Sep 19",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-26",
+    "initials": "TD",
+    "name": "Tanvi Deshmukh",
+    "rollNo": "23BCA048",
+    "course": "BCA · Semester 2",
+    "email": "tanvi.d@university.edu",
+    "phone": "+91 98345 98990",
+    "reason": "On track · 93% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Web Design Lab",
+      "time": "01:30 - 03:30 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 11:30 AM",
+        "title": "HTML5 & CSS3",
+        "type": "class"
+      },
+      {
+        "time": "11:30 - 01:30 PM",
+        "title": "Lunch Break",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 94
+      },
+      {
+        "week": "W2",
+        "pct": 93
+      },
+      {
+        "week": "W3",
+        "pct": 92
+      },
+      {
+        "week": "W4",
+        "pct": 95
+      },
+      {
+        "week": "W5",
+        "pct": 93
+      },
+      {
+        "week": "W6",
+        "pct": 93
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Responsive Landing Page",
+        "deadline": "Sep 18",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-27",
+    "initials": "UT",
+    "name": "Utkarsh Tiwari",
+    "rollNo": "23BCA054",
+    "course": "BCA · Semester 2",
+    "email": "utkarsh.t@university.edu",
+    "phone": "+91 98456 09001",
+    "reason": "On track · 86% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "None (Free Window)",
+      "time": "Free until 03:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:30 - 11:00 AM",
+        "title": "Computer Architecture",
+        "type": "class"
+      },
+      {
+        "time": "11:00 - 02:00 PM",
+        "title": "Open Library",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 87
+      },
+      {
+        "week": "W2",
+        "pct": 85
+      },
+      {
+        "week": "W3",
+        "pct": 88
+      },
+      {
+        "week": "W4",
+        "pct": 86
+      },
+      {
+        "week": "W5",
+        "pct": 85
+      },
+      {
+        "week": "W6",
+        "pct": 86
+      }
+    ],
+    "assignments": [
+      {
+        "title": "MIPS Assembly Program",
+        "deadline": "Sep 21",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-28",
+    "initials": "VB",
+    "name": "Vaishnavi Bhat",
+    "rollNo": "23BCA060",
+    "course": "BCA · Semester 2",
+    "email": "vaishnavi.b@university.edu",
+    "phone": "+91 98567 19112",
+    "reason": "On track · 95% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Data Structures Lab",
+      "time": "10:00 - 12:00 PM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 12:00 PM",
+        "title": "Data Structures Lab",
+        "type": "class"
+      },
+      {
+        "time": "12:00 - 01:30 PM",
+        "title": "Lunch Hour",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 96
+      },
+      {
+        "week": "W2",
+        "pct": 95
+      },
+      {
+        "week": "W3",
+        "pct": 94
+      },
+      {
+        "week": "W4",
+        "pct": 96
+      },
+      {
+        "week": "W5",
+        "pct": 95
+      },
+      {
+        "week": "W6",
+        "pct": 95
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Binary Search Tree Code",
+        "deadline": "Sep 16",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-29",
+    "initials": "WK",
+    "name": "Waseem Khan",
+    "rollNo": "22BCA063",
+    "course": "BCA · Semester 4",
+    "email": "waseem.k@university.edu",
+    "phone": "+91 98678 28223",
+    "reason": "On track · 90% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "None (Free Window)",
+      "time": "Free until 02:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 10:30 AM",
+        "title": "Software Engineering",
+        "type": "class"
+      },
+      {
+        "time": "10:30 - 01:30 PM",
+        "title": "Study Space",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 91
+      },
+      {
+        "week": "W2",
+        "pct": 90
+      },
+      {
+        "week": "W3",
+        "pct": 89
+      },
+      {
+        "week": "W4",
+        "pct": 92
+      },
+      {
+        "week": "W5",
+        "pct": 90
+      },
+      {
+        "week": "W6",
+        "pct": 90
+      }
+    ],
+    "assignments": [
+      {
+        "title": "UML Class Diagram Document",
+        "deadline": "Sep 19",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-30",
+    "initials": "YS",
+    "name": "Yash Solanki",
+    "rollNo": "22BCA066",
+    "course": "BCA · Semester 4",
+    "email": "yash.s@university.edu",
+    "phone": "+91 98789 39334",
+    "reason": "On track · 92% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Database Management",
+      "time": "01:30 - 03:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "10:00 - 11:30 AM",
+        "title": "Network Security",
+        "type": "class"
+      },
+      {
+        "time": "11:30 - 01:30 PM",
+        "title": "Lunch & Open Time",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 93
+      },
+      {
+        "week": "W2",
+        "pct": 91
+      },
+      {
+        "week": "W3",
+        "pct": 94
+      },
+      {
+        "week": "W4",
+        "pct": 92
+      },
+      {
+        "week": "W5",
+        "pct": 93
+      },
+      {
+        "week": "W6",
+        "pct": 92
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Database Indexing Benchmark",
+        "deadline": "Sep 17",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-31",
+    "initials": "ZA",
+    "name": "Zoya Ansari",
+    "rollNo": "22BCA070",
+    "course": "BCA · Semester 4",
+    "email": "zoya.a@university.edu",
+    "phone": "+91 98890 48445",
+    "reason": "On track · 98% attendance",
+    "tone": "mint",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "Advanced Java Programming",
+      "time": "11:00 - 12:30 PM",
+      "inSession": true
+    },
+    "todaySchedule": [
+      {
+        "time": "11:00 - 12:30 PM",
+        "title": "Advanced Java Programming",
+        "type": "class"
+      },
+      {
+        "time": "12:30 - 02:00 PM",
+        "title": "Lunch Break",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 99
+      },
+      {
+        "week": "W2",
+        "pct": 98
+      },
+      {
+        "week": "W3",
+        "pct": 97
+      },
+      {
+        "week": "W4",
+        "pct": 99
+      },
+      {
+        "week": "W5",
+        "pct": 98
+      },
+      {
+        "week": "W6",
+        "pct": 98
+      }
+    ],
+    "assignments": [
+      {
+        "title": "Spring Boot REST Service",
+        "deadline": "Sep 15",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  },
+  {
+    "id": "student-32",
+    "initials": "AK",
+    "name": "Ankit Kapoor",
+    "rollNo": "22BCA072",
+    "course": "BCA · Semester 4",
+    "email": "ankit.k@university.edu",
+    "phone": "+91 98901 59556",
+    "reason": "On track · 89% attendance",
+    "tone": "purple",
+    "tag": "Academics",
+    "status": "followed_up",
+    "currentClass": {
+      "name": "None (Free Window)",
+      "time": "Free until 03:00 PM",
+      "inSession": false
+    },
+    "todaySchedule": [
+      {
+        "time": "09:00 - 10:30 AM",
+        "title": "Artificial Intelligence",
+        "type": "class"
+      },
+      {
+        "time": "10:30 - 02:00 PM",
+        "title": "Open Lab Hours",
+        "type": "free",
+        "recommended": true
+      }
+    ],
+    "attendanceHistory": [
+      {
+        "week": "W1",
+        "pct": 90
+      },
+      {
+        "week": "W2",
+        "pct": 88
+      },
+      {
+        "week": "W3",
+        "pct": 89
+      },
+      {
+        "week": "W4",
+        "pct": 91
+      },
+      {
+        "week": "W5",
+        "pct": 89
+      },
+      {
+        "week": "W6",
+        "pct": 89
+      }
+    ],
+    "assignments": [
+      {
+        "title": "A* Pathfinding Algorithm File",
+        "deadline": "Sep 22",
+        "status": "submitted"
+      }
+    ],
+    "notes": []
+  }
+]

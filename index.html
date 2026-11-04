@@ -1,0 +1,3665 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Menty's mentor workspace dashboard" />
+    <title>Menty's — Mentor Workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="src/styles.css?v=20261030b" />
+  </head>
+  <body>
+    <!-- Secure Authentication Portal -->
+<div class="auth-wrapper" id="authScreen">
+  <div class="auth-card" role="main">
+    <div class="auth-brand">
+      <span class="brand-mark">m</span>
+      <h2>Menty's</h2>
+    </div>
+    
+    <div class="auth-header">
+      <div class="security-badge">
+        <i data-lucide="shield-check"></i>
+        <span>TLS 1.3 End-to-End Encrypted</span>
+      </div>
+      <h1>Mentor Workspace Portal</h1>
+      <p>Enter your institutional credentials to access your mentee dashboard.</p>
+    </div>
+
+    <!-- Alert Box: Strictly Generic to prevent enumeration -->
+    <div class="auth-alert" id="authAlert" role="alert" aria-live="assertive" hidden>
+      <i data-lucide="alert-circle"></i>
+      <span id="authAlertMsg">Invalid credentials. Please verify your details.</span>
+    </div>
+
+    <form id="loginForm" autocomplete="on" novalidate>
+      <!-- Faculty ID / Email -->
+      <div class="form-group">
+        <label for="facultyIdentifier">Institutional ID / Email</label>
+        <div class="input-wrap">
+          <i data-lucide="user" class="input-icon"></i>
+          <input
+            type="text"
+            id="facultyIdentifier"
+            name="identifier"
+            required
+            autocomplete="username"
+            placeholder="e.g. arjun.kumar@university.edu"
+            maxlength="100"
+            spellcheck="false"
+          />
+        </div>
+      </div>
+
+      <!-- Password Field with Show/Hide and current-password constraint -->
+      <div class="form-group">
+        <div class="label-row">
+          <label for="facultyPassword">Password</label>
+          <a href="#" class="forgot-link" tabindex="-1">Forgot Password?</a>
+        </div>
+        <div class="input-wrap">
+          <i data-lucide="lock" class="input-icon"></i>
+          <input
+            type="password"
+            id="facultyPassword"
+            name="password"
+            required
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            maxlength="128"
+          />
+          <button type="button" class="pwd-toggle-btn" id="togglePasswordBtn" aria-label="Toggle password visibility">
+            <i data-lucide="eye" id="togglePasswordIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Security / Lockout Counter Placeholder -->
+      <div class="attempt-notice" id="attemptNotice" hidden>
+        <small>Security Lockout: <span id="remainingAttempts">5</span> attempts remaining</small>
+      </div>
+
+      <!-- Submit Button with Loading State -->
+      <button type="submit" class="auth-submit-btn" id="loginSubmitBtn">
+        <span class="btn-text">Authenticate & Enter</span>
+        <i data-lucide="arrow-right" class="btn-icon"></i>
+      </button>
+
+      <!-- Institutional SSO Option (Future-Proofing for Federated Auth) -->
+      <div class="auth-divider">
+        <span>or connect via</span>
+      </div>
+
+      <button type="button" class="sso-btn" id="ssoLoginBtn">
+        <i data-lucide="building-2"></i>
+        <span>University Portal Single Sign-On (SSO)</span>
+      </button>
+
+      <!-- Quick Demo Access for Testing -->
+      <div class="demo-access-box">
+        <small>DEVELOPMENT / DEMO PROFILE:</small>
+        <button type="button" class="demo-fill-btn" id="fillDemoCreds">
+          Fill Demo: <strong>arjun.kumar@university.edu</strong>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+    <div class="app-shell">
+      <!-- Sidebar Navigation / Toggle Bar -->
+      <aside class="sidebar" id="sidebar" aria-label="Mentor workspace navigation">
+        <div class="sidebar-header">
+          <a class="brand" href="#" title="Menty's Mentor Workspace">
+            <span class="brand-mark">m</span>
+            <span>Menty's</span>
+          </a>
+        </div>
+
+        <p class="workspace-label">WORKSPACE</p>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-item active" href="#dashboard" data-tooltip="Dashboard" title="Dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-item" href="#students" data-tooltip="My students" title="My students">
+            <i data-lucide="users"></i>
+            <span>My students</span>
+            <span class="badge">32</span>
+          </a>
+          <a class="nav-item" href="#meetings" data-tooltip="Meetings" title="Meetings">
+            <i data-lucide="calendar"></i>
+            <span>Meetings</span>
+          </a>
+          <a class="nav-item" href="#insights" data-tooltip="Insights" title="Insights & Cohort Telemetry">
+            <i data-lucide="trending-up"></i>
+            <span>Insights</span>
+          </a>
+          <a class="nav-item" href="#messages" id="navMessages" data-tooltip="Messages" title="Messages">
+            <i data-lucide="message-square"></i>
+            <span>Messages</span>
+            <span class="badge messages-unread-badge" id="messagesNavBadge" style="display: none;">0</span>
+          </a>
+        </nav>
+        <div class="sidebar-bottom">
+          <button class="ask-menty side-ask" data-open-assistant data-tooltip="Ask Menty AI" title="Ask Menty AI Assistant">
+            <span class="sparkle"><i data-lucide="sparkles"></i></span>
+            <span class="ask-menty-text">
+              <small>AI ASSISTANT</small>
+              Ask Menty
+            </span>
+            <i data-lucide="arrow-right" class="ask-menty-arrow"></i>
+          </button>
+          <a class="nav-item" href="#settings" data-tooltip="Settings" title="Settings">
+            <i data-lucide="settings"></i>
+            <span>Settings</span>
+          </a>
+          <div class="mentor-profile" id="sidebarUserProfile" title="Prof. Arjun Kumar · Faculty mentor">
+            <div class="avatar avatar-purple" id="sidebarUserAvatar">AK</div>
+            <div class="mentor-info">
+              <strong id="sidebarUserName">Arjun Kumar</strong>
+              <span id="sidebarUserRole">Faculty mentor</span>
+            </div>
+            <button class="profile-menu-btn" id="logoutBtn" title="Log Out / Lock Workspace" aria-label="Log Out">
+              <i data-lucide="log-out"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main>
+        <!-- Topbar -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="menu-button topbar-sidebar-toggle" id="menuButton" aria-label="Toggle workspace navigation" title="Toggle Workspace Bar">
+              <i data-lucide="panel-left"></i>
+            </button>
+            <div class="crumb">
+              <span>Mentor workspace</span>
+              <span class="crumb-separator">/</span>
+              <strong>Dashboard</strong>
+            </div>
+
+            <!-- Institutional Tenant & Active Role Switcher Pill in Topbar -->
+            <div class="topbar-saas-pill" id="saasTenantBadge">
+              <span class="topbar-tenant-tag">
+                <i data-lucide="building-2"></i>
+                <span>Apex</span>
+              </span>
+              <span class="topbar-tenant-dot" title="Institutional Server Active"></span>
+              <div class="topbar-persona-select-wrap">
+                <i data-lucide="user-check" class="topbar-persona-icon"></i>
+                <select id="personaRoleSelect" class="topbar-persona-role-select" aria-label="Switch Active SaaS Persona">
+                  <option value="arjun.kumar@university.edu" selected>Prof. Arjun (Mentor)</option>
+                  <option value="dean.jenkins@university.edu">Dr. Jenkins (Dean)</option>
+                  <option value="meera.nair@student.university.edu">Meera N. (Student)</option>
+                  <option value="ananya.sharma@student.university.edu">Ananya S. (Student)</option>
+                </select>
+                <i data-lucide="chevron-down" class="topbar-chevron-icon"></i>
+              </div>
+            </div>
+          </div>
+          <div class="top-actions">
+            <div class="topbar-search-wrap" id="topbarSearchWrap">
+              <i data-lucide="search" class="topbar-search-icon"></i>
+              <input
+                type="text"
+                id="topbarSearchInput"
+                class="topbar-search-input"
+                placeholder="Search mentees, courses..."
+                autocomplete="off"
+                aria-label="Search mentees"
+              />
+              <button type="button" class="topbar-search-clear" id="topbarSearchClear" aria-label="Clear search" hidden>
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+
+            <!-- Quick Intelligence Tools Dropdown -->
+            <div class="tools-dropdown-wrapper">
+              <button type="button" class="tools-menu-btn" id="toolsDropdownToggle" aria-haspopup="true" aria-expanded="false" title="Institutional Intelligence & Governance Tools">
+                <i data-lucide="sparkles" class="tools-btn-icon"></i>
+                <span>Quick Tools</span>
+                <i data-lucide="chevron-down" class="tools-arrow-icon"></i>
+              </button>
+              <div class="tools-dropdown-menu" id="toolsDropdownMenu" hidden>
+                <div class="tools-dropdown-header">
+                  <span>INTELLIGENCE & GOVERNANCE</span>
+                </div>
+                <button type="button" class="tools-dropdown-item" id="topbarRiskRadarBtn">
+                  <div class="tools-item-icon radar-icon"><i data-lucide="radar"></i></div>
+                  <div class="tools-item-text">
+                    <strong>AI Risk Radar</strong>
+                    <small>Predictive debarment & dropout risk</small>
+                  </div>
+                </button>
+                <button type="button" class="tools-dropdown-item" id="topbarBroadcastBtn">
+                  <div class="tools-item-icon broadcast-icon"><i data-lucide="radio"></i></div>
+                  <div class="tools-item-text">
+                    <strong>Live Broadcast</strong>
+                    <small>Dispatch emergency cohort notices</small>
+                  </div>
+                </button>
+                <button type="button" class="tools-dropdown-item" id="topbarKnowledgeVaultBtn">
+                  <div class="tools-item-icon vault-icon"><i data-lucide="book-open"></i></div>
+                  <div class="tools-item-text">
+                    <strong>Policy Vault</strong>
+                    <small>University UGC regulations & rules</small>
+                  </div>
+                </button>
+                <button type="button" class="tools-dropdown-item" id="topbarSecurityBtn">
+                  <div class="tools-item-icon security-icon"><i data-lucide="shield-check"></i></div>
+                  <div class="tools-item-text">
+                    <strong>Security Rules</strong>
+                    <small>Zero-trust posture & access controls</small>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="server-status-pill online" id="serverStatusPill" title="Faculty Server Connection">
+              <span class="status-dot"></span>
+              <span id="serverStatusText">Synced</span>
+            </div>
+            <div class="notification-dropdown-wrapper">
+              <button class="notification" id="notificationButton" aria-label="Notifications" aria-expanded="false">
+                <i data-lucide="bell"></i>
+                <span class="notification-dot" id="notificationDot"></span>
+              </button>
+
+              <div class="notification-panel" id="notificationPanel" hidden>
+                <div class="notification-header">
+                  <div>
+                    <h3>Notifications</h3>
+                    <small>3 unread alerts</small>
+                  </div>
+                  <button class="text-button" id="markAllReadBtn" style="font-size: 11px;">Mark all as read</button>
+                </div>
+
+                <div class="notification-list">
+                  <!-- Item 1: Attendance Warning -->
+                  <div class="notification-item unread" data-action-student="student-1">
+                    <div class="notification-icon coral">
+                      <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <div class="notification-content">
+                      <p><strong>Meera Nair</strong> dropped to <strong>62% attendance</strong> in Data Structures Lab.</p>
+                      <small>15m ago · Attendance Alert</small>
+                    </div>
+                  </div>
+
+                  <!-- Item 2: Assignment Submission -->
+                  <div class="notification-item unread" data-action-student="student-2">
+                    <div class="notification-icon amber">
+                      <i data-lucide="clock"></i>
+                    </div>
+                    <div class="notification-content">
+                      <p><strong>Rohan Shah</strong> missed the Socket Programming Lab deadline.</p>
+                      <small>45m ago · Academic Alert</small>
+                    </div>
+                  </div>
+
+                  <!-- Item 3: Meeting Confirmation -->
+                  <div class="notification-item unread" data-action-student="student-4">
+                    <div class="notification-icon mint">
+                      <i data-lucide="video"></i>
+                    </div>
+                    <div class="notification-content">
+                      <p><strong>Sara Khan</strong> confirmed 1-on-1 career discussion at 11:30 AM.</p>
+                      <small>2h ago · Meeting Confirmed</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="notification-footer">
+                  <button class="text-button" id="clearNotificationsBtn" style="width: 100%; text-align: center; justify-content: center;">
+                    Clear all notifications
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <section class="content" id="dashboard">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">YOUR DAILY OVERVIEW</p>
+              <h1>Good morning, Arjun <i data-lucide="sparkles" class="heading-sparkle"></i></h1>
+              <p class="subtle">Here’s how your mentees are doing today.</p>
+            </div>
+            <button class="primary-button" data-open-assistant>
+              <i data-lucide="sparkles"></i>
+              <span>Ask Menty AI</span>
+            </button>
+          </div>
+
+          <!-- Stat Metric Cards -->
+          <section class="stat-grid" aria-label="Student metrics">
+            <article class="stat-card" data-metric-modal="active-mentees" role="button" tabindex="0" title="Click to view full cohort roster">
+              <div class="stat-icon indigo">
+                <i data-lucide="users"></i>
+              </div>
+              <div class="stat-card-content">
+                <p>Active mentees</p>
+                <h2>32 <span class="positive">+2</span></h2>
+                <small>from last month</small>
+              </div>
+              <span class="card-expand-badge" aria-hidden="true"><i data-lucide="maximize-2"></i></span>
+            </article>
+
+            <article class="stat-card" data-metric-modal="need-attention" role="button" tabindex="0" title="Click to triage students needing attention">
+              <div class="stat-icon coral">
+                <i data-lucide="alert-triangle"></i>
+              </div>
+              <div class="stat-card-content">
+                <p>Need attention</p>
+                <h2>6 <span class="attention">View</span></h2>
+                <small>3 more than last week</small>
+              </div>
+              <span class="card-expand-badge" aria-hidden="true"><i data-lucide="maximize-2"></i></span>
+            </article>
+
+            <article class="stat-card" data-metric-modal="meetings-today" role="button" tabindex="0" title="Click to view today's schedule timeline">
+              <div class="stat-icon amber">
+                <i data-lucide="clock"></i>
+              </div>
+              <div class="stat-card-content">
+                <p>Meetings today</p>
+                <h2>4 <span class="neutral">/ 6</span></h2>
+                <small>2 completed</small>
+              </div>
+              <span class="card-expand-badge" aria-hidden="true"><i data-lucide="maximize-2"></i></span>
+            </article>
+
+            <article class="stat-card" data-metric-modal="average-attendance" role="button" tabindex="0" title="Click to view attendance analytics">
+              <div class="stat-icon mint">
+                <i data-lucide="trending-up"></i>
+              </div>
+              <div class="stat-card-content">
+                <p>Average attendance</p>
+                <h2>86<span>%</span> <span class="positive">↑ 4.2%</span></h2>
+                <small>across your mentees</small>
+              </div>
+              <span class="card-expand-badge" aria-hidden="true"><i data-lucide="maximize-2"></i></span>
+            </article>
+          </section>
+
+          <!-- Main Dashboard Split: Priority List & Right Rail -->
+          <section class="dashboard-grid">
+            <article class="panel attention-panel" id="students">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow coral-text">PRIORITY LIST</p>
+                  <h2>Students needing attention</h2>
+                </div>
+                <button class="text-button">
+                  <span>View all</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+              <p class="panel-description">Students with recent changes that may need a check-in.</p>
+              <div class="priority-filter-bar">
+                <button type="button" class="priority-chip active" data-priority-filter="all">All <span class="priority-count-badge" id="countAll">32</span></button>
+                <button type="button" class="priority-chip" data-priority-filter="Attendance">Attendance <span class="priority-count-badge" id="countAttendance">2</span></button>
+                <button type="button" class="priority-chip" data-priority-filter="Academics">Academics <span class="priority-count-badge" id="countAcademics">26</span></button>
+                <button type="button" class="priority-chip" data-priority-filter="Engagement">Engagement <span class="priority-count-badge" id="countEngagement">2</span></button>
+                <button type="button" class="priority-chip" data-priority-filter="followed_up">Followed Up <span class="priority-count-badge followed-badge" id="countFollowedUp">24</span></button>
+              </div>
+              <div class="priority-list-container" id="priorityListContainer">
+                <div class="student-list" id="studentList"></div>
+              </div>
+              <div class="priority-list-footer" id="priorityExpandFooter" style="display: none;">
+                <button type="button" class="priority-expand-toggle-btn" id="priorityExpandToggleBtn">
+                  <span id="priorityExpandToggleText">Show all 32 mentees</span>
+                  <i data-lucide="chevron-down" id="priorityExpandToggleIcon"></i>
+                </button>
+              </div>
+            </article>
+
+            <aside class="right-rail">
+              <article class="ai-card">
+                <div class="ai-orb">
+                  <i data-lucide="sparkles"></i>
+                </div>
+                <p class="eyebrow">MENTY AI</p>
+                <h2>Your mentoring<br />co-pilot</h2>
+                <p>Get a quick summary, draft a message, or plan your next follow-up.</p>
+                <button class="dark-button" data-open-assistant>
+                  <span>Start a conversation</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </article>
+
+              <article class="panel meetings-panel" id="meetings">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">FRIDAY, SEPT 18</p>
+                    <h2>Today’s meetings</h2>
+                  </div>
+                  <button class="dots" aria-label="More meeting options">
+                    <i data-lucide="more-horizontal"></i>
+                  </button>
+                </div>
+                <div class="meeting-list" id="meetingList"></div>
+                <button class="calendar-link">
+                  <span>Open calendar</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </article>
+            </aside>
+          </section>
+
+          <!-- Bottom Grid: Academic Health & Activity Feed -->
+          <!-- Bottom Grid: Academic Health & Activity Feed -->
+          <section class="bottom-grid" id="insights">
+            <article class="panel progress-panel" id="academicHealthCard">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">ACADEMIC HEALTH</p>
+                  <h2>Student progress</h2>
+                </div>
+                <div class="health-header-controls">
+                  <!-- Sub-view switcher: Overall vs By Subject -->
+                  <div class="health-view-toggle" role="group" aria-label="Health view selection">
+                    <button type="button" class="health-toggle-btn active" id="healthViewOverallBtn" data-health-view="overall">Overall</button>
+                    <button type="button" class="health-toggle-btn" id="healthViewSubjectBtn" data-health-view="subject">By Subject</button>
+                  </div>
+                  <!-- Timeframe selector dropdown -->
+                  <div class="health-select-wrap">
+                    <label for="healthTimeframeSelect" class="sr-only">Filter Timeframe</label>
+                    <select class="health-timeframe-select" id="healthTimeframeSelect" aria-label="Select timeframe for academic health">
+                      <option value="semester" selected>This semester</option>
+                      <option value="last30">Last 30 Days</option>
+                      <option value="midterm">6-Wk Midterm</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="health-select-icon"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- View 1: Overall Donut & Legend -->
+              <div class="progress-content" id="healthOverallView">
+                <div class="donut" id="healthDonut" role="button" tabindex="0" title="Click to view detailed attendance modal" aria-label="Student progress donut chart">
+                  <div>
+                    <b id="donutCenterPct">78%</b>
+                    <span id="donutCenterLabel">on track</span>
+                  </div>
+                </div>
+                <div class="progress-key" id="healthProgressKey">
+                  <div class="health-key-row" data-tier="on-track" role="button" tabindex="0" title="Click to filter On Track students">
+                    <span class="key-dot on-track"></span>
+                    <p><b id="countOnTrack">25 students</b><small>On track (&ge; 85%)</small></p>
+                    <strong id="pctOnTrack">78%</strong>
+                  </div>
+                  <div class="health-key-row" data-tier="watch" role="button" tabindex="0" title="Click to filter Need Support students">
+                    <span class="key-dot watch"></span>
+                    <p><b id="countWatch">5 students</b><small>Need support (75-84%)</small></p>
+                    <strong id="pctWatch">16%</strong>
+                  </div>
+                  <div class="health-key-row" data-tier="risk" role="button" tabindex="0" title="Click to filter At Risk students">
+                    <span class="key-dot risk"></span>
+                    <p><b id="countRisk">2 students</b><small>At risk (&lt; 75%)</small></p>
+                    <strong id="pctRisk">6%</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- View 2: Subject-Wise Health Breakdown (Toggleable) -->
+              <div class="subject-health-view" id="healthSubjectView" hidden>
+                <div class="subject-health-header">
+                  <span class="sub-heading">Course Attendance Health & Risk Deficit</span>
+                  <small class="sub-target">Target: 85%</small>
+                </div>
+                <div class="subject-health-list" id="subjectHealthList">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+
+              <!-- AI Forecast & Early Warning Callout -->
+              <div class="academic-ai-forecast" id="academicAiForecast">
+                <div class="forecast-icon">
+                  <i data-lucide="sparkles"></i>
+                </div>
+                <div class="forecast-content">
+                  <div class="forecast-title-row">
+                    <strong id="forecastTitle">AI Predictive Early Warning</strong>
+                    <span class="forecast-chip" id="forecastPill">3 Near Risk Margin</span>
+                  </div>
+                  <p class="forecast-desc" id="forecastDesc">
+                    Predictive analysis: <strong>3 students</strong> are within 1 absence of falling below the 75% statutory threshold before mid-term exams.
+                  </p>
+                </div>
+                <div class="forecast-actions">
+                  <button type="button" class="forecast-action-btn" id="forecastTriageBtn" title="Focus priority list on near-risk students">
+                    <span>Quick Triage</span>
+                    <i data-lucide="arrow-right"></i>
+                  </button>
+                  <button type="button" class="forecast-drill-btn" id="forecastDrillBtn" title="Open comprehensive analytics modal">
+                    <i data-lucide="bar-chart-2"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel activity-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">RECENT ACTIVITY</p>
+                  <h2>From your mentees</h2>
+                </div>
+                <button class="text-button">See all</button>
+              </div>
+              <div class="activity-list">
+                <div>
+                  <span class="activity-icon upload">
+                    <i data-lucide="file-text"></i>
+                  </span>
+                  <p><b>Meera Nair</b> submitted <strong>Data Structures assignment</strong><small>12 min ago</small></p>
+                </div>
+                <div>
+                  <span class="activity-icon meeting">
+                    <i data-lucide="calendar"></i>
+                  </span>
+                  <p><b>Rohan Shah</b> confirmed your mentoring session<small>48 min ago</small></p>
+                </div>
+                <div>
+                  <span class="activity-icon message">
+                    <i data-lucide="message-square"></i>
+                  </span>
+                  <p><b>Aditya Rao</b> sent you a message<small>1 hr ago</small></p>
+                </div>
+              </div>
+            </article>
+          </section>
+        </section>
+
+        <!-- Dedicated Full-Page Insights & Cohort Telemetry Workspace -->
+        <section class="content insights-workspace" id="insightsView" hidden>
+          <!-- Section A: Page Header and Controls -->
+          <header class="insights-header">
+            <div class="insights-header-main">
+              <div class="insights-title-row">
+                <h2>Insight &amp; Telemetry</h2>
+                <span class="insights-status-pill" title="AI Predictive Engine Active">
+                  <span class="live-dot"></span>
+                  <span>AI Engine Active</span>
+                </span>
+              </div>
+              <p class="insights-subtitle">Academic performance monitoring, attendance trajectory analysis, and early intervention intelligence.</p>
+            </div>
+
+            <div class="insights-header-controls">
+              <div class="insights-cohort-select-wrap">
+                <i data-lucide="graduation-cap"></i>
+                <select class="insights-select" id="insightsCohortSelect" aria-label="Select cohort">
+                  <option value="sem4" selected>BCA · Semester 4 (32 Mentees)</option>
+                  <option value="sem2">BCA · Semester 2 (Cohort B)</option>
+                </select>
+              </div>
+
+              <div class="insights-timeframe-pills" role="group" aria-label="Timeframe filter">
+                <button type="button" class="timeframe-btn active" data-timeframe="30d">Last 30 Days</button>
+                <button type="button" class="timeframe-btn" data-timeframe="midterm">6-Wk Midterm</button>
+                <button type="button" class="timeframe-btn" data-timeframe="all">Full Term</button>
+              </div>
+
+              <button type="button" class="primary-button compose-btn insights-action-btn" id="insightsExportBtn" title="Generate compliance PDF">
+                <i data-lucide="download"></i>
+                <span>Institutional Report</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Section B: Academic Health Overview (KPI Row) -->
+          <div class="insights-kpi-grid" aria-label="Academic Health Overview">
+            <div class="insights-kpi-card">
+              <div class="kpi-card-top">
+                <p class="kpi-title">Cohort Health Index</p>
+                <span class="kpi-trend-pill positive">
+                  <i data-lucide="arrow-up-right"></i>
+                  <span>+4.2%</span>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <h3>86.4%</h3>
+                <span class="kpi-context">/ 100%</span>
+              </div>
+              <span class="kpi-subtext">28 of 32 mentees above 75% target</span>
+            </div>
+
+            <div class="insights-kpi-card">
+              <div class="kpi-card-top">
+                <p class="kpi-title">Early Warning Triage</p>
+                <span class="kpi-trend-pill attention">4 at risk</span>
+              </div>
+              <div class="kpi-value-row">
+                <h3>4 Students</h3>
+                <span class="kpi-context">At-Risk</span>
+              </div>
+              <span class="kpi-subtext">2 active interventions · 2 recovering</span>
+            </div>
+
+            <div class="insights-kpi-card">
+              <div class="kpi-card-top">
+                <p class="kpi-title">Protected Academic Hours</p>
+                <span class="kpi-trend-pill purple-pill">100% Safe</span>
+              </div>
+              <div class="kpi-value-row">
+                <h3>24.5 hrs</h3>
+                <span class="kpi-context">Saved</span>
+              </div>
+              <span class="kpi-subtext">0 student lecture hours compromised</span>
+            </div>
+
+            <div class="insights-kpi-card">
+              <div class="kpi-card-top">
+                <p class="kpi-title">Follow-Up Recovery Rate</p>
+                <span class="kpi-trend-pill positive">88% Efficacy</span>
+              </div>
+              <div class="kpi-value-row">
+                <h3>7 of 8</h3>
+                <span class="kpi-context">Recovered</span>
+              </div>
+              <span class="kpi-subtext">Regained attendance target within 14 days</span>
+            </div>
+          </div>
+
+          <!-- Section C: Attendance and Course Performance -->
+          <div class="insights-analytics-row">
+            <!-- Left Panel: Cohort Attendance Trend -->
+            <div class="insights-panel trajectory-panel">
+              <div class="insights-panel-header">
+                <div>
+                  <h3 class="panel-title">Cohort Attendance Trend</h3>
+                  <p class="panel-sub">Six-week attendance trajectory against statutory thresholds</p>
+                </div>
+                <div class="chart-legend-wrap">
+                  <span class="legend-item"><span class="legend-dot attendance"></span>Attendance</span>
+                  <span class="legend-item"><span class="legend-dot target"></span>85% Target</span>
+                  <span class="legend-item"><span class="legend-dot critical"></span>75% Warning</span>
+                </div>
+              </div>
+
+              <div class="trajectory-chart-container">
+                <!-- SVG Interactive Chart -->
+                <svg class="trajectory-svg" viewBox="0 0 650 185" preserveAspectRatio="none" aria-label="Cohort Trajectory Chart">
+                  <defs>
+                    <linearGradient id="attendanceAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#6656df" stop-opacity="0.16" />
+                      <stop offset="100%" stop-color="#6656df" stop-opacity="0.0" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Horizontal Guide Lines -->
+                  <line x1="40" y1="22" x2="630" y2="22" stroke="#f1f5f9" stroke-width="1" />
+                  <text x="32" y="26" font-size="9" fill="#94a3b8" text-anchor="end">100%</text>
+
+                  <!-- Target Line (85%) -->
+                  <line x1="40" y1="54" x2="630" y2="54" stroke="#16a34a" stroke-width="1" stroke-dasharray="4 4" opacity="0.55" />
+                  <text x="32" y="57" font-size="9" fill="#15803d" font-weight="600" text-anchor="end">85%</text>
+
+                  <!-- Critical Line (75%) -->
+                  <line x1="40" y1="84" x2="630" y2="84" stroke="#dc2626" stroke-width="1" stroke-dasharray="4 4" opacity="0.55" />
+                  <text x="32" y="87" font-size="9" fill="#b91c1c" font-weight="600" text-anchor="end">75%</text>
+
+                  <line x1="40" y1="118" x2="630" y2="118" stroke="#f1f5f9" stroke-width="1" />
+                  <text x="32" y="122" font-size="9" fill="#94a3b8" text-anchor="end">60%</text>
+
+                  <line x1="40" y1="150" x2="630" y2="150" stroke="#f1f5f9" stroke-width="1" />
+                  <text x="32" y="154" font-size="9" fill="#94a3b8" text-anchor="end">50%</text>
+
+                  <!-- Attendance Gradient Fill Area -->
+                  <polygon points="70,155 70,44 170,47 280,54 390,64 500,57 610,50 610,155" fill="url(#attendanceAreaGrad)" />
+
+                  <!-- Attendance Line -->
+                  <path d="M 70 44 C 120 45, 140 47, 170 47 C 220 47, 250 53, 280 54 C 330 55, 360 63, 390 64 C 440 65, 470 58, 500 57 C 550 56, 580 51, 610 50" fill="none" stroke="#6656df" stroke-width="2.2" stroke-linecap="round" />
+
+                  <!-- Data Nodes -->
+                  <circle cx="70" cy="44" r="3.5" fill="#6656df" stroke="#ffffff" stroke-width="1.5" />
+                  <circle cx="170" cy="47" r="3.5" fill="#6656df" stroke="#ffffff" stroke-width="1.5" />
+                  <circle cx="280" cy="54" r="3.5" fill="#6656df" stroke="#ffffff" stroke-width="1.5" />
+                  <circle cx="390" cy="64" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
+                  <circle cx="500" cy="57" r="3.5" fill="#6656df" stroke="#ffffff" stroke-width="1.5" />
+                  <circle cx="610" cy="50" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="2" />
+
+                  <!-- Week Milestone Labels -->
+                  <text x="70" y="172" font-size="9.5" fill="#64748b" text-anchor="middle">Week 1 (89%)</text>
+                  <text x="170" y="172" font-size="9.5" fill="#64748b" text-anchor="middle">Week 2 (88%)</text>
+                  <text x="280" y="172" font-size="9.5" fill="#64748b" text-anchor="middle">Week 3 (85%)</text>
+                  <text x="390" y="172" font-size="9.5" fill="#b91c1c" font-weight="700" text-anchor="middle">W4 Dip (82%)</text>
+                  <text x="500" y="172" font-size="9.5" fill="#64748b" text-anchor="middle">W5 Syncs</text>
+                  <text x="610" y="172" font-size="9.5" fill="#15803d" font-weight="700" text-anchor="middle">W6 (86.4%)</text>
+                </svg>
+
+                <details class="trajectory-insights-disclosure" open>
+                  <summary class="trajectory-insights-summary">
+                    <span class="summary-left">
+                      <i data-lucide="sparkles"></i>
+                      <strong>AI Milestone Note:</strong> Week 4 dip (82%) rebounded by <strong>+4.4%</strong> following 6 online micro-syncs in Week 5
+                    </span>
+                    <span class="summary-toggle-hint">Details <i data-lucide="chevron-down"></i></span>
+                  </summary>
+                  <div class="trajectory-insights-body">
+                    Week 4 dip was driven by seasonal absences and Sockets Lab practical conflicts. Following 6 online micro-syncs in Week 5, cohort attendance rebounded by <strong>+4.4%</strong> to <strong>86.4%</strong> in Week 6 without infringing on classroom hours.
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- Right Panel: Course-Level Attendance Health -->
+            <div class="insights-panel courses-panel">
+              <div class="insights-panel-header">
+                <div>
+                  <h3 class="panel-title">Course-Level Attendance Health</h3>
+                  <p class="panel-sub">Semester 4 curriculum breakdown across 32 cohort mentees</p>
+                </div>
+              </div>
+
+              <div class="courses-bars-wrapper">
+                <div class="course-stat-row">
+                  <div class="course-stat-meta">
+                    <span class="course-name">Operating Systems (OS)</span>
+                    <strong class="course-pct text-mint">91%</strong>
+                  </div>
+                  <div class="course-bar-track">
+                    <div class="course-bar-fill fill-mint" style="width: 91%;"></div>
+                  </div>
+                  <div class="course-note">Prof. Vikram Khurana · Stable attendance</div>
+                </div>
+
+                <div class="course-stat-row">
+                  <div class="course-stat-meta">
+                    <span class="course-name">Database Management Systems</span>
+                    <strong class="course-pct text-mint">88%</strong>
+                  </div>
+                  <div class="course-bar-track">
+                    <div class="course-bar-fill fill-mint" style="width: 88%;"></div>
+                  </div>
+                  <div class="course-note">Prof. Ramesh Babu · Normal attendance</div>
+                </div>
+
+                <div class="course-stat-row">
+                  <div class="course-stat-meta">
+                    <span class="course-name">Web Technologies Seminar</span>
+                    <strong class="course-pct text-purple">87%</strong>
+                  </div>
+                  <div class="course-bar-track">
+                    <div class="course-bar-fill fill-purple" style="width: 87%;"></div>
+                  </div>
+                  <div class="course-note">Interactive project track · 100% project submissions</div>
+                </div>
+
+                <div class="course-stat-row warning-row">
+                  <div class="course-stat-meta">
+                    <span class="course-name">Data Structures &amp; Algo Lab</span>
+                    <strong class="course-pct text-amber">79%</strong>
+                  </div>
+                  <div class="course-bar-track">
+                    <div class="course-bar-fill fill-amber" style="width: 79%;"></div>
+                  </div>
+                  <div class="course-warning-footer">
+                    <span class="course-note alert">5 students below 65% in Friday morning session</span>
+                    <button type="button" class="btn-micro" id="openLabTriageBtn">Inspect 5 Students →</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section D: Predictive Academic Early Warning -->
+          <div class="insights-panel predictive-roster-panel">
+            <div class="insights-panel-header">
+              <div class="roster-title-group">
+                <div>
+                  <h3 class="panel-title">Students Requiring Attention</h3>
+                  <p class="panel-sub">Students whose attendance trajectory or coursework signals indicate need for academic intervention</p>
+                </div>
+              </div>
+
+              <div class="roster-filter-pills" id="insightsRosterFilterGroup" role="group" aria-label="Filter students by risk level">
+                <button type="button" class="roster-chip active" data-roster-filter="all">All At-Risk (4)</button>
+                <button type="button" class="roster-chip" data-roster-filter="critical">Critical (&lt;65%)</button>
+                <button type="button" class="roster-chip" data-roster-filter="recovering">Recovering (1)</button>
+              </div>
+            </div>
+
+            <div class="insights-table-wrap">
+              <table class="insights-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Attendance &amp; Trend</th>
+                    <th>Coursework &amp; LMS Signals</th>
+                    <th>Predicted Trajectory</th>
+                    <th>Risk Status</th>
+                    <th style="text-align: right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="insightsPredictiveTableBody">
+                  <!-- Dynamically populated by MentyInsightsController -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Section E: Institutional Compliance and Accreditation -->
+          <div class="insights-accreditation-card">
+            <div class="accreditation-left">
+              <div class="accreditation-icon">
+                <i data-lucide="shield-check"></i>
+              </div>
+              <div class="accreditation-text">
+                <div class="accreditation-title-row">
+                  <h4>Institutional Mentoring Compliance &amp; Accreditation Summary</h4>
+                  <span class="accreditation-tag">NAAC Criterion 2.3.3</span>
+                </div>
+                <p>Curated for BCA Academic Committee (Dr. Shalini Sen). Mentor–Mentee Ratio: <strong>1:32</strong> · Avg Consultation Cadence: <strong>11.4 Days</strong> · Status: <strong>100% Conflict-Protected</strong>.</p>
+              </div>
+            </div>
+            <div class="accreditation-actions">
+              <button type="button" class="btn-secondary accreditation-download-btn" id="exportAuditBundleBtn">
+                <i data-lucide="file-check"></i>
+                <span>Download Audit Bundle</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Messages Workspace Content (Two-Pane Layout) -->
+        <section class="content messages-workspace" id="messagesView" hidden>
+          <div class="messages-container">
+            <!-- Left Pane: Folder Navigation, Categories, Search, and Thread List -->
+            <aside class="messages-inbox-pane" aria-label="Inbox navigation and conversations">
+              <header class="messages-pane-header">
+                <!-- Compact Top Row: Title + Count + Compose Button -->
+                <div class="messages-header-top">
+                  <div class="messages-title-inline">
+                    <h2>Messages</h2>
+                    <span class="messages-count-pill" id="messagesInboxCount">15</span>
+                  </div>
+                  <button type="button" class="primary-button compose-btn" id="openComposeModalBtn">
+                    <i data-lucide="plus"></i>
+                    <span>Compose</span>
+                  </button>
+                </div>
+
+                <!-- Search Input Row -->
+                <div class="messages-search-bar">
+                  <i data-lucide="search" class="messages-search-icon"></i>
+                  <input
+                    type="text"
+                    id="messagesSearchInput"
+                    placeholder="Search messages..."
+                    autocomplete="off"
+                    aria-label="Search messages"
+                  />
+                  <button type="button" class="messages-search-clear" id="messagesSearchClear" aria-label="Clear search" hidden>
+                    <i data-lucide="x"></i>
+                  </button>
+                </div>
+
+                <!-- Combined Controls Row: Inbox + Three-Dots & Category Filters -->
+                <div class="messages-folders-filter-row">
+                  <div class="messages-folder-group">
+                    <button type="button" class="folder-tab active" data-folder="inbox" id="mainFolderTab" title="Switch to Inbox">
+                      <i data-lucide="inbox"></i>
+                      <span>Inbox</span>
+                      <span class="folder-badge" id="folderInboxCount">3</span>
+                    </button>
+
+                    <button type="button" class="folder-dots-toggle" id="folderMoreToggle" title="More folders (Starred, Drafts, Archived)" aria-label="More folders" aria-expanded="false">
+                      <i data-lucide="more-horizontal"></i>
+                    </button>
+                  </div>
+
+                  <!-- Category Filter Chips -->
+                  <div class="messages-category-filters" role="group" aria-label="Filter by participant role">
+                    <button type="button" class="category-chip active" data-category="all">All</button>
+                    <button type="button" class="category-chip" data-category="students">Students</button>
+                    <button type="button" class="category-chip" data-category="faculty">Faculty</button>
+                    <button type="button" class="category-chip" data-category="administration">Admin</button>
+                  </div>
+                </div>
+
+                <!-- Smooth Slide-Down Panel for Starred, Drafts, Archived -->
+                <div class="folder-slide-down" id="folderSlideDown" aria-label="Additional message folders">
+                  <div class="folder-slide-down-inner">
+                    <button type="button" class="folder-tab slide-folder-item" data-folder="starred">
+                      <i data-lucide="star"></i>
+                      <span>Starred</span>
+                      <span class="folder-badge" id="folderStarredCount">4</span>
+                    </button>
+                    <button type="button" class="folder-tab slide-folder-item" data-folder="drafts">
+                      <i data-lucide="file-text"></i>
+                      <span>Drafts</span>
+                      <span class="folder-badge" id="folderDraftsCount">1</span>
+                    </button>
+                    <button type="button" class="folder-tab slide-folder-item" data-folder="archived">
+                      <i data-lucide="archive"></i>
+                      <span>Archived</span>
+                      <span class="folder-badge" id="folderArchivedCount">1</span>
+                    </button>
+                  </div>
+                </div>
+              </header>
+
+              <!-- Thread List Container -->
+              <div class="messages-thread-list" id="conversationList" role="listbox" aria-label="Conversation threads">
+                <!-- Dynamically populated by MentyMessagesController -->
+              </div>
+            </aside>
+
+            <!-- Right Pane: Selected Conversation Thread Detail -->
+            <main class="messages-detail-pane" id="conversationDetailPane" aria-label="Conversation details">
+              <!-- Selected Conversation View -->
+              <div class="conversation-view" id="conversationView">
+                <!-- Streamlined Sticky Thread Header -->
+                <header class="conversation-thread-header" id="threadHeader">
+                  <!-- Row 1: Subject Title & Contextual Action Buttons -->
+                  <div class="thread-header-top-row">
+                    <div class="thread-subject-wrap">
+                      <h2 id="threadSubject" class="thread-subject-title">Select a conversation to read</h2>
+                      <span class="thread-header-priority-pill" id="threadPriorityBadge" hidden>Urgent</span>
+                    </div>
+
+                    <div class="thread-header-actions" id="threadHeaderActions">
+                      <div class="thread-deep-link-actions" id="threadDeepLinkActions">
+                        <button type="button" class="btn-secondary btn-sm" id="threadOpenStudentBtn" title="View Full Academic Profile & Attendance" hidden>
+                          <i data-lucide="external-link"></i>
+                          <span>Student Profile</span>
+                        </button>
+                        <button type="button" class="btn-secondary btn-sm" id="threadScheduleMeetingBtn" title="Schedule attendance-safe meeting" hidden>
+                          <i data-lucide="calendar"></i>
+                          <span>Schedule 1-on-1</span>
+                        </button>
+                      </div>
+                      <div class="thread-tool-actions">
+                        <button type="button" class="icon-tool-btn" id="threadStarBtn" title="Star conversation" aria-label="Star conversation">
+                          <i data-lucide="star"></i>
+                        </button>
+                        <div class="thread-more-dropdown-wrap">
+                          <button type="button" class="icon-tool-btn" id="threadMoreBtn" title="More options" aria-label="More options" aria-haspopup="true">
+                            <i data-lucide="more-horizontal"></i>
+                          </button>
+                          <div class="thread-dropdown-menu" id="threadMoreMenu" hidden>
+                            <button type="button" class="dropdown-item" id="threadArchiveBtn">
+                              <i data-lucide="archive"></i>
+                              <span id="threadArchiveLabel">Archive conversation</span>
+                            </button>
+                            <button type="button" class="dropdown-item" id="threadMarkUnreadBtn">
+                              <i data-lucide="mail"></i>
+                              <span>Mark as unread</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Row 2: Compact Inline Sender & Participant Meta -->
+                  <div class="thread-header-meta-row">
+                    <div class="avatar avatar-purple" id="threadSenderAvatar">MN</div>
+                    <div class="thread-participant-inline">
+                      <strong id="threadSenderName">Meera Nair</strong>
+                      <span class="meta-separator">·</span>
+                      <span class="thread-sender-meta-text" id="threadSenderRole">3rd Sem BCA · Roll 22BCA041</span>
+                      <span class="meta-separator">·</span>
+                      <span class="thread-sender-email-text" id="threadSenderEmail">meera.nair@student.university.edu</span>
+                    </div>
+                    <div class="thread-timestamp-right" id="threadLatestTime">Today, 10:42 AM</div>
+                  </div>
+                </header>
+
+                <!-- Scrollable Messages Feed -->
+                <div class="thread-messages-stream" id="threadMessageStream" role="log" aria-live="polite">
+                  <!-- Message bubbles dynamically populated -->
+                </div>
+
+                <!-- Real-Time Typing Bubble -->
+                <div class="thread-typing-indicator" id="threadTypingIndicator" hidden>
+                  <div class="typing-dots-bubble">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <span class="typing-text" id="threadTypingText">Student is typing...</span>
+                </div>
+
+                <!-- Sticky Quick Reply Dock -->
+                <footer class="thread-reply-dock" id="threadReplyDock">
+                  <form id="replyComposerForm" class="reply-composer-form">
+                    <div class="reply-input-wrap">
+                      <textarea
+                        id="replyBodyInput"
+                        class="reply-textarea"
+                        placeholder="Write a reply... (Shift + Enter for new line, Enter to send)"
+                        rows="2"
+                        required
+                      ></textarea>
+                    </div>
+                    <div class="reply-footer-actions">
+                      <div class="reply-hints">
+                        <small><kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for new line</small>
+                      </div>
+                      <div class="reply-buttons">
+                        <button type="submit" class="primary-button btn-send" id="sendReplyBtn">
+                          <i data-lucide="send"></i>
+                          <span>Send Reply</span>
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </footer>
+              </div>
+
+              <!-- Empty State (When no conversation is selected) -->
+              <div class="conversation-empty-state" id="conversationEmptyState" hidden style="display: none;">
+                <div class="messages-empty-graphic">
+                  <i data-lucide="mail-open"></i>
+                </div>
+                <h3>No conversation selected</h3>
+                <p>Choose a message thread from the left or compose a new email to students, faculty, or administration.</p>
+                <button type="button" class="primary-button" id="emptyStateComposeBtn">
+                  <i data-lucide="edit-3"></i>
+                  <span>New Message</span>
+                </button>
+              </div>
+            </main>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- DEAN OF ACADEMIC AFFAIRS CONSOLE VIEW                             -->
+        <!-- ================================================================= -->
+        <section class="content" id="dean-console" style="display: none;">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">INSTITUTIONAL OVERSIGHT CONSOLE</p>
+              <h1>Academic Council & Dean's Dashboard <i data-lucide="crown" class="heading-sparkle" style="color: #f59e0b;"></i></h1>
+              <p class="subtle">College-wide statutory attendance compliance, statutory fee recovery pipeline, and bulk Form 4B digital seals.</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button class="primary-button" id="deanRefreshBtn" style="background: #0f766e;">
+                <i data-lucide="refresh-cw"></i>
+                <span>Sync Bylaw Telemetry</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dean Executive KPI Cards -->
+          <div class="stat-grid" style="margin-top: 16px;">
+            <article class="stat-card">
+              <div class="stat-icon indigo"><i data-lucide="graduation-cap"></i></div>
+              <div class="stat-value-group">
+                <span class="stat-num" id="deanTotalEnrolled">333</span>
+                <span class="stat-sub">Across 4 Departments</span>
+              </div>
+              <p class="stat-desc">Total Active Students</p>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon mint"><i data-lucide="shield-check"></i></div>
+              <div class="stat-value-group">
+                <span class="stat-num" id="deanComplianceRate">87%</span>
+                <span class="stat-sub">Satisfies ORD-2026-§4.1</span>
+              </div>
+              <p class="stat-desc">Statutory Attendance Rate</p>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon coral"><i data-lucide="alert-octagon"></i></div>
+              <div class="stat-value-group">
+                <span class="stat-num" id="deanDebarmentLiability">4</span>
+                <span class="stat-sub">&lt;65% Absolute Bar</span>
+              </div>
+              <p class="stat-desc">Debarment Risk Exposure</p>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon purple"><i data-lucide="coins"></i></div>
+              <div class="stat-value-group">
+                <span class="stat-num" id="deanFeePipeline">INR 6,000</span>
+                <span class="stat-sub">Form 4B Credit Levies</span>
+              </div>
+              <p class="stat-desc">Statutory Condonation Fees</p>
+            </article>
+          </div>
+
+          <!-- Dean Layout: Department Breakdown Heatmap + Bulk Approval Queue -->
+          <div class="dashboard-grid" style="margin-top: 24px;">
+            <!-- Left: Department Risk Heatmap -->
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 style="font-size: 16px; font-weight: 600;">Department Compliance Heatmap</h2>
+                  <p class="subtle" style="font-size: 12.5px;">Live attendance averages across academic schools</p>
+                </div>
+                <span class="badge" style="background: #f1f5f9; color: #475569;">Autumn 2026</span>
+              </div>
+              <div style="padding: 16px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px;" id="deanDeptTable">
+                  <thead>
+                    <tr style="border-bottom: 2px solid #e2e8f0; text-align: left; color: #64748b;">
+                      <th style="padding: 8px 12px;">Department</th>
+                      <th style="padding: 8px 12px;">Faculty</th>
+                      <th style="padding: 8px 12px;">Avg Attn</th>
+                      <th style="padding: 8px 12px;">Compliance</th>
+                      <th style="padding: 8px 12px;">At-Risk</th>
+                    </tr>
+                  </thead>
+                  <tbody id="deanDeptTableBody">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <!-- Right: Bulk Form 4B Endorsement Queue -->
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 style="font-size: 16px; font-weight: 600;">Form 4B Dean Endorsement Queue</h2>
+                  <p class="subtle" style="font-size: 12.5px;">Pending applications awaiting Dean's digital seal</p>
+                </div>
+                <button class="primary-button" id="deanBulkApproveBtn" style="padding: 6px 14px; font-size: 12px; background: #0f766e;">
+                  <i data-lucide="check-check"></i>
+                  <span>Endorse All Pending</span>
+                </button>
+              </div>
+              <div style="padding: 16px;" id="deanApprovalQueueWrap">
+                <!-- Populated via JS -->
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- MENTY'S STUDENT HUB — THE COMPLETE STUDENT DIGITAL ECOSYSTEM       -->
+        <!-- ================================================================= -->
+        <section class="content student-hub-content" id="student-portal" style="display: none;">
+          <!-- Top Hub Header: Greeting, Term Badge, and Quick Action Badges -->
+          <div class="student-hub-topbar">
+            <div class="student-hub-welcome">
+              <div class="student-greeting-badge">
+                <span class="hub-pulse-dot"></span>
+                <span id="studentHubTermBadge">TERM ACTIVE · SEMESTER 4</span>
+              </div>
+              <h1 id="studentPortalWelcome">Good morning, Meera <i data-lucide="sparkles" class="heading-sparkle"></i></h1>
+              <p class="student-hub-sub" id="studentPortalSub">BCA · Semester 4 · Roll No. 22BCA041 · Academic & Campus Hub</p>
+            </div>
+
+            <div class="student-hub-quick-actions">
+              <div id="studentHallTicketPill" class="student-hall-ticket-slot">
+                <!-- Hall ticket status pill injected dynamically -->
+              </div>
+              <button type="button" class="student-hub-ai-btn" data-open-assistant title="Launch Menty AI Student Companion">
+                <i data-lucide="sparkles"></i>
+                <span>Ask Menty</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Student Hub Navigation Tabs (The 7 Pillars) -->
+          <nav class="student-hub-nav" role="tablist" aria-label="Student Hub navigation">
+            <button type="button" class="hub-nav-tab active" data-hub-tab="home" role="tab" aria-selected="true">
+              <i data-lucide="layout-dashboard"></i>
+              <span>Overview</span>
+            </button>
+            <button type="button" class="hub-nav-tab" data-hub-tab="academics" role="tab" aria-selected="false">
+              <i data-lucide="graduation-cap"></i>
+              <span>My Academics</span>
+            </button>
+            <button type="button" class="hub-nav-tab" data-hub-tab="productivity" role="tab" aria-selected="false">
+              <i data-lucide="check-square"></i>
+              <span>Productivity & Focus</span>
+            </button>
+            <button type="button" class="hub-nav-tab" data-hub-tab="campus" role="tab" aria-selected="false">
+              <i data-lucide="compass"></i>
+              <span>Campus Life</span>
+            </button>
+            <button type="button" class="hub-nav-tab" data-hub-tab="career" role="tab" aria-selected="false">
+              <i data-lucide="briefcase"></i>
+              <span>Career & Skills</span>
+            </button>
+            <button type="button" class="hub-nav-tab" data-hub-tab="services" role="tab" aria-selected="false">
+              <i data-lucide="file-text"></i>
+              <span>Services (Form 4B)</span>
+            </button>
+            <button type="button" class="hub-nav-tab" data-hub-tab="mentor" role="tab" aria-selected="false">
+              <i data-lucide="user-check"></i>
+              <span>My Mentor</span>
+            </button>
+          </nav>
+
+          <!-- TAB 1: OVERVIEW (HOME) -->
+          <div class="hub-tab-panel active" id="hubPanelHome" role="tabpanel">
+            <!-- 4 Modern Highlight Cards -->
+            <div class="hub-stat-ribbon">
+              <div class="hub-stat-card gpa-card">
+                <div class="hub-stat-header">
+                  <span class="hub-stat-tag">Current Standing</span>
+                  <div class="hub-stat-icon purple"><i data-lucide="award"></i></div>
+                </div>
+                <div class="hub-stat-main">
+                  <h3>3.84</h3>
+                  <span class="hub-stat-meta positive"><i data-lucide="trending-up"></i> Top 5% cohort</span>
+                </div>
+                <small class="hub-stat-sub">Credits Completed: 86 / 120</small>
+              </div>
+
+              <div class="hub-stat-card attendance-card">
+                <div class="hub-stat-header">
+                  <span class="hub-stat-tag">Cumulative Attendance</span>
+                  <div class="hub-stat-icon coral"><i data-lucide="percent"></i></div>
+                </div>
+                <div class="hub-stat-main">
+                  <h3 id="studentMetricAttendance">68%</h3>
+                  <span class="hub-stat-meta attention" id="studentMetricAttnDiff">-7% vs min</span>
+                </div>
+                <small class="hub-stat-sub" id="studentMetricAttnThreshold">Statutory ORD-2026 min: 75.0%</small>
+              </div>
+
+              <div class="hub-stat-card tasks-card">
+                <div class="hub-stat-header">
+                  <span class="hub-stat-tag">Active Deadlines</span>
+                  <div class="hub-stat-icon amber"><i data-lucide="clock"></i></div>
+                </div>
+                <div class="hub-stat-main">
+                  <h3 id="studentMetricTasksLeft">3 Pending</h3>
+                  <span class="hub-stat-meta warn">1 due today</span>
+                </div>
+                <small class="hub-stat-sub">Assignments & Lab practicals</small>
+              </div>
+
+              <div class="hub-stat-card streak-card">
+                <div class="hub-stat-header">
+                  <span class="hub-stat-tag">Study Streak</span>
+                  <div class="hub-stat-icon mint"><i data-lucide="flame"></i></div>
+                </div>
+                <div class="hub-stat-main">
+                  <h3>14 Days</h3>
+                  <span class="hub-stat-meta positive">Active pace</span>
+                </div>
+                <small class="hub-stat-sub">2.5 hrs deep work logged today</small>
+              </div>
+            </div>
+
+            <!-- Contextual Statutory Alert Banner (dismissible/collapsible) -->
+            <div id="studentAlertBanner" class="hub-alert-banner">
+              <div class="hub-alert-icon-box">
+                <i data-lucide="alert-triangle" id="studentAlertIcon"></i>
+              </div>
+              <div class="hub-alert-body">
+                <div class="hub-alert-top">
+                  <h4 id="studentAlertTitle">Attention: Examination Hall Ticket Gated</h4>
+                  <span class="hub-badge-pill warn" id="studentMetricRiskBadge">Gated under §4.1</span>
+                </div>
+                <p id="studentAlertDesc">
+                  Your cumulative attendance is <strong>62%</strong>, which falls below the university statutory requirement of <strong>75%</strong> under <em>ORD-2026-§4.1</em>. Submit a medical condonation application (Form 4B) or attend make-up labs to ungate your hall ticket.
+                </p>
+                <div class="hub-alert-actions">
+                  <button type="button" class="hub-alert-btn primary" id="btnQuickCondonationAction">
+                    <i data-lucide="file-plus"></i>
+                    <span>Open Form 4B Stepper</span>
+                  </button>
+                  <button type="button" class="hub-alert-btn secondary" id="btnForecastAttendanceAction">
+                    <i data-lucide="calculator"></i>
+                    <span>Simulate Remediation</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Home Dashboard 2-Column Grid -->
+            <div class="hub-home-grid">
+              <!-- Left Column: Priority Tasks & Quick Material Cards -->
+              <div class="hub-main-col">
+                <!-- Priority Tasks Section -->
+                <div class="hub-section-card">
+                  <div class="hub-card-header">
+                    <div>
+                      <span class="hub-card-eyebrow">ACTIONABLE PRIORITIES</span>
+                      <h2>Today's Focus Items</h2>
+                    </div>
+                    <button type="button" class="hub-link-btn" id="btnGoToProductivity">View planner &rarr;</button>
+                  </div>
+                  <div class="hub-priority-list" id="studentHomePriorityList">
+                    <!-- Populated dynamically via JS -->
+                  </div>
+                </div>
+
+                <!-- Academic Progress Overview Snapshot -->
+                <div class="hub-section-card">
+                  <div class="hub-card-header">
+                    <div>
+                      <span class="hub-card-eyebrow">SEMESTER 4 PERFORMANCE</span>
+                      <h2>Course Attendance & Status</h2>
+                    </div>
+                    <button type="button" class="hub-link-btn" id="btnGoToAcademics">View all courses &rarr;</button>
+                  </div>
+                  <div class="hub-course-mini-list" id="studentHomeCourseMiniList">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Focus Timer Widget & Today's Schedule -->
+              <div class="hub-side-col">
+                <!-- Interactive Focus Mode (Pomodoro Timer Widget) -->
+                <div class="hub-widget-card focus-timer-widget">
+                  <div class="focus-widget-top">
+                    <span class="focus-widget-tag"><i data-lucide="zap"></i> FOCUS SESSION</span>
+                    <button type="button" class="focus-mode-btn" id="btnToggleTimerMode" title="Switch Study / Break">25m Study</button>
+                  </div>
+                  <div class="focus-timer-display" id="focusTimerDisplay">25:00</div>
+                  <p class="focus-timer-sub" id="focusTimerSub">Deep Work · Block Distractions</p>
+                  <div class="focus-timer-controls">
+                    <button type="button" class="focus-btn-action primary" id="focusTimerStartBtn">
+                      <i data-lucide="play" id="focusTimerIcon"></i>
+                      <span id="focusTimerLabel">Start Focus</span>
+                    </button>
+                    <button type="button" class="focus-btn-action secondary" id="focusTimerResetBtn" title="Reset Session">
+                      <i data-lucide="rotate-ccw"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Today's Schedule Timeline -->
+                <div class="hub-widget-card schedule-widget">
+                  <div class="hub-card-header">
+                    <div>
+                      <span class="hub-card-eyebrow">DAILY TIMETABLE</span>
+                      <h3>Today's Classes</h3>
+                    </div>
+                    <span class="badge mint" id="todaySessionsCount">4 SESSIONS</span>
+                  </div>
+                  <div class="hub-schedule-timeline" id="studentScheduleList">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: MY ACADEMICS (Courses, Remediation Forecaster, Exams) -->
+          <div class="hub-tab-panel" id="hubPanelAcademics" role="tabpanel" hidden>
+            <div class="hub-panel-hero">
+              <div>
+                <h2>My Courses & Academic Intelligence</h2>
+                <p>Track syllabus progression, internal evaluation marks, and calculate exact attendance remediation.</p>
+              </div>
+              <div class="academics-stats-pill">
+                <span>Ordinance <strong>ORD-2026-§4.1</strong>: 75% Threshold Required</span>
+              </div>
+            </div>
+
+            <!-- Interactive Attendance Remediation Calculator Banner -->
+            <div class="attendance-simulator-card">
+              <div class="sim-header">
+                <div class="sim-title">
+                  <i data-lucide="calculator"></i>
+                  <div>
+                    <h3>Interactive Attendance Forecaster</h3>
+                    <p>Formula: <code>(Attended + Future) / (Conducted + Future) &times; 100</code></p>
+                  </div>
+                </div>
+                <div class="sim-select-wrap">
+                  <label for="simCourseSelect">Simulate For:</label>
+                  <select id="simCourseSelect" class="hub-select"></select>
+                </div>
+              </div>
+
+              <div class="sim-body">
+                <div class="sim-slider-group">
+                  <label>Attend the next <strong id="simFutureCountLabel">6</strong> consecutive classes:</label>
+                  <input type="range" id="simClassesSlider" min="1" max="20" value="6" step="1" class="hub-range-slider" />
+                </div>
+                <div class="sim-results-badge">
+                  <div class="sim-res-item">
+                    <span class="res-lbl">Current Attendance</span>
+                    <strong class="res-val" id="simCurrentAttnPct">68.0%</strong>
+                  </div>
+                  <i data-lucide="arrow-right" class="sim-arrow"></i>
+                  <div class="sim-res-item">
+                    <span class="res-lbl">Projected Outcome</span>
+                    <strong class="res-val projected" id="simProjectedAttnPct">75.0%</strong>
+                  </div>
+                  <div class="sim-status-tag" id="simStatusTag">
+                    <i data-lucide="check-circle"></i>
+                    <span>Crosses 75% Threshold</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Enrolled Courses Grid -->
+            <div class="hub-courses-grid" id="studentCoursesList">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- TAB 3: PRODUCTIVITY (Tasks, Focus, Notes) -->
+          <div class="hub-tab-panel" id="hubPanelProductivity" role="tabpanel" hidden>
+            <div class="hub-productivity-container">
+              <!-- Left Col: Tasks Workspace -->
+              <div class="hub-tasks-panel">
+                <div class="hub-panel-hero compact">
+                  <div>
+                    <h2>Student Task Manager</h2>
+                    <p>Organize assignments, lab files, and study commitments.</p>
+                  </div>
+                  <div class="task-filter-chips" id="taskCategoryChips">
+                    <button type="button" class="task-chip active" data-task-filter="all">All</button>
+                    <button type="button" class="task-chip" data-task-filter="academic">Academics</button>
+                    <button type="button" class="task-chip" data-task-filter="career">Career</button>
+                    <button type="button" class="task-chip" data-task-filter="personal">Personal</button>
+                  </div>
+                </div>
+
+                <!-- Add Task Inline Input -->
+                <form class="add-task-bar" id="addTaskForm">
+                  <i data-lucide="plus" class="add-task-icon"></i>
+                  <input type="text" id="newTaskInput" placeholder="Add a new academic task or study goal..." required autocomplete="off" />
+                  <select id="newTaskCategory" class="task-cat-select">
+                    <option value="academic">Academic</option>
+                    <option value="career">Career</option>
+                    <option value="personal">Personal</option>
+                  </select>
+                  <button type="submit" class="hub-btn primary">Add</button>
+                </form>
+
+                <!-- Tasks List -->
+                <div class="hub-tasks-list" id="hubFullTasksList">
+                  <!-- Injected dynamically -->
+                </div>
+              </div>
+
+              <!-- Right Col: Personal Notes Workspace -->
+              <div class="hub-notes-panel">
+                <div class="hub-panel-hero compact">
+                  <div>
+                    <h2>Quick Study Notes</h2>
+                    <p>Revision pointers & key ideas.</p>
+                  </div>
+                  <button type="button" class="hub-btn-sm" id="btnCreateNewNote">
+                    <i data-lucide="plus"></i> New Note
+                  </button>
+                </div>
+
+                <div class="notes-compose-box" id="notesComposeBox" hidden>
+                  <input type="text" id="noteTitleInput" placeholder="Note Title (e.g. B-Tree Invariants)..." />
+                  <textarea id="noteBodyInput" placeholder="Type quick study note..." rows="3"></textarea>
+                  <div class="notes-compose-actions">
+                    <button type="button" class="hub-btn-sm primary" id="btnSaveNote">Save</button>
+                    <button type="button" class="hub-btn-sm text" id="btnCancelNote">Cancel</button>
+                  </div>
+                </div>
+
+                <div class="hub-notes-grid" id="hubNotesGrid">
+                  <!-- Notes cards injected dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: CAMPUS LIFE (Events, Clubs, Student Communities) -->
+          <div class="hub-tab-panel" id="hubPanelCampus" role="tabpanel" hidden>
+            <div class="hub-panel-hero">
+              <div>
+                <h2>Campus Life & Opportunities</h2>
+                <p>Discover university hackathons, guest lectures, student societies, and peer study groups.</p>
+              </div>
+              <div class="campus-search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="campusSearchInput" placeholder="Search events, clubs..." />
+              </div>
+            </div>
+
+            <!-- Campus Events Showcase -->
+            <div class="campus-section">
+              <div class="campus-section-title">
+                <h3>Upcoming University Events & Hackathons</h3>
+                <span class="badge purple">Verified Institutional Calendar</span>
+              </div>
+              <div class="campus-events-grid" id="campusEventsGrid">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- University Clubs & Societies -->
+            <div class="campus-section">
+              <div class="campus-section-title">
+                <h3>Clubs & Student Societies</h3>
+                <span class="badge mint">Active Chapters</span>
+              </div>
+              <div class="campus-clubs-grid" id="campusClubsGrid">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: CAREER & SKILLS (Skills matrix, Live Resume Builder, Job Board) -->
+          <div class="hub-tab-panel" id="hubPanelCareer" role="tabpanel" hidden>
+            <div class="hub-career-layout">
+              <!-- Left Column: Skills & Opportunities -->
+              <div class="career-main-col">
+                <div class="hub-section-card">
+                  <div class="hub-card-header">
+                    <div>
+                      <span class="hub-card-eyebrow">PROFESSIONAL READINESS</span>
+                      <h2>Technical & Soft Skills Matrix</h2>
+                    </div>
+                    <button type="button" class="hub-btn-sm primary" id="btnAddSkillBtn">
+                      <i data-lucide="plus"></i> Add Skill
+                    </button>
+                  </div>
+                  <div class="skills-matrix-grid" id="careerSkillsGrid">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+
+                <!-- Curated Internship & Opportunities Board -->
+                <div class="hub-section-card">
+                  <div class="hub-card-header">
+                    <div>
+                      <span class="hub-card-eyebrow">INDUSTRY FELLOWSHIPS</span>
+                      <h2>Campus Internship & Opportunity Board</h2>
+                    </div>
+                    <span class="badge amber">Fall 2026 Cohort</span>
+                  </div>
+                  <div class="opportunities-list" id="careerOpportunitiesList">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Live Resume Builder Preview -->
+              <div class="career-side-col">
+                <div class="hub-widget-card resume-preview-card">
+                  <div class="resume-card-header">
+                    <div>
+                      <span class="focus-widget-tag"><i data-lucide="file-check"></i> RESUME BUILDER</span>
+                      <h3>Curriculum Vitae</h3>
+                    </div>
+                    <button type="button" class="hub-btn-sm outline" id="btnExportResume">
+                      <i data-lucide="download"></i> Print / PDF
+                    </button>
+                  </div>
+                  <div class="resume-paper" id="resumePaperPreview">
+                    <div class="resume-paper-header">
+                      <h4 id="resumeName">Meera Nair</h4>
+                      <p id="resumeContact">meera.nair@university.edu · +91 98765 43210</p>
+                      <small id="resumeEdu">Bachelor of Computer Applications (BCA) · Sem 4 · CGPA 3.84</small>
+                    </div>
+                    <hr class="resume-divider" />
+                    <div class="resume-paper-section">
+                      <h5>CORE COMPETENCIES</h5>
+                      <div class="resume-skills-tags" id="resumeSkillsTags">
+                        <span>Data Structures</span>
+                        <span>DBMS / SQL</span>
+                        <span>Python</span>
+                        <span>Web Tech</span>
+                      </div>
+                    </div>
+                    <div class="resume-paper-section">
+                      <h5>SELECTED PROJECTS</h5>
+                      <div class="resume-proj">
+                        <strong>Apex Telemetry Dashboard</strong>
+                        <p>Built responsive analytics with real-time statutory metrics.</p>
+                      </div>
+                      <div class="resume-proj">
+                        <strong>DBMS Campus Scheduler</strong>
+                        <p>Normalized relational schema with conflict-free slot detection.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 6: SERVICES & FORM 4B (Guided Medical Condonation Stepper) -->
+          <div class="hub-tab-panel" id="hubPanelServices" role="tabpanel" hidden>
+            <div class="hub-services-container">
+              <div class="hub-services-main">
+                <div class="hub-panel-hero">
+                  <div>
+                    <span class="hub-card-eyebrow">STATUTORY CONDONATION</span>
+                    <h2>Form 4B Medical Condonation Dossier</h2>
+                    <p>Under University Ordinance ORD-2026-§4.4, verified absences can condone attendance up to 10%.</p>
+                  </div>
+                  <div class="condonation-status-chip" id="condonationPillStatus">
+                    Status: <strong id="hubCondonationStatusText">NOT SUBMITTED</strong>
+                  </div>
+                </div>
+
+                <!-- Multi-Step Guided Stepper -->
+                <div class="condonation-stepper-wrap">
+                  <div class="stepper-indicator-bar">
+                    <div class="step-item active" data-step="1">
+                      <div class="step-num">1</div>
+                      <span>Absence Details</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item" data-step="2">
+                      <div class="step-num">2</div>
+                      <span>Medical Authority</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item" data-step="3">
+                      <div class="step-num">3</div>
+                      <span>Upload Proof</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item" data-step="4">
+                      <div class="step-num">4</div>
+                      <span>Review & Submit</span>
+                    </div>
+                  </div>
+
+                  <!-- Step 1: Details -->
+                  <div class="stepper-card-content" id="step1Container">
+                    <h3>Step 1: Reason for Absence & Course Scope</h3>
+                    <p class="step-sub">Explain the medical justification for class deficits.</p>
+                    <div class="form-group">
+                      <label for="stepReasonInput">Medical Diagnosis / Justification</label>
+                      <input type="text" id="stepReasonInput" placeholder="e.g. Acute Viral Gastroenteritis & Inpatient Care" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="stepDatesInput">Absence Date Range</label>
+                      <input type="text" id="stepDatesInput" placeholder="e.g. 2026-09-02 to 2026-09-12 (10 calendar days)" required />
+                    </div>
+                    <div class="stepper-actions">
+                      <button type="button" class="hub-btn primary" id="btnStep1Next">Continue to Medical Authority &rarr;</button>
+                    </div>
+                  </div>
+
+                  <!-- Step 2: Medical Authority -->
+                  <div class="stepper-card-content" id="step2Container" hidden>
+                    <h3>Step 2: Medical Practitioner Information</h3>
+                    <p class="step-sub">Provide registration details of treating physician.</p>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="stepHospitalInput">Hospital / Clinic Name</label>
+                        <input type="text" id="stepHospitalInput" placeholder="e.g. St. Luke University Teaching Hospital" required />
+                      </div>
+                      <div class="form-group">
+                        <label for="stepDocRegInput">Doctor Registration / License No.</label>
+                        <input type="text" id="stepDocRegInput" placeholder="e.g. MED-REG-KA-99418" required />
+                      </div>
+                    </div>
+                    <div class="stepper-actions">
+                      <button type="button" class="hub-btn secondary" id="btnStep2Back">&larr; Back</button>
+                      <button type="button" class="hub-btn primary" id="btnStep2Next">Continue to Documents &rarr;</button>
+                    </div>
+                  </div>
+
+                  <!-- Step 3: Document Upload -->
+                  <div class="stepper-card-content" id="step3Container" hidden>
+                    <h3>Step 3: Upload Medical Certificate & Discharge Summary</h3>
+                    <p class="step-sub">Attach scanned clinical certificate (PDF/JPEG up to 5MB).</p>
+                    
+                    <div class="prototype-upload-dropzone" id="documentUploadDropzone">
+                      <i data-lucide="upload-cloud" class="upload-icon"></i>
+                      <h4>Drag & Drop medical dossier or <span class="browse-link">browse files</span></h4>
+                      <p>Accepted: PDF, PNG, JPG (Demonstration Prototype Uploader)</p>
+                      <input type="file" id="prototypeFileInput" hidden accept=".pdf,.png,.jpg,.jpeg" />
+                      <div class="uploaded-file-chip" id="uploadedFileChip" hidden>
+                        <i data-lucide="file-check"></i>
+                        <span id="uploadedFileName">medical_certificate_meera_nair.pdf</span>
+                        <button type="button" id="btnRemoveFile"><i data-lucide="x"></i></button>
+                      </div>
+                    </div>
+
+                    <div class="stepper-actions">
+                      <button type="button" class="hub-btn secondary" id="btnStep3Back">&larr; Back</button>
+                      <button type="button" class="hub-btn primary" id="btnStep3Next">Review Application &rarr;</button>
+                    </div>
+                  </div>
+
+                  <!-- Step 4: Review & Submit -->
+                  <div class="stepper-card-content" id="step4Container" hidden>
+                    <h3>Step 4: Statutory Confirmation & Submission</h3>
+                    <p class="step-sub">Review application before submitting to Faculty Mentor & Dean.</p>
+
+                    <div class="condonation-summary-box">
+                      <div class="summary-row">
+                        <span>Diagnosis:</span>
+                        <strong id="summaryDiagnosis">Acute Viral Gastroenteritis</strong>
+                      </div>
+                      <div class="summary-row">
+                        <span>Duration:</span>
+                        <strong id="summaryDates">2026-09-02 to 2026-09-12</strong>
+                      </div>
+                      <div class="summary-row">
+                        <span>Hospital:</span>
+                        <strong id="summaryHospital">St. Luke University Hospital</strong>
+                      </div>
+                      <div class="summary-row">
+                        <span>Attached File:</span>
+                        <strong id="summaryFile">medical_certificate_meera_nair.pdf</strong>
+                      </div>
+                      <div class="statutory-notice-pill">
+                        <i data-lucide="info"></i>
+                        <span>Processing fee of INR 500 per credit course shortfall will be debited upon Dean seal.</span>
+                      </div>
+                    </div>
+
+                    <div class="stepper-actions">
+                      <button type="button" class="hub-btn secondary" id="btnStep4Back">&larr; Back</button>
+                      <button type="button" class="hub-btn primary" id="btnSubmitForm4BFinal">
+                        <i data-lucide="send"></i>
+                        <span>Submit Form 4B for Dean Endorsement</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Live Request Endorsement Timeline -->
+                <div class="condonation-timeline-card">
+                  <h3>Application Endorsement Lifecycle</h3>
+                  <div class="timeline-steps" id="condonationTimelineSteps">
+                    <div class="timeline-step done">
+                      <div class="timeline-dot"><i data-lucide="check"></i></div>
+                      <div class="timeline-content">
+                        <strong>1. Application Drafted</strong>
+                        <small>Submitted by student</small>
+                      </div>
+                    </div>
+                    <div class="timeline-step active" id="timelineStepMentor">
+                      <div class="timeline-dot"><i data-lucide="clock"></i></div>
+                      <div class="timeline-content">
+                        <strong>2. Faculty Mentor Verification</strong>
+                        <small>Prof. Arjun Kumar review</small>
+                      </div>
+                    </div>
+                    <div class="timeline-step" id="timelineStepDean">
+                      <div class="timeline-dot"><i data-lucide="stamp"></i></div>
+                      <div class="timeline-content">
+                        <strong>3. Dean Digital Seal</strong>
+                        <small>Dr. Sarah Jenkins sanction</small>
+                      </div>
+                    </div>
+                    <div class="timeline-step" id="timelineStepFinal">
+                      <div class="timeline-dot"><i data-lucide="award"></i></div>
+                      <div class="timeline-content">
+                        <strong>4. Hall Ticket Ungated</strong>
+                        <small>Exam clearance confirmed</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 7: MY MENTOR & MESSAGES -->
+          <div class="hub-tab-panel" id="hubPanelMentor" role="tabpanel" hidden>
+            <div class="hub-mentor-container">
+              <!-- Faculty Mentor Profile Card -->
+              <div class="mentor-hero-card">
+                <div class="mentor-avatar-box">
+                  <div class="avatar avatar-purple avatar-lg">AK</div>
+                </div>
+                <div class="mentor-details">
+                  <div class="mentor-title-row">
+                    <h2>Prof. Arjun Kumar</h2>
+                    <span class="badge purple">Assigned Faculty Mentor</span>
+                  </div>
+                  <p class="mentor-dept">Department of Computer Applications · Office: Cabin 204, Academic Block</p>
+                  <p class="mentor-hours">Consultation Hours: Mon - Thu, 2:00 PM - 4:00 PM · arjun.kumar@university.edu</p>
+                  <div class="mentor-quick-btns">
+                    <button type="button" class="hub-btn primary" id="btnStudentBookCheckin">
+                      <i data-lucide="calendar-plus"></i>
+                      <span>Book 1-on-1 Check-in Slot</span>
+                    </button>
+                    <button type="button" class="hub-btn secondary" id="btnStudentOpenMentorChat">
+                      <i data-lucide="message-square"></i>
+                      <span>Open Direct Chat</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 1-on-1 Meeting History & Follow-ups -->
+              <div class="hub-section-card" style="margin-top: 20px;">
+                <div class="hub-card-header">
+                  <div>
+                    <span class="hub-card-eyebrow">SESSION HISTORY</span>
+                    <h2>My 1-on-1 Check-ins & Agreed Follow-ups</h2>
+                  </div>
+                  <span class="badge mint" id="studentConfirmedMeetingsCount">Active Sessions</span>
+                </div>
+                <div class="meeting-list" id="studentMentorMeetingList">
+                  <!-- Injected dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Student Detail Slide-Over Drawer -->
+    <div class="drawer-backdrop" id="studentDrawerBackdrop" hidden>
+      <aside class="student-drawer" id="studentDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerStudentName">
+        <header class="drawer-header">
+          <div class="drawer-header-left">
+            <div class="avatar" id="drawerAvatar">--</div>
+            <div>
+              <div class="drawer-title-row">
+                <h2 id="drawerStudentName">Student Name</h2>
+                <span class="status-tag" id="drawerStatusTag">Tag</span>
+              </div>
+              <p class="drawer-sub" id="drawerCourse">Course · Details</p>
+            </div>
+          </div>
+          <button class="modal-close" id="closeStudentDrawer" aria-label="Close drawer">
+            <i data-lucide="x"></i>
+          </button>
+        </header>
+
+        <div class="drawer-body">
+          <!-- Class Conflict Callout Banner -->
+          <div class="class-status-banner" id="drawerClassBanner"></div>
+
+          <!-- Quick Action Buttons -->
+          <section class="drawer-actions-grid">
+            <button class="drawer-action-btn primary-action" id="actionQuickSync">
+              <i data-lucide="video"></i>
+              <span>Instant 5-Min Online Sync</span>
+            </button>
+            <button class="drawer-action-btn secondary-action" id="actionSchedule">
+              <i data-lucide="calendar-plus"></i>
+              <span>Schedule Conflict-Safe 1-on-1</span>
+            </button>
+            <button class="drawer-action-btn secondary-action" id="actionDraftEmail">
+              <i data-lucide="mail"></i>
+              <span>Draft Email (Menty AI)</span>
+            </button>
+            <button class="drawer-action-btn secondary-action" id="actionExportForm4B" style="color: #0f766e; border-color: #99f6e4; background: #f0fdfa;">
+              <i data-lucide="printer"></i>
+              <span>Print Form 4B Dossier</span>
+            </button>
+            <button class="drawer-action-btn outline-action" id="actionFollowUp">
+              <i data-lucide="check-circle-2"></i>
+              <span id="followUpBtnText">Mark as Followed Up</span>
+            </button>
+          </section>
+
+          <!-- Attendance 6-Week Breakdown -->
+          <section class="drawer-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">ATTENDANCE TREND</p>
+                <h3>Last 6 Weeks Overview</h3>
+              </div>
+              <span class="attendance-current-badge" id="drawerAttendanceBadge">62%</span>
+            </div>
+            <div class="attendance-chart-container">
+              <div class="attendance-bars" id="drawerAttendanceBars"></div>
+              <div class="attendance-benchmark-line">
+                <span>75% Minimum Threshold</span>
+              </div>
+            </div>
+            <p class="drawer-hint" id="drawerAttendanceAdvice">Attendance is below the mandatory 75% threshold.</p>
+          </section>
+
+          <!-- Recent Submissions & Assignments -->
+          <section class="drawer-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">ACADEMIC WORK</p>
+                <h3>Recent Submissions</h3>
+              </div>
+            </div>
+            <div class="assignment-list" id="drawerAssignmentList"></div>
+          </section>
+
+          <!-- Confidential Mentor Notes -->
+          <section class="drawer-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">CONFIDENTIAL</p>
+                <h3>Mentor Log & Notes</h3>
+              </div>
+              <span class="confidential-pill"><i data-lucide="lock"></i> Private to Faculty</span>
+            </div>
+            <div class="notes-feed" id="drawerNotesFeed"></div>
+            <form class="add-note-form" id="addNoteForm">
+              <label for="newNoteInput" class="visually-hidden">Add confidential note</label>
+              <textarea id="newNoteInput" rows="2" placeholder="Record check-in observations or commitments..." required></textarea>
+              <div class="note-form-footer">
+                <small class="note-storage-indicator"><i data-lucide="save"></i> Auto-saved locally</small>
+                <button type="submit" class="save-note-button">
+                  <i data-lucide="plus"></i> Add Note
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Conflict-Safe Scheduler Modal -->
+    <div class="modal-backdrop" id="scheduleModal" hidden>
+      <section class="scheduler-modal" role="dialog" aria-modal="true" aria-labelledby="schedulerTitle">
+        <button class="modal-close" id="closeScheduler" aria-label="Close scheduler">
+          <i data-lucide="x"></i>
+        </button>
+        <div class="scheduler-header">
+          <div class="stat-icon mint">
+            <i data-lucide="calendar-clock"></i>
+          </div>
+          <div>
+            <p class="eyebrow">ATTENDANCE-PROTECTED SCHEDULING</p>
+            <h2 id="schedulerTitle">Schedule 1-on-1 with <span id="schedulerStudentName">Student</span></h2>
+            <p class="subtle">Avoid scheduling during student lectures to protect their class attendance.</p>
+          </div>
+        </div>
+
+        <div class="schedule-modal-body">
+          <div class="student-timetable-card">
+            <h4>Today's Class Timetable for <span id="schedulerStudentFirst">Student</span></h4>
+            <div class="timetable-slots" id="schedulerTimetable"></div>
+          </div>
+
+          <form id="schedulerForm">
+            <div class="form-row">
+              <label>Select Meeting Format:</label>
+              <div class="meeting-format-options">
+                <label class="format-pill active" id="formatPillOnline">
+                  <input type="radio" name="meetingMode" value="online" checked />
+                  <i data-lucide="video"></i>
+                  <span>Online Micro-Sync (5-10 min)</span>
+                  <small>No class travel needed</small>
+                </label>
+                <label class="format-pill" id="formatPillInPerson">
+                  <input type="radio" name="meetingMode" value="in-person" />
+                  <i data-lucide="map-pin"></i>
+                  <span>Faculty Office 302</span>
+                  <small>Requires campus walk</small>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="meetingSlotPicker">Recommended Conflict-Free Slots:</label>
+              <select id="meetingSlotPicker" class="custom-select" required></select>
+            </div>
+
+            <div class="form-row">
+              <label for="meetingTopic">Discussion Focus:</label>
+              <input type="text" id="meetingTopic" class="custom-input" placeholder="e.g., Attendance recovery plan & assignment lab support" required />
+            </div>
+
+            <div class="conflict-alert" id="schedulerConflictAlert" style="display: none;"></div>
+
+            <div class="scheduler-actions">
+              <button type="button" class="cancel-btn" id="cancelScheduler">Cancel</button>
+              <button type="submit" class="primary-button" id="confirmScheduleBtn">
+                <i data-lucide="check"></i> Confirm Safe Meeting
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- Virtual Quick Sync Meeting Room Modal (3-Zone Mentor Workspace) -->
+    <div class="modal-backdrop" id="virtualRoomModal" hidden>
+      <section class="virtual-room-modal" role="dialog" aria-modal="true" aria-labelledby="virtualRoomTitle">
+        
+        <!-- Pre-Meeting Brief Card (Lightweight overlay before starting sync) -->
+        <div class="room-prebrief-overlay" id="roomPrebriefOverlay" hidden>
+          <div class="prebrief-card">
+            <div class="prebrief-header">
+              <div class="prebrief-tag"><i data-lucide="zap"></i> PRE-MEETING BRIEF</div>
+              <h3 id="prebriefStudentName">Meera Nair</h3>
+              <p id="prebriefStudentMeta">BCA · Semester 4 · Roll: 22BCA041</p>
+            </div>
+            <div class="prebrief-stats-row">
+              <div class="prebrief-stat">
+                <span>Attendance</span>
+                <strong id="prebriefAttendance" class="text-risk">62% ↓</strong>
+              </div>
+              <div class="prebrief-stat">
+                <span>Coursework</span>
+                <strong id="prebriefCoursework">1 Missed</strong>
+              </div>
+              <div class="prebrief-stat">
+                <span>Current Status</span>
+                <strong id="prebriefStatus">Needs Attention</strong>
+              </div>
+            </div>
+            <div class="prebrief-suggestions">
+              <strong><i data-lucide="sparkles"></i> AI Suggested Agenda:</strong>
+              <ul id="prebriefAgendaList">
+                <li>Address recent absences in morning Data Structures Lab.</li>
+                <li>Establish catch-up plan for missed practical file.</li>
+                <li>Confirm lecture conflict protection (next class at 01:30 PM).</li>
+              </ul>
+            </div>
+            <div class="prebrief-actions">
+              <button type="button" class="cancel-btn" id="cancelPrebriefBtn">Cancel</button>
+              <button type="button" class="primary-button compose-btn" id="startSyncFromBriefBtn">
+                <i data-lucide="video"></i>
+                <span>Connect Quick Sync</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room Header Bar -->
+        <header class="room-topbar">
+          <div class="room-title-group">
+            <div class="live-dot" id="roomStatusDot"></div>
+            <div>
+              <div class="room-title-sub">
+                <span class="room-live-status-text" id="roomLiveStatusText">● Live Meeting</span>
+                <span class="room-badge">10-Minute Focus Sync</span>
+                <span class="room-connection-pill" id="roomConnectionIndicator"><i data-lucide="wifi"></i> Connected</span>
+              </div>
+              <h2 id="virtualRoomTitle">Quick Sync with <span id="roomStudentName">Meera Nair</span></h2>
+            </div>
+          </div>
+
+          <div class="room-header-right">
+            <div class="room-timer-box" id="roomTimerBox">
+              <i data-lucide="clock"></i>
+              <span id="roomTimer">10:00</span>
+            </div>
+            <button type="button" class="room-end-btn" id="endQuickSyncBtn" title="End call and review decisions">
+              <i data-lucide="phone-off"></i>
+              <span>End Meeting</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main 3-Zone Workspace Body -->
+        <div class="virtual-room-body" id="virtualRoomMainBody">
+          
+          <!-- Left Column: Video Stage + Meeting Controls + Screen Share -->
+          <div class="room-stage-column">
+            <!-- Video & Stage Area -->
+            <div class="video-grid" id="videoGridArea">
+              <!-- Student View -->
+              <div class="video-card student-video" id="studentVideoCard">
+                <div class="video-avatar student-avatar-pulse" id="roomStudentAvatar">MN</div>
+                <div class="video-label" id="roomStudentVideoLabel">Meera Nair (Student)</div>
+                <div class="student-connection-status"><i data-lucide="wifi"></i> Connected (Campus Wi-Fi)</div>
+                <div class="video-feed-overlay" id="studentFeedOverlay"></div>
+              </div>
+
+              <!-- Mentor View (Self) -->
+              <div class="video-card mentor-video" id="mentorVideoCard">
+                <div class="video-avatar">AK</div>
+                <div class="video-label">Prof. Arjun Kumar (You)</div>
+                <div class="mic-status" id="mentorMicBadge"><i data-lucide="mic"></i> Mic On</div>
+              </div>
+
+              <!-- Simulated Screen Share Stage (hidden by default) -->
+              <div class="screen-share-stage" id="screenShareStage" hidden>
+                <div class="screen-share-watermark">
+                  <i data-lucide="monitor"></i>
+                  <h4>Mentor Screen Sharing Active</h4>
+                  <p>Sharing: <em>University Academic Portal · Cohort Attendance Matrix</em></p>
+                  <span class="share-timer-pill" id="screenShareTimer">00:00</span>
+                </div>
+                <button type="button" class="stop-share-btn" id="stopScreenShareBtn">
+                  <i data-lucide="x"></i> Stop Sharing
+                </button>
+              </div>
+            </div>
+
+            <!-- Stage Bottom Controls Bar -->
+            <div class="room-controls-bar">
+              <div class="controls-left">
+                <button type="button" class="control-btn active" id="toggleMicBtn" title="Mute/Unmute Mic" aria-label="Toggle Microphone">
+                  <i data-lucide="mic" id="micIcon"></i>
+                  <span>Mic</span>
+                </button>
+                <button type="button" class="control-btn active" id="toggleCamBtn" title="Turn Camera On/Off" aria-label="Toggle Camera">
+                  <i data-lucide="video" id="camIcon"></i>
+                  <span>Cam</span>
+                </button>
+                <button type="button" class="control-btn" id="toggleScreenShareBtn" title="Simulate Screen Share" aria-label="Share Screen">
+                  <i data-lucide="monitor" id="shareIcon"></i>
+                  <span>Share</span>
+                </button>
+              </div>
+
+              <div class="controls-right">
+                <button type="button" class="control-btn" id="toggleRaiseHandBtn" title="Raise / Lower Hand">
+                  <i data-lucide="hand"></i>
+                  <span id="raiseHandLabel">Raise Hand</span>
+                </button>
+                <div class="reaction-emoji-bar">
+                  <button type="button" class="reaction-btn" data-reaction="👏" title="Applaud">👏</button>
+                  <button type="button" class="reaction-btn" data-reaction="💡" title="Idea">💡</button>
+                  <button type="button" class="reaction-btn" data-reaction="👍" title="Thumbs Up">👍</button>
+                </div>
+                <button type="button" class="control-btn-subtle" id="triggerAiSummarizeInMeeting" title="AI summarize current session notes">
+                  <i data-lucide="sparkles"></i>
+                  <span>✨ Summarize</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Student Dynamic Context Rail -->
+          <aside class="room-student-rail" aria-label="Student Context Rail">
+            <div class="rail-header">
+              <div class="rail-student-identity">
+                <div class="avatar" id="railStudentAvatar">MN</div>
+                <div>
+                  <h4 id="railStudentName">Meera Nair</h4>
+                  <span id="railStudentCourse">BCA · Semester 4 · 22BCA041</span>
+                </div>
+              </div>
+              <button type="button" class="rail-open-profile-btn" id="railOpenProfileBtn" title="View full mentee drawer">
+                <i data-lucide="external-link"></i>
+              </button>
+            </div>
+
+            <!-- Dynamic Vitals Metric Cards -->
+            <div class="rail-vitals-grid">
+              <div class="vital-box">
+                <span class="vital-label">Attendance</span>
+                <strong id="railAttendancePct" class="text-risk">62%</strong>
+                <small id="railAttendanceNote">Below 75% cutoff</small>
+              </div>
+              <div class="vital-box">
+                <span class="vital-label">Coursework</span>
+                <strong id="railAssignmentsCount">1 Missed</strong>
+                <small id="railAssignmentsNote">Data Structures Lab</small>
+              </div>
+              <div class="vital-box">
+                <span class="vital-label">Support Track</span>
+                <strong id="railStatusTag" class="text-amber">Needs Attention</strong>
+                <small id="railReasonText">Low attendance alert</small>
+              </div>
+              <div class="vital-box">
+                <span class="vital-label">Next Lecture</span>
+                <strong id="railNextClassTime">01:30 PM</strong>
+                <small id="railNextClassName">Free period safe</small>
+              </div>
+            </div>
+
+            <!-- Recent Mentoring History Feed -->
+            <div class="rail-section">
+              <span class="rail-sec-label"><i data-lucide="history"></i> Previous Interaction</span>
+              <div class="rail-history-card" id="railPreviousMeetingCard">
+                <strong id="railPrevDate">Sep 11, 2026</strong>
+                <p id="railPrevNote">"Missed morning sessions this week due to commute issue. Advised catch-up."</p>
+              </div>
+            </div>
+
+            <!-- Quick Agenda Checklist -->
+            <div class="rail-section">
+              <span class="rail-sec-label"><i data-lucide="list-checks"></i> Focus Goals</span>
+              <ul class="room-agenda-checklist">
+                <li>
+                  <label>
+                    <input type="checkbox" id="roomChecklist1" checked />
+                    <span>Confirm commute & morning attendance plan</span>
+                  </label>
+                </li>
+                <li>
+                  <label>
+                    <input type="checkbox" id="roomChecklist2" />
+                    <span>Agree on assignment submission deadline</span>
+                  </label>
+                </li>
+                <li>
+                  <label>
+                    <input type="checkbox" id="roomChecklist3" checked />
+                    <span>Protect class timetable (conflict-safe)</span>
+                  </label>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Bottom Pane: Live Shared Notes, Categorization & Action Tracking -->
+        <div class="room-bottom-workspace">
+          <div class="workspace-tabs-bar">
+            <div class="workspace-tab-group">
+              <button type="button" class="ws-tab active" id="tabNotesBtn">
+                <i data-lucide="file-edit"></i> Live Meeting Notes
+              </button>
+              <button type="button" class="ws-tab" id="tabWhiteboardBtn">
+                <i data-lucide="pen-tool"></i> Live Whiteboard
+              </button>
+              <button type="button" class="ws-tab" id="tabAttendanceBtn">
+                <i data-lucide="user-check"></i> Live Attendance (<span id="roomAttendanceStatusText">Verified</span>)
+              </button>
+              <button type="button" class="ws-tab" id="tabActionsBtn">
+                <i data-lucide="check-square"></i> Action Items (<span id="actionItemsCount">2</span>)
+              </button>
+            </div>
+
+            <div class="notes-meta-bar">
+              <!-- Note Category Pills -->
+              <div class="note-category-pills" id="noteCategoryPills">
+                <span class="cat-pill-label">Category:</span>
+                <button type="button" class="cat-pill active" data-cat="Academic">Academic</button>
+                <button type="button" class="cat-pill" data-cat="Attendance">Attendance</button>
+                <button type="button" class="cat-pill" data-cat="Lab catch-up">Lab</button>
+                <button type="button" class="cat-pill" data-cat="General">General</button>
+              </div>
+
+              <!-- Autosave status indicator -->
+              <div class="autosave-indicator" id="notesAutosaveIndicator">
+                <i data-lucide="check"></i>
+                <span id="autosaveStatusText">Saved just now</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Content 1: Live Notes Pane -->
+          <div class="ws-tab-pane active" id="paneLiveNotes">
+            <textarea
+              id="liveNotesText"
+              class="room-notes-textarea"
+              placeholder="Record live takeaways during the sync... (e.g. Student confirmed attendance recovery plan; will submit lab catch-up on Friday)..."
+            ></textarea>
+          </div>
+
+          <!-- Tab Content 2: Real-Time Collaborative Whiteboard -->
+          <div class="ws-tab-pane" id="paneWhiteboard" hidden>
+            <div class="whiteboard-container">
+              <div class="whiteboard-toolbar">
+                <div class="whiteboard-tools-left">
+                  <span class="wb-tool-label"><i data-lucide="pen-tool"></i> Whiteboard:</span>
+                  <button type="button" class="wb-color-dot active" data-wb-color="#4f46e5" style="background: #4f46e5;" title="Indigo Pen"></button>
+                  <button type="button" class="wb-color-dot" data-wb-color="#059669" style="background: #059669;" title="Emerald Pen"></button>
+                  <button type="button" class="wb-color-dot" data-wb-color="#dc2626" style="background: #dc2626;" title="Red Alert Pen"></button>
+                  <button type="button" class="wb-color-dot" data-wb-color="#0f172a" style="background: #0f172a;" title="Dark Ink"></button>
+                  <select id="wbStrokeWidth" class="wb-stroke-select" title="Brush Size">
+                    <option value="2">Fine (2px)</option>
+                    <option value="4" selected>Medium (4px)</option>
+                    <option value="8">Bold (8px)</option>
+                  </select>
+                </div>
+                <div class="whiteboard-tools-right">
+                  <span class="wb-sync-badge"><span class="pulse-dot"></span> Live SSE Sync</span>
+                  <button type="button" class="wb-action-btn" id="clearWhiteboardBtn" title="Clear Canvas">
+                    <i data-lucide="trash-2"></i> Clear
+                  </button>
+                </div>
+              </div>
+              <div class="whiteboard-canvas-wrapper">
+                <canvas id="meetingWhiteboard" width="900" height="340" class="meeting-whiteboard-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Content 3: Live Verification & Attendance Check-In -->
+          <div class="ws-tab-pane" id="paneLiveAttendance" hidden>
+            <div class="live-attendance-box">
+              <div class="attendance-verification-card">
+                <div class="att-card-icon"><i data-lucide="shield-check"></i></div>
+                <div class="att-card-content">
+                  <h4>Cryptographically Sealed Live Attendance Record</h4>
+                  <p>Attendance is locked with verified institutional timestamp and faculty electronic seal.</p>
+                  <div class="attendance-roster-strip" id="roomAttendanceRosterStrip">
+                    <div class="roster-participant present">
+                      <div class="avatar avatar-purple">AK</div>
+                      <div>
+                        <strong>Prof. Arjun Kumar (Host)</strong>
+                        <small>Verified Signed In · 127.0.0.1</small>
+                      </div>
+                      <span class="att-status-badge present"><i data-lucide="check"></i> Present</span>
+                    </div>
+                    <div class="roster-participant present" id="roomMenteeAttendanceRow">
+                      <div class="avatar avatar-blue" id="roomMenteeAvatarInitial">MN</div>
+                      <div>
+                        <strong id="roomMenteeVerifiedName">Meera Nair (Mentee)</strong>
+                        <small id="roomMenteeVerifiedRoll">Roll: 22BCA041 · BCA Sem 4</small>
+                      </div>
+                      <span class="att-status-badge present" id="roomMenteeAttBadge"><i data-lucide="check"></i> Present</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="att-card-action">
+                  <button type="button" class="primary-button compose-btn" id="toggleMenteeAttendanceBtn">
+                    <i data-lucide="user-check"></i>
+                    <span>Toggle Mentee Check-In</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Content 4: Action Items Pane -->
+          <div class="ws-tab-pane" id="paneActionItems" hidden>
+            <div class="action-items-manager">
+              <div class="action-items-list" id="roomActionItemsList">
+                <!-- Dynamically populated action items -->
+              </div>
+              <div class="add-action-bar">
+                <input type="text" id="newActionInput" placeholder="Add an action item (e.g. Submit Trees lab file)..." />
+                <select id="newActionOwner">
+                  <option value="Student">Assign: Student</option>
+                  <option value="Mentor">Assign: Mentor</option>
+                </select>
+                <input type="date" id="newActionDueDate" />
+                <button type="button" class="primary-button compose-btn" id="addNewActionBtn">
+                  <i data-lucide="plus"></i> Add
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Meeting Wrap-Up Modal Screen (Shown on End Meeting) -->
+        <div class="room-wrapup-screen" id="roomWrapupScreen" hidden>
+          <div class="wrapup-card">
+            <div class="wrapup-header">
+              <div class="wrapup-badge"><i data-lucide="check-circle-2"></i> MEETING COMPLETE</div>
+              <h2>Wrap-Up & Follow-Up Resolution</h2>
+              <p>Review the outcome with <strong id="wrapupStudentName">Meera Nair</strong> before saving to the permanent student profile.</p>
+            </div>
+
+            <div class="wrapup-body-grid">
+              <!-- Left: AI / Editable Meeting Summary -->
+              <div class="wrapup-summary-block">
+                <div class="block-title">
+                  <label for="wrapupSummaryText"><i data-lucide="sparkles"></i> Meeting Summary</label>
+                  <button type="button" class="text-button" id="regenerateAiSummaryBtn">Regenerate with AI</button>
+                </div>
+                <textarea id="wrapupSummaryText" rows="9" class="wrapup-textarea" placeholder="Summarize decisions and key discussions..."></textarea>
+              </div>
+
+              <!-- Right: Follow-up Resolution Controls -->
+              <div class="wrapup-resolution-block">
+                <div class="block-title">
+                  <label><i data-lucide="flag"></i> Follow-Up Resolution Status</label>
+                </div>
+
+                <div class="resolution-options">
+                  <label class="resolution-radio">
+                    <input type="radio" name="followUpResolution" value="none" id="resNoFollowup" />
+                    <span>No further follow-up required (Issue resolved)</span>
+                  </label>
+                  <label class="resolution-radio">
+                    <input type="radio" name="followUpResolution" value="required" id="resRequiresFollowup" checked />
+                    <span>Follow-up required</span>
+                  </label>
+                </div>
+
+                <div class="followup-details-box" id="followupDetailsBox">
+                  <div class="form-row">
+                    <label for="wrapupFollowupAction">Follow-Up Action:</label>
+                    <input type="text" id="wrapupFollowupAction" class="custom-input" placeholder="e.g. Verify lab practical submission" />
+                  </div>
+                  <div class="wrapup-split-row">
+                    <div>
+                      <label for="wrapupFollowupDate">Target Due Date:</label>
+                      <input type="date" id="wrapupFollowupDate" class="custom-input" />
+                    </div>
+                    <div>
+                      <label for="wrapupFollowupOwner">Assigned Owner:</label>
+                      <select id="wrapupFollowupOwner" class="custom-select">
+                        <option value="Mentor">Mentor (Prof. Arjun)</option>
+                        <option value="Student">Student</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wrap-up actions footer -->
+            <footer class="wrapup-footer">
+              <button type="button" class="cancel-btn" id="resumeMeetingFromWrapupBtn">Resume Meeting</button>
+              <button type="button" class="primary-button compose-btn" id="saveAndCloseSyncBtn">
+                <i data-lucide="save"></i>
+                <span>Save to Profile & Close Sync</span>
+              </button>
+            </footer>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Menty AI Modal (Multi-Turn Conversational Co-Pilot) -->
+    <div class="modal-backdrop" id="assistantModal" hidden>
+      <section class="assistant-modal menty-copilot-modal" role="dialog" aria-modal="true" aria-labelledby="assistantTitle">
+        <!-- Modal Top Bar -->
+        <header class="menty-copilot-header">
+          <div class="menty-header-identity">
+            <div class="menty-avatar-badge">
+              <i data-lucide="sparkles"></i>
+            </div>
+            <div>
+              <div class="menty-title-wrap">
+                <h2 id="assistantTitle">Menty AI Co-Pilot</h2>
+                <span class="menty-live-tag"><span class="live-dot"></span> Online</span>
+              </div>
+              <p class="menty-subtitle">Context-aware mentoring assistant & cohort intelligence</p>
+            </div>
+          </div>
+          <div class="menty-header-actions">
+            <button type="button" class="menty-tool-btn vault-trigger-btn" id="openVaultFromAssistantBtn" title="Inspect University Policy & Regulatory Knowledge Vault">
+              <i data-lucide="book-open"></i>
+              <span>Policy Vault</span>
+            </button>
+            <button type="button" class="menty-tool-btn debrief-trigger-btn" id="openDebriefModalBtn" title="Ingest Rough Notes or Audio Transcript">
+              <i data-lucide="file-audio"></i>
+              <span>Ingest Debrief</span>
+            </button>
+            <button type="button" class="menty-tool-btn" id="exportMentyChatBtn" title="Export conversation transcript">
+              <i data-lucide="download"></i>
+              <span>Export</span>
+            </button>
+            <button type="button" class="menty-tool-btn" id="clearMentyChatBtn" title="Clear conversation history">
+              <i data-lucide="rotate-ccw"></i>
+              <span>Clear</span>
+            </button>
+            <button class="modal-close" id="closeAssistant" aria-label="Close Menty AI">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- Active Context Bar (Dynamically shown when a student is in active context) -->
+        <div class="menty-context-banner" id="mentyContextBanner" hidden>
+          <div class="menty-context-info">
+            <i data-lucide="user-check"></i>
+            <span>Active Context: <strong id="mentyContextStudentName">Meera Nair</strong> (<span id="mentyContextRollNo">22BCA041</span>)</span>
+          </div>
+          <button type="button" class="menty-context-clear" id="mentyClearContextBtn" title="Clear student context">Reset context</button>
+        </div>
+
+        <!-- Chat Stream Feed -->
+        <div class="menty-chat-stream" id="mentyChatStream" role="log" aria-live="polite">
+          <!-- Empty State (Shown initially or after clearing) -->
+          <div class="menty-empty-state" id="mentyEmptyState">
+            <div class="menty-empty-icon">
+              <i data-lucide="bot"></i>
+            </div>
+            <h3>How can I assist your mentoring today?</h3>
+            <p>I analyze student timetables to prevent pulling students from active lectures, track attendance risks, and draft conflict-safe check-in emails.</p>
+            
+            <div class="menty-starter-prompts">
+              <span class="menty-prompt-label">Quick Suggestions</span>
+              <div class="menty-chips-grid">
+                <button type="button" class="menty-starter-chip" data-prompt="Who needs attention today?">
+                  <i data-lucide="alert-circle"></i>
+                  <span>Who needs attention today?</span>
+                </button>
+                <button type="button" class="menty-starter-chip menty-chip-highlight" data-prompt="Generate recovery plans for all students below 75%">
+                  <i data-lucide="sparkles"></i>
+                  <span>⚡ Auto-Generate Recovery Plans (&lt; 75%)</span>
+                </button>
+                <button type="button" class="menty-starter-chip menty-chip-rag" data-prompt="Can Meera get hall ticket clearance with 62% attendance under university bylaws?">
+                  <i data-lucide="shield-alert"></i>
+                  <span>📚 Policy: Meera 62% Condonation Rule</span>
+                </button>
+                <button type="button" class="menty-starter-chip menty-chip-rag" data-prompt="What are the university regulations for missing lab practical submissions?">
+                  <i data-lucide="file-text"></i>
+                  <span>📜 Policy: Lab Practical Make-Up Bylaws</span>
+                </button>
+                <button type="button" class="menty-starter-chip" data-prompt="Who has attendance below 70%?">
+                  <i data-lucide="trending-down"></i>
+                  <span>Attendance below 70%</span>
+                </button>
+                <button type="button" class="menty-starter-chip" data-prompt="Tell me about Meera Nair">
+                  <i data-lucide="user"></i>
+                  <span>Tell me about Meera Nair</span>
+                </button>
+                <button type="button" class="menty-starter-chip" data-prompt="Draft an email to Meera">
+                  <i data-lucide="mail"></i>
+                  <span>Draft email to Meera</span>
+                </button>
+                <button type="button" class="menty-starter-chip" data-prompt="Mark Meera as followed up">
+                  <i data-lucide="check-circle-2"></i>
+                  <span>Mark Meera as followed up</span>
+                </button>
+                <button type="button" class="menty-starter-chip" data-prompt="Add note for Meera: Agreed to submit lab catch-up on Friday">
+                  <i data-lucide="file-plus"></i>
+                  <span>Log note for Meera</span>
+                </button>
+                <button type="button" class="menty-starter-chip" data-prompt="Book meeting with Meera">
+                  <i data-lucide="calendar-plus"></i>
+                  <span>Book safe meeting with Meera</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="menty-typing-wrap" id="mentyTypingWrap" hidden>
+          <div class="menty-typing-bubble">
+            <div class="menty-dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <span class="menty-typing-status" id="mentyTypingStatus">Menty is analyzing cohort records...</span>
+          </div>
+        </div>
+
+        <!-- Chat Input Dock -->
+        <footer class="menty-input-dock">
+          <form id="assistantForm" class="menty-input-form">
+            <div class="menty-input-field-wrap">
+              <input id="assistantInput" type="text" placeholder="Ask about any mentee, attendance risk, timetable, or draft an email..." autocomplete="off" />
+              <button type="submit" id="assistantSendBtn" class="menty-send-btn" aria-label="Send message">
+                <i data-lucide="arrow-up"></i>
+              </button>
+            </div>
+          </form>
+          <div class="menty-input-hints">
+            <span><kbd>Enter</kbd> to send</span>
+            <span>✦ Conflict-Safe Class Timetable Protection</span>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Metric Modal 1: Active Mentees -->
+    <div class="modal-backdrop" id="metricModalActiveMentees" hidden>
+      <section class="metric-modal cohort-directory-modal" role="dialog" aria-modal="true" aria-labelledby="activeMenteesTitle">
+        <button class="modal-close" data-close-metric-modal aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+
+        <header class="cohort-directory-header">
+          <div class="cohort-header-left">
+            <div class="cohort-icon-box">
+              <i data-lucide="users"></i>
+            </div>
+            <div>
+              <div class="cohort-badge-row">
+                <span class="cohort-badge">COHORT INTELLIGENCE</span>
+                <span class="cohort-term-pill">BCA · Semesters 4 & 2</span>
+              </div>
+              <h2 id="activeMenteesTitle">Cohort Mentee Directory</h2>
+              <p class="cohort-sub">Track attendance stability, active coursework status, and initiate instant mentoring interventions.</p>
+            </div>
+          </div>
+
+          <!-- Interactive Sliding Segmented Filter Switcher -->
+          <div class="cohort-slider-tabs" role="tablist" id="cohortSliderTabs" aria-label="Cohort Filter Tabs">
+            <div class="cohort-slider-indicator" id="cohortSliderIndicator"></div>
+            <button type="button" class="cohort-slider-tab active" data-filter="all" id="tabCohortAll" role="tab" aria-selected="true">
+              <span class="slider-tab-label">Total Assigned</span>
+              <span class="slider-tab-count" id="rosterTotalCount">32</span>
+            </button>
+            <button type="button" class="cohort-slider-tab attention" data-filter="needs_attention" id="tabCohortAttention" role="tab" aria-selected="false">
+              <span class="slider-status-dot coral"></span>
+              <span class="slider-tab-label">Need Action</span>
+              <span class="slider-tab-count coral-count" id="rosterAttentionCount">6</span>
+            </button>
+            <button type="button" class="cohort-slider-tab resolved" data-filter="followed_up" id="tabCohortFollowed" role="tab" aria-selected="false">
+              <span class="slider-status-dot mint"></span>
+              <span class="slider-tab-label">Followed Up</span>
+              <span class="slider-tab-count mint-count" id="rosterResolvedCount">26</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Search Toolbar -->
+        <div class="cohort-toolbar">
+          <div class="cohort-search-wrap">
+            <i data-lucide="search" class="cohort-search-icon"></i>
+            <input type="text" id="rosterSearchInput" placeholder="Search by mentee name, roll number, course or tag..." autocomplete="off" />
+            <button type="button" class="cohort-search-clear" id="rosterSearchClear" hidden title="Clear search">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Directory Grid / List -->
+        <div class="cohort-grid-container" id="activeMenteesRosterList"></div>
+
+        <!-- Clean Pagination Footer -->
+        <div class="cohort-directory-footer" id="activeMenteesExpandFooter" style="display: none;">
+          <div class="cohort-footer-info" id="cohortFooterInfo">Showing 6 of 32 mentees</div>
+          <button type="button" class="cohort-view-toggle-btn" id="activeMenteesExpandToggleBtn">
+            <span id="activeMenteesExpandToggleText">Show all 32 mentees</span>
+            <i data-lucide="chevron-down" id="activeMenteesExpandToggleIcon"></i>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Metric Modal 2: Need Attention -->
+    <div class="modal-backdrop" id="metricModalNeedAttention" hidden>
+      <section class="metric-modal" role="dialog" aria-modal="true" aria-labelledby="needAttentionTitle">
+        <button class="modal-close" data-close-metric-modal aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+        <div class="metric-modal-header">
+          <div class="stat-icon coral">
+            <i data-lucide="alert-triangle"></i>
+          </div>
+          <div>
+            <p class="eyebrow coral-text">PRIORITY TRIAGE</p>
+            <h2 id="needAttentionTitle">Students Needing Attention</h2>
+            <p class="subtle">Action items flagged based on attendance drops, missed coursework, and portal inactivity.</p>
+          </div>
+        </div>
+
+        <div class="triage-cards-grid" id="needAttentionCards"></div>
+      </section>
+    </div>
+
+    <!-- Metric Modal 3: Meetings Today -->
+    <div class="modal-backdrop" id="metricModalMeetingsToday" hidden>
+      <section class="metric-modal" role="dialog" aria-modal="true" aria-labelledby="meetingsTodayTitle">
+        <button class="modal-close" data-close-metric-modal aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+        <div class="metric-modal-header" style="display: flex; align-items: center;">
+          <div class="stat-icon amber">
+            <i data-lucide="clock"></i>
+          </div>
+          <div>
+            <p class="eyebrow">DAILY TIMELINE</p>
+            <h2 id="meetingsTodayTitle">Today's Mentoring Schedule</h2>
+            <p class="subtle">Friday, 18 September · Coordinated around student lecture schedules</p>
+          </div>
+          <button class="primary-button schedule-trigger-btn" id="openScheduleFromModal" style="margin-left: auto; padding: 8px 14px; font-size: 12px;">
+            <i data-lucide="plus"></i>
+            <span>Schedule Slot</span>
+          </button>
+        </div>
+
+        <div class="meetings-timeline-full" id="meetingsTodayTimeline"></div>
+      </section>
+    </div>
+
+    <!-- Metric Modal 4: Average Attendance -->
+    <div class="modal-backdrop" id="metricModalAverageAttendance" hidden>
+      <section class="metric-modal" role="dialog" aria-modal="true" aria-labelledby="avgAttendanceTitle">
+        <button class="modal-close" data-close-metric-modal aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+        <div class="metric-modal-header">
+          <div class="stat-icon mint">
+            <i data-lucide="trending-up"></i>
+          </div>
+          <div>
+            <p class="eyebrow">ANALYTICS & COMPLIANCE</p>
+            <h2 id="avgAttendanceTitle">Cohort Attendance Health</h2>
+            <p class="subtle">Overall 86% average across mentees · Up 4.2% from last 30 days</p>
+          </div>
+        </div>
+
+        <div class="attendance-analytics-content">
+          <!-- Protection callout banner -->
+          <div class="attendance-protection-banner">
+            <div class="banner-icon-wrap" style="background: #e5f6ef; color: #228b70;">
+              <i data-lucide="shield-check"></i>
+            </div>
+            <div>
+              <strong>Class Hours Protected This Week: 100%</strong>
+              <p style="margin: 3px 0 0; color: #4a5168; font-size: 11px;">Zero student lecture hours were compromised thanks to Online Quick Syncs and conflict-free slot scheduling.</p>
+            </div>
+          </div>
+
+          <!-- Tier Breakdown (Clickable to inspect students in tier) -->
+          <div class="attendance-tiers-grid" id="modalAttendanceTiers">
+            <div class="tier-card tier-safe" data-modal-tier="on-track" role="button" tabindex="0" title="Inspect On Track students">
+              <span class="tier-dot on-track"></span>
+              <div>
+                <strong id="modalSafeCount">25 Students (78%)</strong>
+                <p>Safe Zone (&ge; 85%)</p>
+              </div>
+            </div>
+            <div class="tier-card tier-warning" data-modal-tier="watch" role="button" tabindex="0" title="Inspect Need Support students">
+              <span class="tier-dot watch"></span>
+              <div>
+                <strong id="modalWatchCount">5 Students (16%)</strong>
+                <p>Watch Zone (75% - 84%)</p>
+              </div>
+            </div>
+            <div class="tier-card tier-critical" data-modal-tier="risk" role="button" tabindex="0" title="Inspect At Risk students">
+              <span class="tier-dot risk"></span>
+              <div>
+                <strong id="modalRiskCount">2 Students (6%)</strong>
+                <p>Critical Zone (&lt; 75%)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Tier Student Drill-Down List -->
+          <div class="modal-tier-drilldown" id="modalTierDrilldown">
+            <div class="modal-drilldown-header">
+              <div>
+                <h4 id="drilldownTitle" style="font-size: 13px; font-weight: 700; margin: 0; color: var(--ink);">Students in Critical Zone (&lt; 75%)</h4>
+                <p id="drilldownSubtitle" style="font-size: 11px; color: var(--muted); margin: 2px 0 0;">Requiring immediate academic follow-up and timetable-safe check-in</p>
+              </div>
+              <div class="drilldown-chips">
+                <button type="button" class="chip" data-drill-chip="all">All (32)</button>
+                <button type="button" class="chip active" data-drill-chip="risk">At Risk</button>
+                <button type="button" class="chip" data-drill-chip="watch">Watch</button>
+                <button type="button" class="chip" data-drill-chip="on-track">On Track</button>
+              </div>
+            </div>
+            <div class="modal-tier-students-list" id="modalTierStudentsList">
+              <!-- Dynamically populated student cards -->
+            </div>
+          </div>
+
+          <!-- Subject wise attendance breakdown -->
+          <div class="subject-attendance-section">
+            <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 12px;">Course-Wise Attendance Breakdown</h4>
+            <div class="subject-bars-list" id="modalSubjectBarsList">
+              <!-- Dynamically populated with actual student data -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Demo Audit Bundle Inspection Modal (NAAC Criteria 2.3.3) -->
+    <div class="modal-backdrop" id="auditBundleModal" hidden>
+      <section class="metric-modal audit-dossier-modal" role="dialog" aria-modal="true" aria-labelledby="auditDossierTitle">
+        <button class="modal-close" id="closeAuditModalBtn" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+
+        <header class="audit-modal-header">
+          <div class="audit-header-branding">
+            <div class="stat-icon purple-soft" style="width: 44px; height: 44px; border-radius: 12px; background: #e9e6ff; color: var(--purple-dark); display: grid; place-items: center;">
+              <i data-lucide="award"></i>
+            </div>
+            <div>
+              <div class="audit-badge-row">
+                <span class="audit-verified-badge"><i data-lucide="shield-check"></i> NAAC Criteria 2.3.3 Compliant</span>
+                <span class="audit-hash-pill">SHA256: 4f89d3c87e2b...</span>
+              </div>
+              <h2 id="auditDossierTitle" style="font-size: 19px; font-weight: 800; margin: 4px 0 2px;">Institutional Mentoring Compliance Dossier</h2>
+              <p class="subtle" style="font-size: 12px; margin: 0;">Department of Computer Applications (BCA) · Even Semester 2026–27 · Dr. Shalini Sen (Academic Chair)</p>
+            </div>
+          </div>
+        </header>
+
+        <!-- Official Dossier Paper Body -->
+        <div class="audit-modal-body">
+          <!-- Summary Metrics Strip -->
+          <div class="audit-stats-grid">
+            <div class="audit-stat-box">
+              <span class="audit-stat-lbl">Mentee Cohort</span>
+              <strong class="audit-stat-val">32 Students</strong>
+              <small class="audit-stat-status text-emerald"><i data-lucide="check"></i> 100% Assigned</small>
+            </div>
+            <div class="audit-stat-box">
+              <span class="audit-stat-lbl">Mentor:Mentee Ratio</span>
+              <strong class="audit-stat-val">1:32</strong>
+              <small class="audit-stat-status text-emerald"><i data-lucide="check"></i> Mandate &le; 1:35</small>
+            </div>
+            <div class="audit-stat-box">
+              <span class="audit-stat-lbl">Avg Contact Cadence</span>
+              <strong class="audit-stat-val">11.4 Days</strong>
+              <small class="audit-stat-status text-emerald"><i data-lucide="check"></i> Baseline &le; 14 Days</small>
+            </div>
+            <div class="audit-stat-box">
+              <span class="audit-stat-lbl">Lecture Conflict Index</span>
+              <strong class="audit-stat-val">0% (100% Protected)</strong>
+              <small class="audit-stat-status text-emerald"><i data-lucide="shield"></i> Zero Lecture Hours Lost</small>
+            </div>
+          </div>
+
+          <!-- Section 1: At-Risk Intervention & Remediation Log -->
+          <div class="audit-section-block">
+            <div class="audit-sec-hdr">
+              <div class="audit-sec-title">
+                <i data-lucide="alert-circle" style="color: #ef4444;"></i>
+                <h4>1. Mandatory Academic Intervention & Remediation Log</h4>
+              </div>
+              <span class="audit-sec-tag">Statutory Requirement 2.3.3.A</span>
+            </div>
+            <p class="audit-sec-desc">Verifiable record of proactive academic interventions conducted prior to mid-term exam debarment thresholds (75% statutory rule).</p>
+            
+            <div class="audit-table-scroll">
+              <table class="audit-dossier-table">
+                <thead>
+                  <tr>
+                    <th>Roll No</th>
+                    <th>Student Name</th>
+                    <th>Baseline Att.</th>
+                    <th>Intervention Trigger & Mode</th>
+                    <th>Outcome / Trajectory</th>
+                    <th>Sign-Off</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>22BCA059</strong></td>
+                    <td>Aarav Patel</td>
+                    <td><span class="audit-pill pill-red">70.0%</span></td>
+                    <td>Sep 14, 2026 · Micro-Sync (Java Sockets Backlog)</td>
+                    <td><span class="audit-pill pill-green">76.2% (&uarr; Rebounding)</span></td>
+                    <td><span class="audit-verified-check"><i data-lucide="check-check"></i> Prof. A. Kumar</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>22BCA041</strong></td>
+                    <td>Kavya Nair</td>
+                    <td><span class="audit-pill pill-amber">74.0%</span></td>
+                    <td>Sep 16, 2026 · 1-on-1 Office Consultation</td>
+                    <td><span class="audit-pill pill-green">77.5% (&uarr; Safe Zone)</span></td>
+                    <td><span class="audit-verified-check"><i data-lucide="check-check"></i> Prof. A. Kumar</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>22BCA018</strong></td>
+                    <td>Rohan Verma</td>
+                    <td><span class="audit-pill pill-red">68.0%</span></td>
+                    <td>Sep 18, 2026 · Lab Practical Attendance Sync</td>
+                    <td><span class="audit-pill pill-amber">72.0% (In Progress)</span></td>
+                    <td><span class="audit-verified-check"><i data-lucide="check-check"></i> Prof. A. Kumar</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>22BCA073</strong></td>
+                    <td>Vikram Joshi</td>
+                    <td><span class="audit-pill pill-red">62.5%</span></td>
+                    <td>Sep 21, 2026 · Hybrid Free-Period Session</td>
+                    <td><span class="audit-pill pill-amber">64.0% (Under Review)</span></td>
+                    <td><span class="audit-verified-check"><i data-lucide="check-check"></i> Prof. A. Kumar</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Section 2: Timestamped Consultation & Conflict-Free Audit Trail -->
+          <div class="audit-section-block">
+            <div class="audit-sec-hdr">
+              <div class="audit-sec-title">
+                <i data-lucide="clock" style="color: var(--purple);"></i>
+                <h4>2. Timestamped Consultation & Timetable Conflict Log</h4>
+              </div>
+              <span class="audit-sec-tag">Schedule Audit 2.3.3.B</span>
+            </div>
+            
+            <div class="audit-log-entries">
+              <div class="audit-log-item">
+                <div class="log-badge-time">12-Sep-2026 · 14:15–14:35</div>
+                <div class="log-details">
+                  <strong>Room 402B · In-Person Review</strong> — Mentee: Aarav Patel (22BCA059). Addressed Java Sockets lab backlog. Verified zero overlap with discrete math class hours.
+                </div>
+                <div class="log-seal">VERIFIED</div>
+              </div>
+              <div class="audit-log-item">
+                <div class="log-badge-time">17-Sep-2026 · 11:00–11:20</div>
+                <div class="log-details">
+                  <strong>Menty Virtual Room #BCA-104</strong> — Mentee: Kavya Nair (22BCA041). Mid-term examination preparation & hall-ticket eligibility roadmap.
+                </div>
+                <div class="log-seal">VERIFIED</div>
+              </div>
+              <div class="audit-log-item">
+                <div class="log-badge-time">24-Sep-2026 · 15:30–15:45</div>
+                <div class="log-details">
+                  <strong>Desk Sync · Faculty Cabin</strong> — Mentee: Sara Khan (22BCA012). Career pathing and AWS Cloud practitioner certification voucher guidance.
+                </div>
+                <div class="log-seal">VERIFIED</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Statutory Institutional Endorsement -->
+          <div class="audit-signoff-card">
+            <div class="signoff-column">
+              <span class="signoff-label">Designated Faculty Mentor</span>
+              <div class="signoff-signature">Prof. Arjun Kumar</div>
+              <span class="signoff-title">Assistant Professor & Faculty Mentor · BCA</span>
+              <span class="signoff-date">Date: Oct 02, 2026 · Timestamp: 12:30:00 IST</span>
+            </div>
+            <div class="signoff-divider"></div>
+            <div class="signoff-column">
+              <span class="signoff-label">Academic Reviewer & Head of Committee</span>
+              <div class="signoff-signature">Dr. Shalini Sen</div>
+              <span class="signoff-title">Head, Dept of Computer Applications</span>
+              <span class="signoff-date">Endorsed for NAAC Peer Team Inspection</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <footer class="audit-modal-footer">
+          <div class="audit-footer-left">
+            <i data-lucide="info"></i>
+            <span>Export package includes raw CSV logs, cryptographically sealed JSON telemetry, and printable PDF.</span>
+          </div>
+          <div class="audit-footer-btns">
+            <button type="button" class="cancel-btn" id="closeAuditModalBtnSecondary">Close</button>
+            <button type="button" class="primary-button compose-btn" id="triggerAuditDownloadFileBtn">
+              <i data-lucide="download"></i>
+              <span>Download Signed Dossier (.PDF/.JSON)</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Compose Message Modal -->
+    <div class="modal-backdrop" id="composeMessageModal" hidden>
+      <section class="compose-modal" role="dialog" aria-modal="true" aria-labelledby="composeModalTitle">
+        <header class="compose-modal-header">
+          <div class="compose-header-identity">
+            <div class="stat-icon mint">
+              <i data-lucide="edit-3"></i>
+            </div>
+            <div>
+              <h2 id="composeModalTitle">New Message</h2>
+              <p class="compose-subtitle">Send a message to a student, faculty member, or university administrator</p>
+            </div>
+          </div>
+          <button class="modal-close" id="closeComposeModal" aria-label="Close compose modal">
+            <i data-lucide="x"></i>
+          </button>
+        </header>
+
+        <form id="composeMessageForm" class="compose-modal-form">
+          <!-- Category Selector (Student, Faculty, Admin) -->
+          <div class="form-row">
+            <label for="composeCategorySelect">Message Type / Context:</label>
+            <select id="composeCategorySelect" class="custom-select" required>
+              <option value="students">Student Mentee</option>
+              <option value="faculty">Faculty Colleague</option>
+              <option value="administration">University Administration / Exam Cell</option>
+            </select>
+          </div>
+
+          <!-- Recipient Selector / Autocomplete -->
+          <div class="form-row">
+            <label for="composeRecipientInput">Recipient:</label>
+            <div class="recipient-input-wrapper">
+              <input
+                type="text"
+                id="composeRecipientInput"
+                class="custom-input"
+                placeholder="Type name, roll number, or select from list..."
+                autocomplete="off"
+                required
+              />
+              <input type="hidden" id="composeRecipientId" value="" />
+              <input type="hidden" id="composeRecipientRole" value="" />
+              <input type="hidden" id="composeRecipientEmail" value="" />
+              <input type="hidden" id="composeStudentId" value="" />
+              <input type="hidden" id="composeStudentRollNo" value="" />
+              <div class="recipient-autocomplete-menu" id="recipientAutocompleteMenu" hidden>
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject Line -->
+          <div class="form-row">
+            <label for="composeSubjectInput">Subject:</label>
+            <input
+              type="text"
+              id="composeSubjectInput"
+              class="custom-input"
+              placeholder="e.g. Follow-up regarding attendance and lab performance"
+              required
+            />
+          </div>
+
+          <!-- Priority Flag -->
+          <div class="form-row checkbox-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="composePriorityCheckbox" />
+              <span>Mark as High Priority / Important</span>
+            </label>
+          </div>
+
+          <!-- Message Body -->
+          <div class="form-row">
+            <label for="composeBodyTextarea">Message Body:</label>
+            <textarea
+              id="composeBodyTextarea"
+              class="compose-textarea"
+              rows="7"
+              placeholder="Draft your message here. All communications are logged in your mentor inbox..."
+              required
+            ></textarea>
+          </div>
+
+          <!-- Modal Footer: Draft auto-saved indicator & Action buttons -->
+          <div class="compose-modal-footer">
+            <div class="draft-indicator" id="composeDraftIndicator">
+              <i data-lucide="check"></i>
+              <span id="composeDraftStatusText">Draft auto-saved</span>
+            </div>
+            <div class="compose-actions">
+              <button type="button" class="cancel-btn" id="discardComposeBtn">Discard Draft</button>
+              <button type="submit" class="primary-button" id="sendMessageSubmitBtn">
+                <i data-lucide="send"></i>
+                <span>Send Message</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Security, Governance & Auth Rules Modal (Settings) -->
+    <div class="modal-backdrop" id="securityGovernanceModal" hidden>
+      <section class="metric-modal security-governance-modal" role="dialog" aria-modal="true" aria-labelledby="secGovModalTitle">
+        <button class="modal-close" id="closeSecurityModal" aria-label="Close security modal">
+          <i data-lucide="x"></i>
+        </button>
+
+        <header class="metric-modal-header sec-modal-header">
+          <div class="stat-icon sec-shield-icon">
+            <i data-lucide="shield-check"></i>
+          </div>
+          <div class="sec-modal-title-group">
+            <div class="sec-badge-row">
+              <span class="sec-tag-pill">GOVERNANCE & COMPLIANCE</span>
+              <span class="sec-status-pill"><span class="pulse-dot"></span> Active Defense</span>
+            </div>
+            <h2 id="secGovModalTitle">Security Posture & Enforcement Rules</h2>
+            <p class="subtle">Enterprise cryptography, multi-session management & immutable audit telemetry</p>
+          </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="sec-tabs-bar" role="tablist">
+          <button type="button" class="sec-tab-btn active" data-sec-tab="rules">
+            <i data-lucide="book-open-check"></i>
+            <span>Active Security Rules</span>
+          </button>
+          <button type="button" class="sec-tab-btn" data-sec-tab="password">
+            <i data-lucide="key-round"></i>
+            <span>Change Password</span>
+          </button>
+          <button type="button" class="sec-tab-btn" data-sec-tab="sessions">
+            <i data-lucide="laptop"></i>
+            <span>Active Sessions</span>
+            <span class="sec-tab-counter" id="secSessionsCounter">1</span>
+          </button>
+          <button type="button" class="sec-tab-btn" data-sec-tab="audit">
+            <i data-lucide="history"></i>
+            <span>Security Audit Log</span>
+            <span class="sec-tab-counter" id="secAuditCounter">0</span>
+          </button>
+        </div>
+
+        <!-- Modal Body Content -->
+        <div class="sec-modal-body">
+          <!-- Tab 1: Active Rules & Posture -->
+          <div class="sec-tab-panel active" id="secTabRules">
+            <div class="sec-posture-overview">
+              <div class="sec-posture-card">
+                <div class="sec-card-icon"><i data-lucide="lock"></i></div>
+                <div class="sec-card-text">
+                  <small>PASSWORD HASHING</small>
+                  <strong>Bcrypt (Salt 12 Rounds)</strong>
+                  <span>Irreversible salted slow-hash protects against GPU rainbow attacks.</span>
+                </div>
+              </div>
+              <div class="sec-posture-card">
+                <div class="sec-card-icon"><i data-lucide="cookie"></i></div>
+                <div class="sec-card-text">
+                  <small>COOKIE DEFENSE</small>
+                  <strong>HttpOnly + SameSite=Strict</strong>
+                  <span>Inaccessible to JavaScript; full immunity against client-side XSS extraction.</span>
+                </div>
+              </div>
+              <div class="sec-posture-card">
+                <div class="sec-card-icon"><i data-lucide="shield-alert"></i></div>
+                <div class="sec-card-text">
+                  <small>BRUTE FORCE MITIGATION</small>
+                  <strong>5-Strike Account Lockout</strong>
+                  <span>15-minute freeze after 5 failures + 10 requests / 15m rate limiting.</span>
+                </div>
+              </div>
+              <div class="sec-posture-card">
+                <div class="sec-card-icon"><i data-lucide="timer"></i></div>
+                <div class="sec-card-text">
+                  <small>TIMING RESISTANCE</small>
+                  <strong>Constant-Time Verification</strong>
+                  <span>Dummy bcrypt hash comparisons eliminate username enumeration side-channels.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sec-rules-checklist">
+              <h4 class="sec-checklist-title">
+                <i data-lucide="check-circle-2"></i> Codex Enforced Security Rules (.cursor/rules/auth-security.mdc)
+              </h4>
+              <ul class="sec-rule-items">
+                <li>
+                  <div class="rule-bullet"><i data-lucide="check"></i></div>
+                  <div>
+                    <strong>Mandatory Multi-Session Termination:</strong>
+                    Changing credentials terminates all other concurrent sessions across foreign devices immediately.
+                  </div>
+                </li>
+                <li>
+                  <div class="rule-bullet"><i data-lucide="check"></i></div>
+                  <div>
+                    <strong>Lecture & Lab Conflict Safety:</strong>
+                    Timetable validation forbids booking mentor sessions during active student lectures or lab hours.
+                  </div>
+                </li>
+                <li>
+                  <div class="rule-bullet"><i data-lucide="check"></i></div>
+                  <div>
+                    <strong>Contextual DOM Sanitization:</strong>
+                    Strict <code>escapeHtml()</code> applied to all message bodies, student notes, and live inputs before DOM insertion.
+                  </div>
+                </li>
+                <li>
+                  <div class="rule-bullet"><i data-lucide="check"></i></div>
+                  <div>
+                    <strong>Anti-Clickjacking & Hardened Headers:</strong>
+                    Strict CSP rules and <code>X-Frame-Options: DENY</code> enforced on all server responses.
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Tab 2: Change Password -->
+          <div class="sec-tab-panel" id="secTabPassword" hidden>
+            <form id="secChangePasswordForm" class="sec-form">
+              <p class="sec-form-instruction">
+                Updating your faculty password enforces Bcrypt (12 salt rounds) and immediately invalidates all other active logins.
+              </p>
+
+              <div id="changePasswordAlert" class="auth-alert" hidden>
+                <i data-lucide="alert-circle"></i>
+                <span id="changePasswordAlertMsg"></span>
+              </div>
+
+              <div class="form-row">
+                <label for="currentFacultyPwd">Current Faculty Password</label>
+                <input type="password" id="currentFacultyPwd" class="custom-input" placeholder="Enter current password..." required />
+              </div>
+
+              <div class="form-row">
+                <label for="newFacultyPwd">New Password</label>
+                <input type="password" id="newFacultyPwd" class="custom-input" placeholder="Minimum 8 characters with number and symbol..." required />
+                <small class="field-hint">Must contain at least 8 characters, 1 number, and 1 special symbol (!@#$%^&*).</small>
+              </div>
+
+              <div class="form-row">
+                <label for="confirmFacultyPwd">Confirm New Password</label>
+                <input type="password" id="confirmFacultyPwd" class="custom-input" placeholder="Repeat new password..." required />
+              </div>
+
+              <div class="sec-form-actions">
+                <button type="submit" class="primary-button" id="submitChangePwdBtn">
+                  <i data-lucide="key"></i>
+                  <span>Update Password & Revoke Other Sessions</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tab 3: Active Sessions -->
+          <div class="sec-tab-panel" id="secTabSessions" hidden>
+            <div class="sec-sessions-header">
+              <div>
+                <h4>Concurrent Active Sessions</h4>
+                <p class="subtle">Devices currently signed in with your mentor credentials</p>
+              </div>
+              <button type="button" class="cancel-btn text-danger-btn" id="revokeOtherSessionsBtn">
+                <i data-lucide="shield-x"></i>
+                <span>Revoke All Other Sessions</span>
+              </button>
+            </div>
+
+            <div class="sec-sessions-list" id="secSessionsList">
+              <div class="sec-empty-state">Loading active sessions...</div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Security Audit Log -->
+          <div class="sec-tab-panel" id="secTabAudit" hidden>
+            <div class="sec-audit-header">
+              <div>
+                <h4>Immutable Security Event Log</h4>
+                <p class="subtle">Timestamped log of authentication events, lockouts, and session transitions</p>
+              </div>
+              <button type="button" class="cancel-btn" id="refreshAuditLogBtn">
+                <i data-lucide="refresh-cw"></i>
+                <span>Refresh Log</span>
+              </button>
+            </div>
+
+            <div class="audit-table-scroll sec-audit-scroll">
+              <table class="audit-dossier-table sec-audit-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Event Type</th>
+                    <th>Identifier</th>
+                    <th>IP Address</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="secAuditLogBody">
+                  <tr>
+                    <td colspan="6" style="text-align: center; color: #888;">Fetching security audit trail...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <footer class="audit-modal-footer">
+          <div class="audit-footer-left">
+            <i data-lucide="shield"></i>
+            <span>Compliant with IEEE / FERPA Student Privacy & Institutional Security Standards</span>
+          </div>
+          <div class="audit-footer-btns">
+            <button type="button" class="primary-button" id="closeSecurityModalBtn">
+              <span>Close</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Live Cohort Flash Broadcast Modal (Real-Time Communication) -->
+    <div class="modal-backdrop" id="cohortBroadcastModal" hidden>
+      <section class="metric-modal broadcast-modal" role="dialog" aria-modal="true" aria-labelledby="broadcastModalTitle">
+        <button class="modal-close" id="closeBroadcastModal" aria-label="Close broadcast modal">
+          <i data-lucide="x"></i>
+        </button>
+
+        <header class="metric-modal-header broadcast-modal-header">
+          <div class="stat-icon broadcast-stat-icon">
+            <i data-lucide="radio"></i>
+          </div>
+          <div>
+            <div class="sec-badge-row">
+              <span class="sec-tag-pill" style="color: #ec4899;">INSTANT RELAY</span>
+              <span class="sec-status-pill" style="color: #d97706; border-color: rgba(217, 119, 6, 0.25); background: rgba(217, 119, 6, 0.1);">
+                <span class="pulse-dot" style="background: #f59e0b;"></span> Active Push Stream
+              </span>
+            </div>
+            <h2 id="broadcastModalTitle">Dispatch Cohort Flash Broadcast</h2>
+            <p class="subtle">Sends an instant real-time notification banner and alert sound to all connected mentee terminals</p>
+          </div>
+        </header>
+
+        <form id="cohortBroadcastForm" class="broadcast-modal-form">
+          <div class="form-row">
+            <label for="broadcastTargetSelect">Recipient Audience:</label>
+            <select id="broadcastTargetSelect" class="custom-select" required>
+              <option value="All BCA Mentees (32 Students)">All Assigned BCA Mentees (32 Students)</option>
+              <option value="Students with Attendance < 75% (4 Students)">Critical Attendance Watchlist (&lt; 75%)</option>
+              <option value="Data Structures Lab Practical Batch">Data Structures Lab Practical Cohort</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="broadcastTitleInput">Broadcast Headline / Subject:</label>
+            <input
+              type="text"
+              id="broadcastTitleInput"
+              class="custom-input"
+              placeholder="e.g. Lab Practical Shifted to Room 302 · Bring Lab Workbooks"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <label for="broadcastPrioritySelect">Priority Level & Notification Sound:</label>
+            <select id="broadcastPrioritySelect" class="custom-select">
+              <option value="urgent">🔴 Urgent / High Priority (Chime + Topbar Banner)</option>
+              <option value="important">🟡 Important Announcement</option>
+              <option value="info">🔵 Informational Notice</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="broadcastMessageText">Announcement Message Body:</label>
+            <textarea
+              id="broadcastMessageText"
+              class="compose-textarea"
+              rows="4"
+              placeholder="Type your official announcement here. Delivered immediately across active sessions..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="broadcast-modal-footer">
+            <button type="button" class="cancel-btn" id="cancelBroadcastBtn">Cancel</button>
+            <button type="submit" class="primary-button compose-btn" id="sendBroadcastSubmitBtn">
+              <i data-lucide="send"></i>
+              <span>Dispatch Live Broadcast</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Live Incoming Broadcast Banner (Floating Toast / Notification Overlay) -->
+    <div class="live-broadcast-banner" id="liveBroadcastBanner" hidden>
+      <div class="broadcast-banner-glow"></div>
+      <div class="broadcast-banner-content">
+        <div class="broadcast-banner-icon"><i data-lucide="radio"></i></div>
+        <div class="broadcast-banner-text">
+          <div class="banner-top-line">
+            <span class="banner-badge" id="bannerBadge">COHORT FLASH</span>
+            <span class="banner-time" id="bannerTime">Just now</span>
+          </div>
+          <strong id="bannerTitle">Announcement</strong>
+          <p id="bannerBody">Message content...</p>
+        </div>
+        <button type="button" class="banner-dismiss-btn" id="dismissBroadcastBannerBtn" aria-label="Dismiss banner">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Direction 2: Predictive Debarment & Dropout Risk Radar Modal -->
+    <div class="modal-backdrop" id="cohortRiskRadarModal" hidden>
+      <section class="metric-modal risk-radar-modal" role="dialog" aria-modal="true" aria-labelledby="riskRadarModalTitle">
+        <button class="modal-close" id="closeRiskRadarModal" aria-label="Close risk radar modal">
+          <i data-lucide="x"></i>
+        </button>
+
+        <header class="metric-modal-header radar-modal-header">
+          <div class="stat-icon radar-stat-icon">
+            <i data-lucide="radar"></i>
+          </div>
+          <div class="radar-modal-title-group">
+            <div class="sec-badge-row">
+              <span class="sec-tag-pill" style="color: #7c3aed;">EARLY WARNING SYSTEM</span>
+              <span class="sec-status-pill" style="color: #6366f1; border-color: rgba(99, 102, 241, 0.25); background: rgba(99, 102, 241, 0.1);">
+                <span class="pulse-dot" style="background: #6366f1;"></span> Real-Time AI Scoring
+              </span>
+            </div>
+            <h2 id="riskRadarModalTitle">Predictive Debarment & Dropout Risk Radar</h2>
+            <p class="subtle">Multi-factor algorithmic forecasting evaluating attendance velocity, missed lab practicals & mentor contact intervals</p>
+          </div>
+        </header>
+
+        <!-- KPI Strip -->
+        <div class="radar-kpi-strip">
+          <div class="radar-kpi-box kpi-critical">
+            <span class="kpi-label">CRITICAL DEBARMENT RISK</span>
+            <strong class="kpi-value" id="radarCriticalCount">4</strong>
+            <small class="kpi-hint">&lt; 70% Attn or Steep Downward Slope</small>
+          </div>
+          <div class="radar-kpi-box kpi-warning">
+            <span class="kpi-label">MODERATE WATCHLIST</span>
+            <strong class="kpi-value" id="radarWarningCount">6</strong>
+            <small class="kpi-hint">70% – 74.9% (Sub-Statutory Alert)</small>
+          </div>
+          <div class="radar-kpi-box kpi-safe">
+            <span class="kpi-label">SAFE ZONE (&ge; 75%)</span>
+            <strong class="kpi-value" id="radarSafeCount">22</strong>
+            <small class="kpi-hint">Statutory Debarment Immunity</small>
+          </div>
+          <div class="radar-kpi-box kpi-average">
+            <span class="kpi-label">COHORT MEAN RISK</span>
+            <strong class="kpi-value" id="radarMeanScore">38/100</strong>
+            <small class="kpi-hint">Weighted Composite Velocity</small>
+          </div>
+        </div>
+
+        <!-- Filter and Search Bar -->
+        <div class="radar-filter-bar">
+          <div class="search-input-wrap">
+            <i data-lucide="search"></i>
+            <input type="text" id="radarSearchInput" placeholder="Filter student, roll number, or risk tier..." autocomplete="off" />
+          </div>
+          <div class="filter-chips">
+            <button type="button" class="chip active" data-radar-filter="all">All Mentees (32)</button>
+            <button type="button" class="chip" data-radar-filter="critical">🔴 Critical Risk</button>
+            <button type="button" class="chip" data-radar-filter="warning">🟡 Watchlist</button>
+            <button type="button" class="chip" data-radar-filter="safe">🟢 Safe</button>
+          </div>
+        </div>
+
+        <!-- Students Risk Radar Table -->
+        <div class="radar-table-scroll">
+          <table class="audit-dossier-table radar-table">
+            <thead>
+              <tr>
+                <th>Mentee & Roll</th>
+                <th>Current Attn</th>
+                <th>Velocity Slope</th>
+                <th>Missed Labs</th>
+                <th>Last Contact</th>
+                <th>Composite Risk Score</th>
+                <th>Autonomous Action</th>
+              </tr>
+            </thead>
+            <tbody id="radarTableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: #888; padding: 24px;">Computing predictive risk telemetry...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="audit-modal-footer">
+          <div class="audit-footer-left">
+            <i data-lucide="sparkles"></i>
+            <span>Early Warning Model incorporates NAAC Criteria 2.3.3 Statutory Guidelines</span>
+          </div>
+          <div class="audit-footer-btns">
+            <button type="button" class="primary-button" id="closeRiskRadarModalBtn">
+              <span>Close Radar</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Direction 2 (Phase 3): Meeting Debrief & Audio Transcript NLP Ingestion Modal -->
+    <div class="modal-backdrop" id="meetingDebriefModal" hidden>
+      <section class="metric-modal debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefModalTitle">
+        <button class="modal-close" id="closeDebriefModal" aria-label="Close debrief modal">
+          <i data-lucide="x"></i>
+        </button>
+
+        <header class="metric-modal-header debrief-modal-header">
+          <div class="stat-icon debrief-stat-icon">
+            <i data-lucide="file-audio"></i>
+          </div>
+          <div>
+            <div class="sec-badge-row">
+              <span class="sec-tag-pill" style="color: #0284c7;">NLP INGESTION</span>
+              <span class="sec-status-pill" style="color: #0284c7; border-color: rgba(2, 132, 199, 0.25); background: rgba(2, 132, 199, 0.1);">
+                <span class="pulse-dot" style="background: #0284c7;"></span> AI Sentiment & Action Extraction
+              </span>
+            </div>
+            <h2 id="debriefModalTitle">Ingest Meeting Debrief or Audio Transcript</h2>
+            <p class="subtle">Convert unstructured faculty notes or voice transcripts into verified action items and student profile updates</p>
+          </div>
+        </header>
+
+        <form id="meetingDebriefForm" class="debrief-modal-form">
+          <div class="form-row">
+            <label for="debriefStudentSelect">Target Mentee:</label>
+            <select id="debriefStudentSelect" class="custom-select" required>
+              <option value="">-- Select Mentee (or Auto-Detect from text) --</option>
+            </select>
+          </div>
+
+          <div class="debrief-sample-chips">
+            <span class="sample-label">Fill Realistic Sample:</span>
+            <button type="button" class="sample-chip" id="fillSampleMeeraTranscript">
+              Meera Nair (Attendance & Lab Commute)
+            </button>
+            <button type="button" class="sample-chip" id="fillSampleRohanTranscript">
+              Rohan Verma (Socket Lab & Exam Anxiety)
+            </button>
+          </div>
+
+          <div class="form-row">
+            <label for="debriefRawTextarea">Raw Meeting Notes / Audio Transcript:</label>
+            <textarea
+              id="debriefRawTextarea"
+              class="compose-textarea"
+              rows="6"
+              placeholder="Paste mentor sync notes or speech-to-text transcript here... (e.g. Student explained morning bus breakdown causing 62% attendance in DS Lab. Mentee agreed to submit Trees lab assignment by Friday...)"
+              required
+            ></textarea>
+          </div>
+
+          <!-- Extraction Output Preview (Appears after analysis) -->
+          <div class="debrief-analysis-preview" id="debriefAnalysisPreview" hidden>
+            <div class="preview-header">
+              <div class="preview-badge"><i data-lucide="sparkles"></i> AI Extracted Takeaways</div>
+              <span class="sentiment-tag" id="previewSentimentTag">Positive</span>
+            </div>
+
+            <div class="preview-summary-box">
+              <strong style="display: block; font-size: 12px; color: var(--ink); margin-bottom: 2px;">Dossier Executive Summary:</strong>
+              <p id="previewSummaryText" style="font-size: 11.5px; color: #475569; margin: 0; line-height: 1.4;"></p>
+            </div>
+
+            <div class="preview-actions-box">
+              <strong style="display: block; font-size: 12px; color: var(--ink); margin-bottom: 4px;">Extracted Action Items:</strong>
+              <ul class="preview-actions-list" id="previewActionsList"></ul>
+            </div>
+          </div>
+
+          <div class="debrief-modal-footer">
+            <button type="button" class="cancel-btn" id="cancelDebriefBtn">Cancel</button>
+            <button type="submit" class="primary-button compose-btn" id="analyzeDebriefSubmitBtn">
+              <i data-lucide="sparkles"></i>
+              <span>Analyze & Ingest to Profile</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Direction: Option C (Hybrid RAG) — University Policy & Regulatory Knowledge Vault Modal -->
+    <div class="modal-backdrop" id="knowledgeVaultModal" hidden>
+      <section class="metric-modal vault-modal" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
+        <button class="modal-close" id="closeVaultModal" aria-label="Close knowledge vault modal">
+          <i data-lucide="x"></i>
+        </button>
+
+        <header class="metric-modal-header vault-modal-header">
+          <div class="stat-icon vault-stat-icon">
+            <i data-lucide="book-open"></i>
+          </div>
+          <div>
+            <div class="sec-badge-row">
+              <span class="sec-tag-pill" style="color: #0d9488;">HYBRID RAG VAULT</span>
+              <span class="sec-status-pill" style="color: #0d9488; border-color: rgba(13, 148, 136, 0.25); background: rgba(13, 148, 136, 0.1);">
+                <span class="pulse-dot" style="background: #0d9488;"></span> Vector & Semantic Index
+              </span>
+            </div>
+            <h2 id="vaultModalTitle">University Policy & Regulatory Knowledge Vault</h2>
+            <p class="subtle">Grounding mentoring decisions in statutory university bylaws, examination regulations & medical condonation protocols</p>
+          </div>
+        </header>
+
+        <!-- Vault Search & Ingest Toolbar -->
+        <div class="vault-toolbar">
+          <div class="vault-search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="vaultSearchInput" placeholder="Search regulations by keyword or section (e.g. condonation, 65%, lab make-up, hall ticket)..." />
+          </div>
+          <label class="vault-superseded-toggle" title="Include historic superseded regulations">
+            <input type="checkbox" id="vaultIncludeSupersededToggle" />
+            <span>Show Superseded</span>
+          </label>
+          <button type="button" class="primary-button vault-ingest-trigger-btn" id="openIngestDocFormBtn">
+            <i data-lucide="file-plus"></i>
+            <span>Add / Upload Policy</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Ingestion Form (Collapsible) -->
+        <form id="vaultIngestForm" class="vault-ingest-form" hidden>
+          <div class="ingest-form-header">
+            <strong>Index New University Circular or By-law</strong>
+            <button type="button" class="text-button" id="cancelIngestFormBtn">Cancel</button>
+          </div>
+          <div class="ingest-form-grid" style="grid-template-columns: 2fr 1fr 1fr 1fr;">
+            <div class="form-row">
+              <label for="ingestDocTitle">Document Title:</label>
+              <input type="text" id="ingestDocTitle" placeholder="e.g. Academic Council Circular on Sports Representation" required />
+            </div>
+            <div class="form-row">
+              <label for="ingestDocRef">Reference Code:</label>
+              <input type="text" id="ingestDocRef" placeholder="e.g. CIR-2026-§8.1" required />
+            </div>
+            <div class="form-row">
+              <label for="ingestDocCategory">Category:</label>
+              <select id="ingestDocCategory" class="custom-select">
+                <option value="Attendance">Attendance</option>
+                <option value="Condonation">Condonation</option>
+                <option value="Examinations">Examinations</option>
+                <option value="Laboratory">Laboratory</option>
+                <option value="Mentoring & Welfare">Mentoring & Welfare</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="ingestDocVersion">Version:</label>
+              <input type="text" id="ingestDocVersion" placeholder="e.g. v2.1" value="v1.0" required />
+            </div>
+          </div>
+
+          <div class="ingest-form-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+            <div class="form-row">
+              <label for="ingestDocEffectiveDate">Effective Date (Required):</label>
+              <input type="date" id="ingestDocEffectiveDate" required />
+            </div>
+            <div class="form-row">
+              <label for="ingestDocAuthority">Source Authority (Required):</label>
+              <input type="text" id="ingestDocAuthority" placeholder="e.g. Academic Council Resolution 2026" required />
+            </div>
+            <div class="form-row">
+              <label for="ingestDocDepartment">Issuing Department:</label>
+              <input type="text" id="ingestDocDepartment" placeholder="e.g. Academic Affairs" value="Department of Academic Affairs" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label for="ingestDocText">Policy Text / Circular Content:</label>
+              <label class="text-button" style="font-size: 11px; cursor: pointer; color: #0d9488;">
+                <i data-lucide="upload"></i> Upload Text File (.txt, .md)
+                <input type="file" id="ingestDocFileInput" accept=".txt,.md,.json" style="display: none;" />
+              </label>
+            </div>
+            <textarea id="ingestDocText" class="compose-textarea" rows="4" placeholder="Paste full policy paragraphs here..." required></textarea>
+          </div>
+          <div class="ingest-form-footer">
+            <button type="submit" class="primary-button" id="submitIngestDocBtn">
+              <i data-lucide="upload-cloud"></i>
+              <span>Index into Semantic Knowledge Base</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Documents Grid -->
+        <div class="vault-documents-container" id="vaultDocumentsContainer">
+          <div class="vault-loading-state">
+            <span class="pulse-dot"></span> Loading indexed regulations...
+          </div>
+        </div>
+
+        <footer class="vault-modal-footer">
+          <div class="vault-footer-meta" id="vaultFooterMeta">
+            <span>Indexed Documents: <strong>5</strong></span> · 
+            <span>Retrieval Engine: <strong>TF-IDF & BM25 In-Memory</strong></span>
+          </div>
+          <button type="button" class="cancel-btn" id="closeVaultModalBtn">Close Vault</button>
+        </footer>
+      </section>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="src/messages_mock.js"></script>
+    <script src="src/app.js?v=20261017a"></script>
+  </body>
+</html>

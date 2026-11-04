@@ -1,0 +1,338 @@
+{
+  "institution": "National Institute of Computing & Applied Sciences (Autonomous)",
+  "handbookVersion": "Academic Regulations & Student Welfare Manual 2026-27",
+  "lastUpdated": "2026-10-15T00:00:00.000Z",
+  "documents": [
+    {
+      "id": "DOC-ATTN-01",
+      "title": "Statutory Attendance & Debarment Regulations",
+      "department": "Department of Academic Affairs",
+      "category": "Attendance",
+      "referenceCode": "ORD-2026-§4.1",
+      "version": "v2.1",
+      "status": "active",
+      "effectiveDate": "2026-07-01",
+      "sourceAuthority": "Academic Council Resolution AC/2026/04",
+      "uploadedAt": "2026-07-01T09:00:00.000Z",
+      "uploadedBy": "Dean of Academic Affairs",
+      "supersedesDocumentId": "DOC-ATTN-LEGACY-2022",
+      "summary": "Mandatory 75% attendance threshold, separate theory and lab criteria, and debarment consequences.",
+      "chunks": [
+        {
+          "chunkId": "ATTN-01-C1",
+          "heading": "4.1 Minimum Statutory Attendance Requirement",
+          "content": "Every registered undergraduate (BCA, B.Tech, B.Sc) and postgraduate student must maintain an aggregate attendance of not less than 75% in each enrolled theory course and 80% in each laboratory/practical course in order to be eligible to appear for the End-Semester and Mid-Term Examinations.",
+          "tags": ["attendance", "75%", "statutory", "debarment", "eligibility", "threshold", "minimum"]
+        },
+        {
+          "chunkId": "ATTN-01-C2",
+          "heading": "4.2 Calculation of Attendance & Biometric Logging",
+          "content": "Attendance is computed from the date of commencement of the academic semester up to the last instructional working day. Biometric attendance and LMS digital attendance registers are updated weekly. Any student falling below 75% as of the 6th instructional week is formally placed on the Faculty Mentor Watchlist.",
+          "tags": ["attendance", "calculation", "watchlist", "biometric", "lms", "mentor", "weekly"]
+        },
+        {
+          "chunkId": "ATTN-01-C3",
+          "heading": "4.3 Debarment Cutoff & Zero Discretion Clause",
+          "content": "Students having attendance strictly below 65% under any circumstances (including medical hospitalization) shall NOT be permitted to write the End-Semester Examination and will be awarded an 'F-Debarred' grade. The student must re-register for the course as an institutional backlog in the subsequent academic session.",
+          "tags": ["debarment", "below 65%", "f grade", "backlog", "discretion", "re-register", "cutoff"]
+        }
+      ]
+    },
+    {
+      "id": "DOC-COND-02",
+      "title": "Medical & Extracurricular Condonation Ordinance",
+      "department": "Office of Student Affairs",
+      "category": "Condonation",
+      "referenceCode": "ORD-2026-§4.4",
+      "version": "v3.0",
+      "status": "active",
+      "effectiveDate": "2026-07-01",
+      "sourceAuthority": "Board of Examinations Ordinance 2026/8",
+      "uploadedAt": "2026-07-01T09:00:00.000Z",
+      "uploadedBy": "Dean of Academic Affairs",
+      "supersedesDocumentId": "DOC-COND-LEGACY-2022",
+      "summary": "Rules for attendance relaxation up to 10% on valid medical grounds or university sports/cultural representation.",
+      "chunks": [
+        {
+          "chunkId": "COND-02-C1",
+          "heading": "4.4 Permissible Condonation Band & Form 4B",
+          "content": "The Dean of Academic Affairs, upon written recommendation from the Head of Department and Faculty Mentor, may grant condonation of attendance shortage up to a maximum of 10% (i.e. between 65% and 74.9%) solely on grounds of grave illness, surgical hospitalization, contagious disease, or official university sports/hackathon representation.",
+          "tags": ["condonation", "form 4b", "medical", "dean", "recommendation", "relaxation", "10%", "sports"]
+        },
+        {
+          "chunkId": "COND-02-C2",
+          "heading": "4.5 Mandatory Filing Deadline & Medical Documentation",
+          "content": "An application for medical condonation (Form 4B) must be accompanied by a Government-registered physician medical certificate, discharge summary, and fitness clearance. The completed dossier must be submitted to the Faculty Mentor within five (5) working days of the student resuming classes. Belated submissions shall be summarily rejected.",
+          "tags": ["form 4b", "deadline", "medical certificate", "5 days", "doctor", "fitness", "submission"]
+        },
+        {
+          "chunkId": "COND-02-C3",
+          "heading": "4.6 Condonation Fee & Institutional Penalties",
+          "content": "Approved condonation requires payment of an administrative processing fee of INR 1,500 per credit course via the student portal, unless waived under the Vice-Chancellor's economically weaker section (EWS) emergency quota.",
+          "tags": ["condonation fee", "penalty", "admin", "fee", "waiver"]
+        }
+      ]
+    },
+    {
+      "id": "DOC-EXAM-03",
+      "title": "Examination Hall Ticket Clearance Ordinance",
+      "department": "Examination Cell",
+      "category": "Examinations",
+      "referenceCode": "ORD-2026-§6.2",
+      "version": "v2.0",
+      "status": "active",
+      "effectiveDate": "2026-07-01",
+      "sourceAuthority": "Controller of Examinations Gazette 2026",
+      "uploadedAt": "2026-07-01T09:00:00.000Z",
+      "uploadedBy": "Controller of Examinations",
+      "supersedesDocumentId": null,
+      "summary": "Mandatory Continuous Internal Evaluation (CIE) cutoffs and lab sign-off protocols for exam hall tickets.",
+      "chunks": [
+        {
+          "chunkId": "EXAM-03-C1",
+          "heading": "6.2 Prerequisites for Issuance of Hall Tickets",
+          "content": "Hall tickets (Admit Cards) for Mid-Term and Final Examinations are released 72 hours prior to examination commencement, subject to three mandatory clearances: (a) statutory or condoned attendance clearance, (b) 100% verified practical laboratory record submissions signed by the lab instructor, and (c) clearance of departmental tuition fees.",
+          "tags": ["hall ticket", "admit card", "clearance", "mid-term", "prerequisites", "examination", "practical"]
+        },
+        {
+          "chunkId": "EXAM-03-C2",
+          "heading": "6.3 Continuous Internal Evaluation (CIE) Cutoff",
+          "content": "A candidate must secure a minimum of 40% aggregate marks in the Continuous Internal Evaluation (CIE) assessments, comprising mid-term quizzes, assignments, and practical vivas. Students failing to secure 40% CIE marks will not be awarded hall tickets.",
+          "tags": ["cie", "internal marks", "40%", "quizzes", "continuous evaluation", "viva"]
+        }
+      ]
+    },
+    {
+      "id": "DOC-LABS-04",
+      "title": "Practical Laboratory Attendance & Backlog Submission Manual",
+      "department": "Department of Computer Applications",
+      "category": "Laboratory",
+      "referenceCode": "LAB-REG-2026-§7.2",
+      "version": "v1.4",
+      "status": "active",
+      "effectiveDate": "2026-07-01",
+      "sourceAuthority": "Department Academic Board DCA-2026",
+      "uploadedAt": "2026-07-01T09:00:00.000Z",
+      "uploadedBy": "Head of Department (Computer Applications)",
+      "supersedesDocumentId": null,
+      "summary": "Strict laboratory presence guidelines, make-up lab practical scheduling, and faculty evaluation.",
+      "chunks": [
+        {
+          "chunkId": "LABS-04-C1",
+          "heading": "7.2 Laboratory Attendance & Hands-on Practicum",
+          "content": "Computer Applications and Engineering practical sessions mandate 80% physical laboratory attendance. Missing two or more consecutive scheduled lab sessions immediately triggers a Lab Deficit Warning from the faculty in charge.",
+          "tags": ["lab", "practical", "80%", "consecutive", "programming", "data structures", "networks"]
+        },
+        {
+          "chunkId": "LABS-04-C2",
+          "heading": "7.3 Remedial Make-up Labs & Submission Windows",
+          "content": "A student who misses an experimental or programming lab cycle due to an authorized emergency may attend a Compensatory Make-Up Lab during designated faculty consultation hours (Friday 02:00 PM - 04:00 PM), subject to prior mentor approval. All missed code files must be uploaded to GitHub/LMS within 7 calendar days.",
+          "tags": ["make-up lab", "compensatory", "lab practical", "friday", "consultation", "github", "lms"]
+        }
+      ]
+    },
+    {
+      "id": "DOC-WELL-05",
+      "title": "Mentoring Protocol & Student Academic Welfare Charter",
+      "department": "Student Welfare Division",
+      "category": "Mentoring & Welfare",
+      "referenceCode": "WEL-2026-§2.1",
+      "version": "v2.0",
+      "status": "active",
+      "effectiveDate": "2026-07-01",
+      "sourceAuthority": "University Welfare Directorate UWD/2026",
+      "uploadedAt": "2026-07-01T09:00:00.000Z",
+      "uploadedBy": "Director of Student Welfare",
+      "supersedesDocumentId": null,
+      "summary": "Faculty mentor responsibilities, confidentiality of student disclosures, and stress intervention roadmaps.",
+      "chunks": [
+        {
+          "chunkId": "WELL-05-C1",
+          "heading": "2.1 Faculty Mentor Confidentiality & Bi-Weekly Sync Cadence",
+          "content": "Faculty mentors must conduct at least one 1-on-1 progress sync every 14 calendar days for students flagged in the 'Needs Attention' risk tier. Notes recorded by faculty mentors in the confidential dossier are protected under University Data Privacy Regulations and may not be shared without student consent.",
+          "tags": ["mentor", "confidentiality", "bi-weekly", "14 days", "privacy", "1-on-1", "dossier"]
+        },
+        {
+          "chunkId": "WELL-05-C2",
+          "heading": "2.2 Academic Recovery Roadmap & Exam Appeal Escalation",
+          "content": "If a mentee encounters sudden attendance distress due to personal or commute hardship, the Faculty Mentor is empowered to formulate an Academic Recovery Roadmap, scheduling make-up assignments and requesting provisional exam clearance from the Board of Examinations.",
+          "tags": ["recovery roadmap", "board of examinations", "provisional clearance", "hardship", "commute"]
+        }
+      ]
+    },
+    {
+      "id": "DOC-ATTN-LEGACY-2022",
+      "title": "Legacy 2022 Attendance Ordinance (Superseded)",
+      "department": "Department of Academic Affairs",
+      "category": "Attendance",
+      "referenceCode": "ORD-2022-§3.1",
+      "version": "v1.0-HISTORIC",
+      "status": "superseded",
+      "effectiveDate": "2022-08-01",
+      "sourceAuthority": "Academic Council 2022",
+      "uploadedAt": "2022-08-01T09:00:00.000Z",
+      "uploadedBy": "Registrar",
+      "supersedesDocumentId": null,
+      "summary": "Historic attendance code allowing up to 15% condonation. Superseded by ORD-2026-§4.1 and ORD-2026-§4.4.",
+      "chunks": [
+        {
+          "chunkId": "LEGACY-22-C1",
+          "heading": "3.1 Historic 15% Condonation Rule (SUPERSEDED)",
+          "content": "[SUPERSEDED] In the 2022 academic calendar, attendance shortage up to 15% (down to 60%) was permissible for condonation. NOTICE: This ordinance was formally repealed and superseded on July 1, 2026 by ORD-2026-§4.4 which restricts condonation strictly to a 10% maximum band.",
+          "tags": ["superseded", "15%", "legacy", "2022", "repealed"]
+        }
+      ]
+    },
+    {
+      "id": "DOC-COND-DRAFT-2027",
+      "title": "Proposed 2027 Attendance Reform Proposal (Draft Working Paper)",
+      "department": "Office of Academic Reforms",
+      "category": "Draft Policy",
+      "referenceCode": "DRAFT-2027-§1.0",
+      "version": "v0.1-DRAFT",
+      "status": "draft",
+      "effectiveDate": "2027-01-01",
+      "sourceAuthority": "Academic Reform Committee Working Paper",
+      "uploadedAt": "2026-09-15T12:00:00.000Z",
+      "uploadedBy": "Academic Reform Committee",
+      "supersedesDocumentId": null,
+      "summary": "Proposed draft exploring lowering statutory attendance to 70%. Under committee review; non-binding.",
+      "chunks": [
+        {
+          "chunkId": "DRAFT-27-C1",
+          "heading": "1.0 Proposed 70% Statutory Threshold (NON-BINDING DRAFT)",
+          "content": "[DRAFT - NOT IN FORCE] Committee proposal exploring lowering statutory theory attendance requirement from 75% to 70% for hybrid learning cohorts. This policy is currently in draft review and has no official standing.",
+          "tags": ["draft", "proposed", "70%", "future", "non-binding"]
+        }
+      ]
+    },
+    {
+      "id": "DOC-DISC-06",
+      "title": "Statutory Examination Malpractice & Student Disciplinary Ordinance",
+      "department": "Examination Cell & Proctorial Board",
+      "category": "Disciplinary & Conduct",
+      "referenceCode": "ORD-2026-§8.1",
+      "version": "v2.0",
+      "status": "active",
+      "effectiveDate": "2026-07-01",
+      "sourceAuthority": "Board of Management Ordinance 2026/14",
+      "uploadedAt": "2026-07-01T09:00:00.000Z",
+      "uploadedBy": "Chief Proctor",
+      "supersedesDocumentId": null,
+      "summary": "Statutory penalties for examination malpractice, unauthorized smart devices, plagiarism, and proctorial hearing procedures.",
+      "chunks": [
+        {
+          "chunkId": "DISC-06-C1",
+          "heading": "8.1 Level 1 Malpractice: Unauthorized Materials & Smart Devices",
+          "content": "Possession of mobile phones, smartwatches, programmable calculators, or handwritten chits in the examination hall—regardless of whether used—constitutes Level 1 Malpractice. Penalty: Immediate confiscation of materials, cancellation of the paper in question, and awarding of an 'F' grade in that course.",
+          "tags": ["malpractice", "smartwatch", "smart device", "mobile", "cheating", "chits", "confiscation", "level 1", "f grade"]
+        },
+        {
+          "chunkId": "DISC-06-C2",
+          "heading": "8.2 Level 2 Malpractice: Copying, Impersonation & Semester Rustication",
+          "content": "Copying from peers, swapping answer booklets, or personation/proxy appearance constitutes Level 2 Malpractice. Penalty: Complete cancellation of all enrolled courses in the current academic semester and formal rustication for one (1) subsequent academic year. The candidate must face the Central Proctorial Committee.",
+          "tags": ["impersonation", "copying", "rustication", "proxy", "level 2", "semester cancellation", "proctorial committee"]
+        },
+        {
+          "chunkId": "DISC-06-C3",
+          "heading": "8.3 Proctorial Hearing & Appeals Timeline",
+          "content": "Any student booked under examination malpractice is issued a formal Show Cause Notice within 48 hours of paper conclusion. The student must appear before the Examination Disciplinary Committee within seven (7) calendar days. Failure to attend results in an ex-parte guilty finding.",
+          "tags": ["show cause", "proctorial hearing", "appeal", "48 hours", "7 days", "disciplinary committee"]
+        }
+      ]
+    },
+    {
+      "id": "DOC-EVAL-07",
+      "title": "Grading Scheme, Grace Marks & Supplementary Examination Manual",
+      "department": "Office of Controller of Examinations",
+      "category": "Academic Evaluation",
+      "referenceCode": "EVAL-REG-2026-§5.2",
+      "version": "v3.1",
+      "status": "active",
+      "effectiveDate": "2026-07-01",
+      "sourceAuthority": "Academic Council Resolution AC/2026/09",
+      "uploadedAt": "2026-07-01T09:00:00.000Z",
+      "uploadedBy": "Controller of Examinations",
+      "supersedesDocumentId": null,
+      "summary": "Statutory 10-point letter grading scale, borderline grace marks eligibility, and supplementary backlog re-examination protocols.",
+      "chunks": [
+        {
+          "chunkId": "EVAL-07-C1",
+          "heading": "5.2 10-Point Grading Scale & Passing Threshold",
+          "content": "The university evaluates courses on a 10-point scale: O (Outstanding, 90-100%), A+ (80-89%), A (70-79%), B+ (60-69%), B (55-59%), C (50-54%), P (Pass, 40-49%), and F (Fail, <40%). Securing minimum 40% aggregate in theory and 50% in practical components is required to earn course credits.",
+          "tags": ["grading scale", "10-point", "gpa", "passing mark", "40%", "credits", "letter grades"]
+        },
+        {
+          "chunkId": "EVAL-07-C2",
+          "heading": "5.3 Statutory Grace Marks Provision (Borderline Passing)",
+          "content": "A student failing in exactly one theory course by not more than three (3) marks in the end-semester examination is eligible for statutory Moderation Grace Marks, provided their overall semester CGPA is at least 6.00 and they possess zero laboratory deficits. Grace marks are awarded automatically by the Board of Moderation.",
+          "tags": ["grace marks", "borderline", "3 marks", "cgpa 6.0", "moderation", "passing"]
+        },
+        {
+          "chunkId": "EVAL-07-C3",
+          "heading": "5.4 Supplementary Exams & Fast-Track Summer Term",
+          "content": "Students receiving an 'F' grade (non-debarred) may register for Supplementary Examinations scheduled within 30 days of semester result declaration. Debarred students ('F-Debarred') are legally barred from Supplementary Exams and must enroll in the Fast-Track Summer Term with mandatory 80% physical lecture attendance.",
+          "tags": ["supplementary exam", "backlog", "summer term", "re-exam", "fast track", "30 days"]
+        }
+      ]
+    },
+    {
+      "id": "DOC-FIN-08",
+      "title": "Tuition Fee Default & Examination Clearance Regulations",
+      "department": "Finance & Accounts Division",
+      "category": "Financial Regulations",
+      "referenceCode": "FIN-2026-§3.4",
+      "version": "v2.0",
+      "status": "active",
+      "effectiveDate": "2026-07-01",
+      "sourceAuthority": "Finance Committee Resolution FC/2026/03",
+      "uploadedAt": "2026-07-01T09:00:00.000Z",
+      "uploadedBy": "Finance Officer",
+      "supersedesDocumentId": null,
+      "summary": "Semester fee payment schedules, late fine slabs, de-registration notices, and financial clearance for admit cards.",
+      "chunks": [
+        {
+          "chunkId": "FIN-08-C1",
+          "heading": "3.4 Payment Schedules & Progressive Late Slabs",
+          "content": "Semester tuition fees must be cleared within fifteen (15) calendar days from instructional session commencement. Defaults incurred thereafter attract late fines: Days 16-30: INR 500 flat fee; Days 31-45: INR 1,500; Beyond Day 45: Formal Administrative De-registration Notice issued.",
+          "tags": ["fee default", "tuition fee", "late fine", "payment schedule", "inr 500", "de-registration"]
+        },
+        {
+          "chunkId": "FIN-08-C2",
+          "heading": "3.5 Financial Clearance Prerequisite for Hall Tickets",
+          "content": "Financial clearance (Zero Fee Dues) is an absolute prerequisite under ORD-2026-§6.2 for releasing examination hall tickets. Students with outstanding balances exceeding INR 5,000 cannot download admit cards unless a signed Fee Deferral Pledge approved by the Dean is submitted.",
+          "tags": ["financial clearance", "hall ticket", "fee dues", "deferral pledge", "admit card"]
+        }
+      ]
+    },
+    {
+      "id": "DOC-HOST-09",
+      "title": "Campus Residential Welfare & Hostel Code of Conduct",
+      "department": "Hostel Management Committee",
+      "category": "Campus Welfare & Housing",
+      "referenceCode": "HOST-2026-§2.3",
+      "version": "v2.2",
+      "status": "active",
+      "effectiveDate": "2026-07-01",
+      "sourceAuthority": "Chief Warden Council Resolution 2026",
+      "uploadedAt": "2026-07-01T09:00:00.000Z",
+      "uploadedBy": "Chief Warden",
+      "supersedesDocumentId": null,
+      "summary": "Hostel residence rules, night curfew hours, biometric gate access, emergency medical gate-passes, and pet prohibitions.",
+      "chunks": [
+        {
+          "chunkId": "HOST-09-C1",
+          "heading": "2.3 Mandatory Night Curfew & Biometric Gate Cutoff",
+          "content": "Hostel residents must check in via biometric turnstiles before 09:30 PM on weekdays and 10:00 PM on weekends. Late entry without prior warden written authorization results in an automated SMS alert to parents/mentors and a progressive INR 200 fine.",
+          "tags": ["hostel curfew", "9:30 pm", "biometric turnstile", "gate pass", "late entry", "warden"]
+        },
+        {
+          "chunkId": "HOST-09-C2",
+          "heading": "2.4 Prohibition of Pets & Room Modifications",
+          "content": "Keeping pets (dogs, cats, birds) inside dormitory rooms is strictly prohibited under campus public health ordinances. Unauthorized subletting or accommodating non-resident guests overnight attracts an immediate INR 5,000 disciplinary penalty and hostel eviction.",
+          "tags": ["pets", "dogs", "animals", "dormitory", "hostel", "subletting", "eviction", "room rules"]
+        }
+      ]
+    }
+  ]
+}

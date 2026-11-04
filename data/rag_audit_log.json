@@ -1,0 +1,392 @@
+[
+  {
+    "id": "rag-audit-1792099159442-419",
+    "timestamp": "2026-10-15T21:19:19.442Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-1",
+      "rollNo": "22BCA041",
+      "dossierReference": "F4B-2026-22BCA041"
+    }
+  },
+  {
+    "id": "rag-audit-1792099002282-149",
+    "timestamp": "2026-10-15T21:16:42.282Z",
+    "type": "POLICY_QUERY",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Arjun Kumar"
+    },
+    "details": {
+      "query": "What are the university regulations for Statutory%20Attendance%20%26%20Debarment%20Regulations?",
+      "resultsCount": 3,
+      "hasStudentContext": false
+    }
+  },
+  {
+    "id": "rag-audit-1792099000194-907",
+    "timestamp": "2026-10-15T21:16:40.194Z",
+    "type": "POLICY_QUERY",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Arjun Kumar"
+    },
+    "details": {
+      "query": "What are the university regulations for Statutory%20Attendance%20%26%20Debarment%20Regulations?",
+      "resultsCount": 3,
+      "hasStudentContext": false
+    }
+  },
+  {
+    "id": "rag-audit-1792098979900-42",
+    "timestamp": "2026-10-15T21:16:19.900Z",
+    "type": "DOCUMENTS_VIEWED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Arjun Kumar"
+    },
+    "details": {
+      "totalReturned": 9,
+      "includeSuperseded": false,
+      "includeDraft": false
+    }
+  },
+  {
+    "id": "rag-audit-1792098942533-124",
+    "timestamp": "2026-10-15T21:15:42.533Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1792097823189-380",
+    "timestamp": "2026-10-15T20:57:03.189Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-1",
+      "rollNo": "22BCA041",
+      "dossierReference": "F4B-2026-22BCA041"
+    }
+  },
+  {
+    "id": "rag-audit-1792097264644-490",
+    "timestamp": "2026-10-15T20:47:44.644Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-3",
+      "rollNo": "22BCA059",
+      "dossierReference": "F4B-2026-22BCA059"
+    }
+  },
+  {
+    "id": "rag-audit-1792097180776-119",
+    "timestamp": "2026-10-15T20:46:20.776Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-5",
+      "rollNo": "22BCA011",
+      "dossierReference": "F4B-2026-22BCA011"
+    }
+  },
+  {
+    "id": "rag-audit-1792096710549-313",
+    "timestamp": "2026-10-15T20:38:30.549Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-5",
+      "rollNo": "22BCA011",
+      "dossierReference": "F4B-2026-22BCA011"
+    }
+  },
+  {
+    "id": "rag-audit-1792094947770-2",
+    "timestamp": "2026-10-15T20:09:07.770Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1792094947767-892",
+    "timestamp": "2026-10-15T20:09:07.767Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-3",
+      "rollNo": "22BCA059",
+      "dossierReference": "F4B-2026-22BCA059"
+    }
+  },
+  {
+    "id": "rag-audit-1792094716794-789",
+    "timestamp": "2026-10-15T20:05:16.794Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-3",
+      "rollNo": "22BCA059",
+      "dossierReference": "F4B-2026-22BCA059"
+    }
+  },
+  {
+    "id": "rag-audit-1792094613543-943",
+    "timestamp": "2026-10-15T20:03:33.543Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-3",
+      "rollNo": "22BCA059",
+      "dossierReference": "F4B-2026-22BCA059"
+    }
+  },
+  {
+    "id": "rag-audit-1792094597625-192",
+    "timestamp": "2026-10-15T20:03:17.625Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-3",
+      "rollNo": "22BCA059",
+      "dossierReference": "F4B-2026-22BCA059"
+    }
+  },
+  {
+    "id": "rag-audit-1792094428626-485",
+    "timestamp": "2026-10-15T20:00:28.626Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-3",
+      "rollNo": "22BCA059",
+      "dossierReference": "F4B-2026-22BCA059"
+    }
+  },
+  {
+    "id": "rag-audit-1792094401876-440",
+    "timestamp": "2026-10-15T20:00:01.876Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1792094372337-349",
+    "timestamp": "2026-10-15T19:59:32.337Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-2",
+      "rollNo": "22BCA018",
+      "dossierReference": "F4B-2026-22BCA018"
+    }
+  },
+  {
+    "id": "rag-audit-1792094352048-623",
+    "timestamp": "2026-10-15T19:59:12.048Z",
+    "type": "FORM4B_DOSSIER_GENERATED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "studentId": "student-1",
+      "rollNo": "22BCA041",
+      "dossierReference": "F4B-2026-22BCA041"
+    }
+  },
+  {
+    "id": "rag-audit-1792094334406-185",
+    "timestamp": "2026-10-15T19:58:54.406Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1792094316432-87",
+    "timestamp": "2026-10-15T19:58:36.432Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1792091967691-149",
+    "timestamp": "2026-10-15T19:19:27.691Z",
+    "type": "POLICY_QUERY",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "query": "What are the attendance rules for 65%?",
+      "resultsCount": 4,
+      "hasStudentContext": false
+    }
+  },
+  {
+    "id": "rag-audit-1792091956473-783",
+    "timestamp": "2026-10-15T19:19:16.473Z",
+    "type": "POLICY_QUERY",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "query": "What are the attendance rules for 65%?",
+      "resultsCount": 4,
+      "hasStudentContext": false
+    }
+  },
+  {
+    "id": "rag-audit-1792091853204-40",
+    "timestamp": "2026-10-15T19:17:33.204Z",
+    "type": "DOCUMENTS_VIEWED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalReturned": 5,
+      "includeSuperseded": false,
+      "includeDraft": false
+    }
+  },
+  {
+    "id": "rag-audit-1792091691030-430",
+    "timestamp": "2026-10-15T19:14:51.030Z",
+    "type": "DOCUMENTS_VIEWED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalReturned": 5,
+      "includeSuperseded": false,
+      "includeDraft": false
+    }
+  },
+  {
+    "id": "rag-audit-1792091447442-184",
+    "timestamp": "2026-10-15T19:10:47.442Z",
+    "type": "DOCUMENTS_VIEWED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalReturned": 5,
+      "includeSuperseded": false,
+      "includeDraft": false
+    }
+  },
+  {
+    "id": "rag-audit-1792091380213-511",
+    "timestamp": "2026-10-15T19:09:40.213Z",
+    "type": "DOCUMENTS_VIEWED",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalReturned": 5,
+      "includeSuperseded": false,
+      "includeDraft": false
+    }
+  }
+]

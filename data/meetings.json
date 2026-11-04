@@ -1,0 +1,38 @@
+[
+  {
+    "id": "meet-1",
+    "time": "10:00",
+    "period": "AM",
+    "name": "Priya Menon",
+    "initials": "PM",
+    "type": "Academic check-in",
+    "color": "purple",
+    "mode": "online",
+    "duration": "10 min",
+    "conflictSafe": true
+  },
+  {
+    "id": "meet-2",
+    "time": "11:30",
+    "period": "AM",
+    "name": "Vikram Singh",
+    "initials": "VS",
+    "type": "Career guidance",
+    "color": "orange",
+    "mode": "in-person",
+    "duration": "15 min",
+    "conflictSafe": true
+  },
+  {
+    "id": "meet-3",
+    "time": "02:00",
+    "period": "PM",
+    "name": "Meera Nair",
+    "initials": "MN",
+    "type": "Attendance follow-up",
+    "color": "blue",
+    "mode": "online",
+    "duration": "10 min",
+    "conflictSafe": true
+  }
+]
