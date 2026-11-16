@@ -191,7 +191,8 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
     });
   }
 
-  const user = MENTOR_DB[cleanIdentifier];
+  const registeredUsers = loadRegisteredUsers();
+  const user = MENTOR_DB[cleanIdentifier] || registeredUsers.find((account) => account.email === cleanIdentifier);
 
   // Helper to register failed attempt and handle generic response
   const handleAuthFailure = () => {
@@ -247,6 +248,8 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
     department: user.department,
     role: user.role,
     email: cleanIdentifier,
+    studentId: user.studentId || null,
+    rollNo: user.rollNo || null,
     ip: req.ip,
     createdAt: Date.now(),
     expiresAt: Date.now() + SESSION_TTL_MS
@@ -274,6 +277,113 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
       email: cleanIdentifier,
       studentId: user.studentId || null,
       rollNo: user.rollNo || null
+    }
+  });
+});
+
+app.post('/api/auth/register', authLimiter, async (req, res) => {
+  const { name, email, rollNo, department, course, password } = req.body || {};
+  if ([name, email, rollNo, department, course, password].some((value) => typeof value !== 'string')) {
+    return res.status(400).json({ success: false, message: 'Please complete all required fields.' });
+  }
+
+  const cleanName = name.trim().replace(/\s+/g, ' ');
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanRollNo = rollNo.trim().toUpperCase();
+  const cleanDepartment = department.trim();
+  const cleanCourse = course.trim();
+  const containsUnsafeText = (value) => /[<>\u0000-\u001f]/.test(value);
+
+  if (
+    cleanName.length < 2 || cleanName.length > 80 || containsUnsafeText(cleanName) ||
+    cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
+    cleanRollNo.length < 2 || cleanRollNo.length > 32 || !/^[A-Z0-9][A-Z0-9/-]*$/.test(cleanRollNo) ||
+    cleanDepartment.length < 2 || cleanDepartment.length > 100 || containsUnsafeText(cleanDepartment) ||
+    cleanCourse.length < 2 || cleanCourse.length > 100 || containsUnsafeText(cleanCourse)
+  ) {
+    return res.status(400).json({ success: false, message: 'Please check the student details and try again.' });
+  }
+
+  if (
+    password.length < 8 || password.length > 128 ||
+    !/\d/.test(password) || !/[!@#$%^&*(),.?":{}|<>]/.test(password)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Password must be at least 8 characters and include a number and a special character.'
+    });
+  }
+
+  const registeredUsers = loadRegisteredUsers();
+  const students = loadStudentsFromFile();
+  const isEmailInUse = Boolean(MENTOR_DB[cleanEmail]) ||
+    registeredUsers.some((account) => account.email === cleanEmail) ||
+    students.some((student) => String(student.email || '').toLowerCase() === cleanEmail);
+  const isRollNoInUse = students.some((student) => String(student.rollNo || '').toUpperCase() === cleanRollNo);
+
+  if (isEmailInUse || isRollNoInUse) {
+    return res.status(409).json({
+      success: false,
+      message: 'An account with that email or student ID already exists.'
+    });
+  }
+
+  const studentId = `student-${crypto.randomBytes(8).toString('hex')}`;
+  const salt = await bcrypt.genSalt(12);
+  const newAccount = {
+    id: studentId,
+    name: cleanName,
+    department: cleanDepartment,
+    role: 'Student',
+    email: cleanEmail,
+    studentId,
+    rollNo: cleanRollNo,
+    course: cleanCourse,
+    passwordHash: await bcrypt.hash(password, salt)
+  };
+  const newStudent = {
+    id: studentId,
+    initials: cleanName.split(/\s+/).map((part) => part[0]).join('').substring(0, 2).toUpperCase(),
+    name: cleanName,
+    rollNo: cleanRollNo,
+    course: cleanCourse,
+    department: cleanDepartment,
+    email: cleanEmail,
+    phone: '',
+    reason: 'New student registration',
+    tone: 'mint',
+    tag: 'Academics',
+    status: 'followed_up',
+    currentClass: { name: 'Schedule pending', time: 'Not scheduled', inSession: false },
+    todaySchedule: [],
+    attendanceHistory: [],
+    assignments: [],
+    notes: []
+  };
+
+  if (!saveStudentsToFile([...students, newStudent])) {
+    return res.status(500).json({ success: false, message: 'Unable to save your student profile. Please try again.' });
+  }
+
+  if (!saveRegisteredUsers([...registeredUsers, newAccount])) {
+    if (!saveStudentsToFile(students)) {
+      console.error('[Registration] Failed to roll back the student profile after account storage failed.');
+    }
+    return res.status(500).json({ success: false, message: 'Unable to save your account. Please try again.' });
+  }
+
+  logSecurityEvent('REGISTRATION', cleanEmail, req.ip, 'SUCCESS', { role: 'Student' });
+  return res.status(201).json({
+    success: true,
+    message: 'Student account created successfully. You can now sign in.',
+    user: {
+      id: newAccount.id,
+      name: newAccount.name,
+      department: newAccount.department,
+      role: newAccount.role,
+      email: newAccount.email,
+      studentId: newAccount.studentId,
+      rollNo: newAccount.rollNo
     }
   });
 });
@@ -309,8 +419,8 @@ app.get('/api/auth/me', (req, res) => {
       department: session.department,
       role: session.role,
       email: session.email,
-      studentId: userRecord.studentId || null,
-      rollNo: userRecord.rollNo || null
+      studentId: session.studentId || userRecord.studentId || null,
+      rollNo: session.rollNo || userRecord.rollNo || null
     }
   });
 });
@@ -418,7 +528,9 @@ app.post('/api/auth/change-password', async (req, res) => {
     });
   }
 
-  const user = MENTOR_DB[session.email];
+  const registeredUsers = loadRegisteredUsers();
+  const registeredUserIndex = registeredUsers.findIndex((account) => account.email === session.email);
+  const user = MENTOR_DB[session.email] || registeredUsers[registeredUserIndex];
   if (!user || !user.passwordHash) {
     return res.status(404).json({ success: false, message: 'User record not found' });
   }
@@ -431,7 +543,15 @@ app.post('/api/auth/change-password', async (req, res) => {
 
   // Hash new password with cryptographically random salt (cost factor 12)
   const salt = await bcrypt.genSalt(12);
-  user.passwordHash = await bcrypt.hash(newPassword, salt);
+  const newPasswordHash = await bcrypt.hash(newPassword, salt);
+  if (registeredUserIndex !== -1) {
+    registeredUsers[registeredUserIndex] = { ...user, passwordHash: newPasswordHash };
+    if (!saveRegisteredUsers(registeredUsers)) {
+      return res.status(500).json({ success: false, message: 'Unable to save the new password. Please try again.' });
+    }
+  } else {
+    user.passwordHash = newPasswordHash;
+  }
 
   // Invalidate all other active sessions for this user (prevent session hijacking)
   let revokedSessions = 0;
@@ -553,6 +673,7 @@ app.get('/api/auth/security-posture', (req, res) => {
 const DATA_DIR = path.join(__dirname, 'data');
 const STUDENTS_FILE = path.join(DATA_DIR, 'students.json');
 const MEETINGS_FILE = path.join(DATA_DIR, 'meetings.json');
+const REGISTERED_USERS_FILE = path.join(DATA_DIR, 'accounts.json');
 
 // Ensure data folder exists
 if (!fs.existsSync(DATA_DIR)) {
@@ -577,6 +698,31 @@ function saveStudentsToFile(students) {
     return true;
   } catch (err) {
     console.error('[Data Store] Error writing students.json:', err);
+    return false;
+  }
+}
+
+function loadRegisteredUsers() {
+  if (!fs.existsSync(REGISTERED_USERS_FILE)) return [];
+
+  try {
+    const accounts = JSON.parse(fs.readFileSync(REGISTERED_USERS_FILE, 'utf8'));
+    if (!Array.isArray(accounts)) {
+      throw new Error('Registered account data must be an array.');
+    }
+    return accounts;
+  } catch (err) {
+    console.error('[Auth Store] Error reading accounts.json:', err);
+    throw err;
+  }
+}
+
+function saveRegisteredUsers(accounts) {
+  try {
+    fs.writeFileSync(REGISTERED_USERS_FILE, JSON.stringify(accounts, null, 2), { encoding: 'utf8', mode: 0o600 });
+    return true;
+  } catch (err) {
+    console.error('[Auth Store] Error writing accounts.json:', err);
     return false;
   }
 }

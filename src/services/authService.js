@@ -51,6 +51,26 @@ export async function login(identifier, password) {
   return data.user;
 }
 
+export async function registerStudent(student) {
+  let response;
+  try {
+    response = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(student)
+    });
+  } catch (cause) {
+    throw new Error('Unable to connect to the registration server.', { cause });
+  }
+
+  const data = await readJson(response);
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || 'Unable to create your account.');
+  }
+  return data.user;
+}
+
 export async function logout() {
   const response = await fetch('/api/auth/logout', {
     method: 'POST',

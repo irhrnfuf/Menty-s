@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   UserRound
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Button from '../common/Button.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
 import { getDashboardPath } from '../../services/authService.js';
@@ -158,6 +158,10 @@ export default function LoginForm() {
             </Button>
           </div>
         </form>
+        <div className="auth-footer">
+          <span>New to Menty&apos;s?</span>
+          <Link to="/signup">Create a student account</Link>
+        </div>
       </div>
     </div>
   );

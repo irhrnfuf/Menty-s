@@ -7,6 +7,7 @@ package-lock.json
 .env.*
 *.pem
 *.key
+data/accounts.json
 
 # Logs & Temporary Files
 *.log
