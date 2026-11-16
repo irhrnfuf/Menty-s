@@ -30,6 +30,7 @@ desktop.ini
 .cursor/
 
 # Build, Test & Nested backup outputs
+dist/
 outputs/
 work/
 test/

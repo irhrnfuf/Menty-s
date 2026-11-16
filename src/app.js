@@ -8540,17 +8540,17 @@ function handleHashNavigation() {
 function updateMessagesBadge() {
   const conversations = getMessagesData();
   const unreadCount = conversations.filter((c) => c.unread && !c.archived).length;
-  const badge = document.querySelector('#messagesNavBadge');
+  const badges = document.querySelectorAll('#messagesNavBadge, #studentMessagesNavBadge');
   const dot = document.querySelector('#messagesNavDot');
 
-  if (badge) {
+  badges.forEach((badge) => {
     if (unreadCount > 0) {
       badge.textContent = unreadCount;
       badge.style.display = 'inline-flex';
     } else {
       badge.style.display = 'none';
     }
-  }
+  });
 
   if (dot) {
     dot.style.display = 'none';
@@ -10099,9 +10099,7 @@ function setupSaaSPersonaAndRoleViews() {
   const studentSec = document.querySelector('#student-portal');
   const sidebar = document.querySelector('#sidebar');
   const topCrumb = document.querySelector('.crumb');
-  const apiBase = (window.location.port === '3000' || window.location.port === 3000)
-    ? '' 
-    : (window.location.origin && window.location.origin.includes('http') ? 'http://localhost:3000' : 'http://localhost:3000');
+  const apiBase = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
 
   function applyRoleViewLocally(role, studentId = 'student-1') {
     const isDean = role === 'Dean of Academic Affairs' || role === 'DEAN';
@@ -10112,6 +10110,10 @@ function setupSaaSPersonaAndRoleViews() {
     currentUserRole = isDean ? 'dean' : isStudent ? 'student' : 'mentor';
     currentActiveStudentId = studentId;
     currentActiveStudentName = studentId === 'student-3' ? 'Ananya Sharma' : 'Meera Nair';
+    const messagesNav = document.querySelector('#navMessages');
+    if (messagesNav) {
+      messagesNav.dataset.route = isStudent ? '/student/messages' : '/mentor/messages';
+    }
 
     if (topCrumb) {
       topCrumb.innerHTML = `
@@ -10128,6 +10130,11 @@ function setupSaaSPersonaAndRoleViews() {
     const sbProfile = document.querySelector('#sidebarUserProfile');
 
     if (isStudent) {
+      const mentorNav = document.querySelector('.mentor-main-nav');
+      const studentNav = document.querySelector('.student-main-nav');
+      if (mentorNav) mentorNav.style.display = 'none';
+      if (studentNav) studentNav.style.display = 'grid';
+      if (sidebar) sidebar.setAttribute('aria-label', 'Student workspace navigation');
       if (sbAvatar) {
         sbAvatar.textContent = studentId === 'student-3' ? 'AS' : 'MN';
         sbAvatar.className = 'avatar avatar-coral';
@@ -10136,6 +10143,11 @@ function setupSaaSPersonaAndRoleViews() {
       if (sbRole) sbRole.textContent = 'Enrolled Student · BCA Sem 4';
       if (sbProfile) sbProfile.setAttribute('title', `${currentActiveStudentName} · Enrolled Student`);
     } else if (isDean) {
+      const mentorNav = document.querySelector('.mentor-main-nav');
+      const studentNav = document.querySelector('.student-main-nav');
+      if (mentorNav) mentorNav.style.display = 'grid';
+      if (studentNav) studentNav.style.display = 'none';
+      if (sidebar) sidebar.setAttribute('aria-label', 'Dean workspace navigation');
       if (sbAvatar) {
         sbAvatar.textContent = 'SJ';
         sbAvatar.className = 'avatar avatar-mint';
@@ -10144,6 +10156,11 @@ function setupSaaSPersonaAndRoleViews() {
       if (sbRole) sbRole.textContent = 'Dean of Academic Affairs';
       if (sbProfile) sbProfile.setAttribute('title', 'Dr. Sarah Jenkins · Dean of Academic Affairs');
     } else {
+      const mentorNav = document.querySelector('.mentor-main-nav');
+      const studentNav = document.querySelector('.student-main-nav');
+      if (mentorNav) mentorNav.style.display = 'grid';
+      if (studentNav) studentNav.style.display = 'none';
+      if (sidebar) sidebar.setAttribute('aria-label', 'Mentor workspace navigation');
       if (sbAvatar) {
         sbAvatar.textContent = 'AK';
         sbAvatar.className = 'avatar avatar-purple';
@@ -10200,7 +10217,8 @@ function setupSaaSPersonaAndRoleViews() {
     }
 
     refreshIcons();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const scrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    window.scrollTo({ top: 0, behavior: scrollBehavior });
   }
 
   async function switchWorkspaceView(personaEmail) {
@@ -10211,6 +10229,9 @@ function setupSaaSPersonaAndRoleViews() {
 
     // 1. Instantly switch UI without waiting for network response
     applyRoleViewLocally(fallbackRole, sId);
+    window.dispatchEvent(new CustomEvent('menty:persona-changed', {
+      detail: { role: fallbackRole, email: personaEmail }
+    }));
     showMentyToast(`Active workspace switched to ${fallbackRole}`, 'success');
 
     // 2. Synchronize session state with backend
@@ -10223,6 +10244,9 @@ function setupSaaSPersonaAndRoleViews() {
       const data = await res.json();
       if (data && data.success && data.user) {
         applyRoleViewLocally(data.user.role, data.user.studentId || sId);
+        window.dispatchEvent(new CustomEvent('menty:persona-changed', {
+          detail: data.user
+        }));
       }
     } catch (err) {
       console.warn('[SaaS Switcher] Backend session sync offline, UI updated locally:', err);
@@ -10370,12 +10394,13 @@ function setupSaaSPersonaAndRoleViews() {
   }
 
   // 1. Tab Switching Controller
-  function switchStudentHubTab(tabId) {
+  function switchStudentHubTab(tabId, focusTab = false) {
     currentHubActiveTab = tabId;
     document.querySelectorAll('.hub-nav-tab').forEach((tab) => {
       const isTarget = tab.getAttribute('data-hub-tab') === tabId;
       tab.classList.toggle('active', isTarget);
       tab.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+      tab.setAttribute('tabindex', isTarget ? '0' : '-1');
     });
 
     const panels = {
@@ -10400,8 +10425,13 @@ function setupSaaSPersonaAndRoleViews() {
       }
     });
 
+    if (focusTab) {
+      document.querySelector(`.hub-nav-tab[data-hub-tab="${tabId}"]`)?.focus();
+    }
+
     refreshIcons();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const scrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    window.scrollTo({ top: 0, behavior: scrollBehavior });
   }
 
   // 2. Load & Render Full Student Hub Data
@@ -10568,17 +10598,27 @@ function setupSaaSPersonaAndRoleViews() {
     const container = document.querySelector('#studentHomePriorityList');
     if (!container) return;
 
-    const tasks = getHubStoredTasks().slice(0, 3);
+    const tasks = getHubStoredTasks().filter((task) => !task.completed).slice(0, 3);
+    if (tasks.length === 0) {
+      container.innerHTML = `
+        <div class="hub-priority-empty">
+          <strong>You're all caught up</strong>
+          <span>No open tasks right now. Add your next task in the planner.</span>
+        </div>
+      `;
+      return;
+    }
+
     container.innerHTML = tasks.map(t => `
       <div class="hub-priority-item">
         <div class="p-item-left">
-          <input type="checkbox" class="p-item-checkbox" data-task-toggle="${t.id}" ${t.completed ? 'checked' : ''} />
+          <input type="checkbox" class="p-item-checkbox" data-task-toggle="${escapeHtml(t.id)}" aria-label="Mark ${escapeHtml(t.title)} as complete" />
           <div class="p-item-text">
             <strong>${escapeHtml(t.title)}</strong>
             <p>Priority category: ${escapeHtml(t.category)}</p>
           </div>
         </div>
-        <span class="p-item-badge ${t.badgeClass || 'normal'}">${t.due}</span>
+        <span class="p-item-badge ${t.badgeClass || 'normal'}">${escapeHtml(t.due)}</span>
       </div>
     `).join('');
 
@@ -10825,7 +10865,7 @@ function setupSaaSPersonaAndRoleViews() {
     container.innerHTML = tasks.map(t => `
       <div class="task-item-row ${t.completed ? 'completed' : ''}">
         <div class="p-item-left">
-          <input type="checkbox" class="p-item-checkbox" data-full-task-toggle="${t.id}" ${t.completed ? 'checked' : ''} />
+          <input type="checkbox" class="p-item-checkbox" data-full-task-toggle="${t.id}" aria-label="Mark ${escapeHtml(t.title)} as complete" ${t.completed ? 'checked' : ''} />
           <div>
             <strong>${escapeHtml(t.title)}</strong>
             <small style="color: #64748b;">${escapeHtml(t.category)} · ${t.due}</small>
@@ -10910,12 +10950,15 @@ function setupSaaSPersonaAndRoleViews() {
   if (btnCreateNote && boxNote) {
     btnCreateNote.addEventListener('click', () => {
       boxNote.hidden = false;
+      btnCreateNote.setAttribute('aria-expanded', 'true');
       document.querySelector('#noteTitleInput').focus();
     });
   }
   if (btnCancelNote && boxNote) {
     btnCancelNote.addEventListener('click', () => {
       boxNote.hidden = true;
+      btnCreateNote.setAttribute('aria-expanded', 'false');
+      btnCreateNote.focus();
     });
   }
   if (btnSaveNote && boxNote) {
@@ -10929,6 +10972,8 @@ function setupSaaSPersonaAndRoleViews() {
         document.querySelector('#noteTitleInput').value = '';
         document.querySelector('#noteBodyInput').value = '';
         boxNote.hidden = true;
+        btnCreateNote.setAttribute('aria-expanded', 'false');
+        btnCreateNote.focus();
         renderHubNotes();
         showMentyToast('Note saved to personal workspace', 'success');
       }
@@ -11240,18 +11285,46 @@ function setupSaaSPersonaAndRoleViews() {
     });
   });
 
+  const studentHubNav = document.querySelector('.student-hub-nav');
+  if (studentHubNav) {
+    studentHubNav.addEventListener('keydown', (event) => {
+      const currentTab = event.target.closest('.hub-nav-tab');
+      if (!currentTab) return;
+
+      const tabs = Array.from(studentHubNav.querySelectorAll('.hub-nav-tab'));
+      const currentIndex = tabs.indexOf(currentTab);
+      let nextIndex;
+
+      if (event.key === 'ArrowRight') {
+        nextIndex = (currentIndex + 1) % tabs.length;
+      } else if (event.key === 'ArrowLeft') {
+        nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+      } else if (event.key === 'Home') {
+        nextIndex = 0;
+      } else if (event.key === 'End') {
+        nextIndex = tabs.length - 1;
+      } else {
+        return;
+      }
+
+      event.preventDefault();
+      tabs[nextIndex].focus();
+      tabs[nextIndex].click();
+    });
+  }
+
   // Shortcut button listeners
   const btnGoProd = document.querySelector('#btnGoToProductivity');
-  if (btnGoProd) btnGoProd.addEventListener('click', () => switchStudentHubTab('productivity'));
+  if (btnGoProd) btnGoProd.addEventListener('click', () => switchStudentHubTab('productivity', true));
 
   const btnGoAcad = document.querySelector('#btnGoToAcademics');
-  if (btnGoAcad) btnGoAcad.addEventListener('click', () => switchStudentHubTab('academics'));
+  if (btnGoAcad) btnGoAcad.addEventListener('click', () => switchStudentHubTab('academics', true));
 
   const btnQuickCondonation = document.querySelector('#btnQuickCondonationAction');
-  if (btnQuickCondonation) btnQuickCondonation.addEventListener('click', () => switchStudentHubTab('services'));
+  if (btnQuickCondonation) btnQuickCondonation.addEventListener('click', () => switchStudentHubTab('services', true));
 
   const btnSimAction = document.querySelector('#btnForecastAttendanceAction');
-  if (btnSimAction) btnSimAction.addEventListener('click', () => switchStudentHubTab('academics'));
+  if (btnSimAction) btnSimAction.addEventListener('click', () => switchStudentHubTab('academics', true));
 
   setupHubFocusTimer();
   setupHubForm4BStepper();
@@ -11375,7 +11448,6 @@ function setupToolsDropdown() {
 // 14. Application Initialization
 // ----------------------------------------------------------------------------
 function initApp() {
-  setupAuthentication();
   renderStudents();
   renderMeetings();
   setupDrawerListeners();

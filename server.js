@@ -2409,16 +2409,43 @@ app.post('/api/rag/query', (req, res) => {
   });
 });
 
-// 12.4 GET /api/rag/audit-log — Compliance & Access History (Admin/Faculty)
+// 12.4 GET /api/rag/audit-log — Compliance & Access History (Admin/Faculty/Dean)
 app.get('/api/rag/audit-log', (req, res) => {
   const user = resolveAuthenticatedUser(req);
-  if (user.role !== 'Faculty Mentor' && user.role !== 'Administrator') {
+  if (user.role !== 'Faculty Mentor' && user.role !== 'Administrator' && user.role !== 'Dean of Academic Affairs') {
     return res.status(403).json({ success: false, message: 'Forbidden' });
   }
   return res.json({
     success: true,
     auditTrail: auditLogger.getRecentLogs(50)
   });
+});
+
+// 12.4.1 GET /api/rag/audit-log/export — Export Institutional Compliance Audit Trail (CSV or JSON)
+app.get('/api/rag/audit-log/export', (req, res) => {
+  const format = req.query.format || 'csv';
+  const logs = auditLogger.getRecentLogs(200);
+
+  if (format === 'json') {
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', 'attachment; filename="menty_rag_compliance_audit.json"');
+    return res.send(JSON.stringify(logs, null, 2));
+  }
+
+  const headers = ['Audit ID', 'Timestamp', 'Event Type', 'User ID', 'User Role', 'User Name', 'Details'];
+  const rows = logs.map((l) => [
+    l.id,
+    l.timestamp,
+    l.type,
+    l.user?.id || '',
+    l.user?.role || '',
+    `"${(l.user?.name || '').replace(/"/g, '""')}"`,
+    `"${JSON.stringify(l.details || {}).replace(/"/g, '""')}"`
+  ]);
+  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+  res.setHeader('Content-Type', 'text/csv');
+  res.setHeader('Content-Disposition', 'attachment; filename="menty_rag_compliance_audit.csv"');
+  return res.send(csvContent);
 });
 
 // 12.5 GET /api/rag/evaluate — Run Repeatable Evaluation Benchmark
@@ -2925,21 +2952,25 @@ app.get('/api/dean/overview', (req, res) => {
       totalDebarred++;
     } else if (latestAttn < 75.0) {
       totalCondonation++;
-      const estFee = 1500;
-      totalPendingRevenue += estFee;
+      if (s.condonationStatus !== 'APPROVED_BY_DEAN') {
+        const estFee = 1500;
+        totalPendingRevenue += estFee;
 
-      pendingApprovals.push({
-        studentId: s.id,
-        name: s.name,
-        rollNo: s.rollNo,
-        department: 'Computer Applications',
-        attendance: `${latestAttn}%`,
-        shortfall: `${(75 - latestAttn).toFixed(1)}%`,
-        missedLabs,
-        condonationStatus: s.condonationStatus || 'PENDING_DEAN_SIGNATURE',
-        submittedAt: s.condonationSubmittedAt || '2026-09-17T14:30:00.000Z',
-        form4bFee: 'INR 1,500'
-      });
+        pendingApprovals.push({
+          studentId: s.id,
+          name: s.name,
+          rollNo: s.rollNo,
+          department: 'Computer Applications',
+          attendance: `${latestAttn}%`,
+          shortfall: `${(75 - latestAttn).toFixed(1)}%`,
+          missedLabs,
+          condonationStatus: s.condonationStatus || 'SUBMITTED_PENDING_REVIEW',
+          mentorEndorsed: s.condonationStatus === 'RECOMMENDED_BY_MENTOR' || Boolean(s.mentorEndorsedAt),
+          mentorRemarks: s.mentorRemarks || null,
+          submittedAt: s.condonationSubmittedAt || '2026-09-17T14:30:00.000Z',
+          form4bFee: 'INR 1,500'
+        });
+      }
     } else {
       totalCompliant++;
     }
@@ -2991,6 +3022,11 @@ app.post('/api/dean/bulk-approve', (req, res) => {
       s.condonationStatus = 'APPROVED_BY_DEAN';
       s.deanEndorsedAt = new Date().toISOString();
       s.deanRemarks = remarks;
+      if (s.condonationApplication) {
+        s.condonationApplication.status = 'APPROVED_BY_DEAN';
+        s.condonationApplication.deanRemarks = remarks;
+        s.condonationApplication.deanEndorsedAt = s.deanEndorsedAt;
+      }
       endorsedCount++;
     }
   });
@@ -3003,6 +3039,80 @@ app.post('/api/dean/bulk-approve', (req, res) => {
     message: `Successfully approved and digitally sealed ${endorsedCount} Form 4B condonation dossier(s).`,
     endorsedCount,
     endorsedBy: user.name
+  });
+});
+
+// 14.2.1 POST /api/mentor/endorse-condonation — Faculty Mentor verifies & forwards Form 4B to Dean
+app.post('/api/mentor/endorse-condonation', (req, res) => {
+  const user = resolveAuthenticatedUser(req);
+  const { studentId, remarks = 'Verified medical documentation and absence records. Strongly recommended for statutory condonation.' } = req.body || {};
+
+  if (!studentId) {
+    return res.status(400).json({ success: false, message: 'Please provide a student ID.' });
+  }
+
+  const students = loadStudentsFromFile();
+  const student = students.find((s) => s.id === studentId);
+
+  if (!student) {
+    return res.status(404).json({ success: false, message: 'Student record not found.' });
+  }
+
+  student.condonationStatus = 'RECOMMENDED_BY_MENTOR';
+  student.mentorEndorsedAt = new Date().toISOString();
+  student.mentorRemarks = remarks;
+  student.mentorEndorsedBy = user.name || 'Prof. Arjun Kumar';
+
+  if (student.condonationApplication) {
+    student.condonationApplication.status = 'PENDING_DEAN_SIGNATURE';
+    student.condonationApplication.mentorRemarks = remarks;
+    student.condonationApplication.mentorEndorsedAt = student.mentorEndorsedAt;
+  }
+
+  saveStudentsToFile(students);
+  logSecurityEvent('MENTOR_CONDONATION_ENDORSED', student.email, req.ip, 'SUCCESS', { studentId, remarks });
+  auditLogger.logEvent('MENTOR_CONDONATION_ENDORSED', user, { studentId, rollNo: student.rollNo, studentName: student.name });
+
+  return res.json({
+    success: true,
+    message: `Form 4B medical condonation for ${student.name} officially verified and recommended to Dean Jenkins.`,
+    condonationStatus: student.condonationStatus,
+    student
+  });
+});
+
+// 14.2.2 POST /api/dean/request-revision — Dean requests revision/supplementary documentation
+app.post('/api/dean/request-revision', (req, res) => {
+  const user = resolveAuthenticatedUser(req);
+  const { studentId, remarks = 'Please submit additional hospital inpatient discharge slip and medical superintendent verification.' } = req.body || {};
+
+  if (!studentId) {
+    return res.status(400).json({ success: false, message: 'Please provide a student ID.' });
+  }
+
+  const students = loadStudentsFromFile();
+  const student = students.find((s) => s.id === studentId);
+
+  if (!student) {
+    return res.status(404).json({ success: false, message: 'Student record not found.' });
+  }
+
+  student.condonationStatus = 'REVISION_REQUESTED';
+  student.deanRevisionRequestedAt = new Date().toISOString();
+  student.deanRemarks = remarks;
+
+  if (student.condonationApplication) {
+    student.condonationApplication.status = 'REVISION_REQUESTED';
+    student.condonationApplication.deanRemarks = remarks;
+  }
+
+  saveStudentsToFile(students);
+  logSecurityEvent('DEAN_REVISION_REQUESTED', user.email, req.ip, 'SUCCESS', { studentId, remarks });
+
+  return res.json({
+    success: true,
+    message: `Revision requested on Form 4B application for ${student.name}.`,
+    condonationStatus: student.condonationStatus
   });
 });
 
@@ -3032,10 +3142,18 @@ app.get('/api/student/portal-view', (req, res) => {
       hallTicketStatus = 'PROVISIONALLY_CLEARED';
       badgeTone = 'ok';
       barrierReason = 'Form 4B Medical Condonation officially approved and digitally sealed by Dean.';
+    } else if (student.condonationStatus === 'RECOMMENDED_BY_MENTOR') {
+      hallTicketStatus = 'CONDONATION_MENTOR_ENDORSED';
+      badgeTone = 'warn';
+      barrierReason = 'Form 4B verified and recommended by Faculty Mentor. Awaiting Dean Jenkins digital seal.';
     } else if (student.condonationStatus === 'SUBMITTED_PENDING_REVIEW') {
       hallTicketStatus = 'CONDONATION_UNDER_REVIEW';
       badgeTone = 'warn';
-      barrierReason = 'Form 4B Medical Condonation submitted. Awaiting Faculty Mentor & Dean endorsement.';
+      barrierReason = 'Form 4B Medical Condonation submitted. Awaiting Faculty Mentor endorsement.';
+    } else if (student.condonationStatus === 'REVISION_REQUESTED') {
+      hallTicketStatus = 'CONDONATION_REVISION_NEEDED';
+      badgeTone = 'risk';
+      barrierReason = `Revision requested on Form 4B: ${student.deanRemarks || 'Please submit updated medical proofs'}.`;
     } else {
       hallTicketStatus = 'ACTION_REQUIRED_CONDONATION';
       badgeTone = 'warn';
@@ -3108,12 +3226,13 @@ app.post('/api/student/apply-condonation', (req, res) => {
   });
 });
 
-// Serve frontend static assets
-app.use(express.static(path.join(__dirname)));
+// Serve the React build and the legacy interaction scripts.
+app.use(express.static(path.join(__dirname, 'dist')));
+app.use('/src', express.static(path.join(__dirname, 'src')));
 
 // Fallback to index.html (Express v5 wildcard syntax)
 app.get('{*path}', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
 if (require.main === module) {
