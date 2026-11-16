@@ -98,7 +98,7 @@ export default function RegistrationForm() {
         ) : (
           <form className="registration-form" onSubmit={handleSubmit} autoComplete="on" noValidate>
             <div className="form-group">
-              <label htmlFor="registrationName">Full name</label>
+              <label className="sr-only" htmlFor="registrationName">Full name</label>
               <div className="input-wrap">
                 <UserRound className="input-icon lucide" />
                 <input
@@ -106,6 +106,7 @@ export default function RegistrationForm() {
                   name="name"
                   type="text"
                   autoComplete="name"
+                  placeholder="Enter your full name"
                   maxLength={80}
                   required
                   value={form.name}
@@ -115,7 +116,7 @@ export default function RegistrationForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="registrationEmail">Student email</label>
+              <label className="sr-only" htmlFor="registrationEmail">Student email</label>
               <div className="input-wrap">
                 <Mail className="input-icon lucide" />
                 <input
@@ -123,6 +124,7 @@ export default function RegistrationForm() {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  placeholder="name@university.edu"
                   maxLength={254}
                   required
                   value={form.email}
@@ -132,7 +134,7 @@ export default function RegistrationForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="registrationRollNo">Student ID / Roll number</label>
+              <label className="sr-only" htmlFor="registrationRollNo">Student ID / Roll number</label>
               <div className="input-wrap">
                 <Hash className="input-icon lucide" />
                 <input
@@ -140,6 +142,7 @@ export default function RegistrationForm() {
                   name="rollNo"
                   type="text"
                   autoComplete="username"
+                  placeholder="Student ID or roll number"
                   maxLength={32}
                   required
                   value={form.rollNo}
@@ -149,7 +152,7 @@ export default function RegistrationForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="registrationDepartment">Department</label>
+              <label className="sr-only" htmlFor="registrationDepartment">Department</label>
               <div className="input-wrap">
                 <Building2 className="input-icon lucide" />
                 <input
@@ -157,6 +160,7 @@ export default function RegistrationForm() {
                   name="department"
                   type="text"
                   autoComplete="organization"
+                  placeholder="Your department"
                   maxLength={100}
                   required
                   value={form.department}
@@ -166,7 +170,7 @@ export default function RegistrationForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="registrationCourse">Program / course</label>
+              <label className="sr-only" htmlFor="registrationCourse">Program / course</label>
               <div className="input-wrap">
                 <BookOpen className="input-icon lucide" />
                 <input
@@ -174,6 +178,7 @@ export default function RegistrationForm() {
                   name="course"
                   type="text"
                   autoComplete="organization-title"
+                  placeholder="Program or course"
                   maxLength={100}
                   required
                   value={form.course}
@@ -183,7 +188,7 @@ export default function RegistrationForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="registrationPassword">Password</label>
+              <label className="sr-only" htmlFor="registrationPassword">Password</label>
               <div className="input-wrap">
                 <LockKeyhole className="input-icon lucide" />
                 <input
@@ -191,6 +196,7 @@ export default function RegistrationForm() {
                   name="password"
                   type={passwordVisible ? 'text' : 'password'}
                   autoComplete="new-password"
+                  placeholder="Create a password"
                   minLength={8}
                   maxLength={128}
                   aria-describedby="registrationPasswordHint"
@@ -213,7 +219,7 @@ export default function RegistrationForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="registrationConfirmPassword">Confirm password</label>
+              <label className="sr-only" htmlFor="registrationConfirmPassword">Confirm password</label>
               <div className="input-wrap">
                 <LockKeyhole className="input-icon lucide" />
                 <input
@@ -221,6 +227,7 @@ export default function RegistrationForm() {
                   name="confirmPassword"
                   type={confirmPasswordVisible ? 'text' : 'password'}
                   autoComplete="new-password"
+                  placeholder="Confirm your password"
                   minLength={8}
                   maxLength={128}
                   required
