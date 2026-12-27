@@ -33,6 +33,8 @@ import {
   RemoveBadge,
   ResizeArcHandle
 } from '../widgets/index.js';
+import ForestFocusGame from '../focus/ForestFocusGame.jsx';
+import AppleMusicFocusWidget from './AppleMusicFocusWidget.jsx';
 import { rubberBand } from '../widgets/resizePhysics.js';
 
 const SPRING_LAYOUT = { type: 'spring', stiffness: 420, damping: 32, mass: 0.8 };
@@ -914,11 +916,11 @@ export function WidgetGridContent({ target, title }) {
         e.dataTransfer?.getData('application/menty-widget') ||
         e.dataTransfer?.getData('text/plain');
       panel.classList.remove('is-overview-drop-over');
-      if (['project', 'task', 'note', 'calendar'].includes(type)) {
+      if (['project', 'task', 'note', 'calendar', 'forest', 'music'].includes(type)) {
         e.preventDefault();
         setIsDraggingOver(false);
         setGlobalDragActive(false);
-        addWidget('workspace', type, 'md');
+        addWidget('workspace', type, type === 'forest' ? 'lg' : 'md');
         window.dispatchEvent(new CustomEvent('menty:widget-dropped', { detail: { type } }));
       }
     };
@@ -941,16 +943,17 @@ export function WidgetGridContent({ target, title }) {
     const type =
       e.dataTransfer.getData('application/menty-widget') ||
       e.dataTransfer.getData('text/plain');
-    if (['project', 'task', 'note', 'calendar'].includes(type)) {
+    if (['project', 'task', 'note', 'calendar', 'forest', 'music'].includes(type)) {
+      const defSize = type === 'forest' ? 'lg' : 'md';
       if (isFreeform && canvasRef.current) {
         const rect = canvasRef.current.getBoundingClientRect();
         const maxX = Math.max(0, rect.width - 420);
         const maxY = Math.max(0, rect.height - 182);
         const dropX = Math.round(Math.max(0, Math.min(maxX, e.clientX - rect.left - 180)));
         const dropY = Math.round(Math.max(0, Math.min(maxY, e.clientY - rect.top - 60)));
-        addWidget(target, type, 'md', { x: dropX, y: dropY });
+        addWidget(target, type, defSize, { x: dropX, y: dropY });
       } else {
-        addWidget(target, type, 'md');
+        addWidget(target, type, defSize);
       }
     }
   };
@@ -1254,6 +1257,18 @@ export function WidgetGridContent({ target, title }) {
                     size={size}
                     onOpenCalendar={() => navigate('/student/calendar')}
                   />
+                )}
+
+                {widget.type === 'forest' && (
+                  <div className="aw-tile-clip aw-tile-clip--forest">
+                    <ForestFocusGame inline />
+                  </div>
+                )}
+
+                {widget.type === 'music' && (
+                  <div className="aw-tile-clip aw-tile-clip--music">
+                    <AppleMusicFocusWidget embedded />
+                  </div>
                 )}
               </motion.article>
             );

@@ -185,7 +185,6 @@ function DayBanner({ now, showClock = false, variant = 'mentor' }) {
       </article>
       {isDean ? <WorldClockCard storageKey="menty_dean_ist_clock_pos_v1" /> : null}
       {isStudent ? <WorldClockCard /> : null}
-      {isStudent ? <AppleMusicFocusWidget /> : null}
     </section>
   );
 }

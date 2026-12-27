@@ -8,9 +8,11 @@ import {
   FolderKanban,
   GripHorizontal,
   LayoutGrid,
+  Music2,
   NotebookPen,
   Plus,
   SquareCheck,
+  Trees,
   X
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -31,7 +33,7 @@ const GALLERY_ITEMS = [
     title: 'Subject Tasks',
     subtitle: '2×1 remaining count & checks',
     size: 'md',
-    accent: '#55b99b',
+    accent: '#c8b078',
     icon: SquareCheck
   },
   {
@@ -49,6 +51,22 @@ const GALLERY_ITEMS = [
     size: 'md',
     accent: '#f1f0ed',
     icon: Calendar
+  },
+  {
+    type: 'forest',
+    title: 'Forest Focus',
+    subtitle: 'Interactive Pomodoro sanctuary',
+    size: 'lg',
+    accent: '#8c5e11',
+    icon: Trees
+  },
+  {
+    type: 'music',
+    title: 'Apple Music',
+    subtitle: 'Focus playlist iframe player',
+    size: 'md',
+    accent: '#d97962',
+    icon: Music2
   }
 ];
 

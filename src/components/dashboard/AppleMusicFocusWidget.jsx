@@ -33,7 +33,7 @@ function readIsDark() {
   return root.classList.contains('dark') || root.getAttribute('data-theme') === 'dark';
 }
 
-export default function AppleMusicFocusWidget() {
+export default function AppleMusicFocusWidget({ embedded = false } = {}) {
   const [embedItem, setEmbedItem] = useState(loadSavedAppleMusic);
   const [isDark, setIsDark] = useState(readIsDark);
   const [linkOpen, setLinkOpen] = useState(false);
@@ -230,17 +230,20 @@ export default function AppleMusicFocusWidget() {
   return (
     <section
       ref={cardRef}
-      tabIndex={0}
-      className={`am-card ${isDragging ? 'is-dragging' : ''}`}
-      style={offset.x || offset.y || isDragging ? { transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` } : undefined}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={finishDrag}
-      onPointerCancel={finishDrag}
-      onDoubleClick={handleDoubleClick}
-      onKeyDown={handleCardKeyDown}
-      aria-label="Apple Music Player. Drag or use Left/Right arrows to reposition, double-click or press 0 to reset."
-      title="Drag or use arrow keys to move, double-click or press 0 to reset"
+      tabIndex={embedded ? undefined : 0}
+      className={`am-card ${embedded ? 'is-embedded' : ''} ${isDragging ? 'is-dragging' : ''}`}
+      style={
+        !embedded && (offset.x || offset.y || isDragging)
+          ? { transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` }
+          : undefined
+      }
+      onPointerDown={embedded ? undefined : handlePointerDown}
+      onPointerMove={embedded ? undefined : handlePointerMove}
+      onPointerUp={embedded ? undefined : finishDrag}
+      onPointerCancel={embedded ? undefined : finishDrag}
+      onDoubleClick={embedded ? undefined : handleDoubleClick}
+      onKeyDown={embedded ? undefined : handleCardKeyDown}
+      aria-label="Apple Music Player"
     >
       <span className="am-sr-only" role="status" aria-live="polite">
         {statusMsg}

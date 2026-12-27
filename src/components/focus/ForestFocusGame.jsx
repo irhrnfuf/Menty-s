@@ -14,7 +14,7 @@ import {
 
 const SanctuaryApp = lazy(() => import('./playground/App'));
 
-export default function ForestFocusGame() {
+export default function ForestFocusGame({ inline = false } = {}) {
   const { user } = useAuth();
   const studentId = user?.studentId || 'student-1';
 
@@ -29,22 +29,11 @@ export default function ForestFocusGame() {
     focusMinutes: 0
   });
 
-  // Poll for #forestFocusMount because LegacyMarkup mounts asynchronously
+  // Only poll #forestFocusMount if not rendered inline inside a widget tile
   useEffect(() => {
-    const syncHost = () => {
-      const el = document.getElementById('forestFocusMount');
-      if (el && el !== hostRef.current) {
-        hostRef.current = el;
-        setHostEl(el);
-      } else if (hostRef.current && !hostRef.current.isConnected) {
-        hostRef.current = el || null;
-        setHostEl(el || null);
-      }
-    };
-    syncHost();
-    const id = setInterval(syncHost, 500);
-    return () => clearInterval(id);
-  }, []);
+    if (!inline) return undefined;
+    return undefined;
+  }, [inline]);
 
   // Load persisted focus streak & sync with backend
   useEffect(() => {
@@ -391,12 +380,14 @@ export default function ForestFocusGame() {
       )
     : null;
 
-  if (!hostEl) return null;
+  if (inline) {
+    return (
+      <>
+        {cardContent}
+        {sanctuaryPortal}
+      </>
+    );
+  }
 
-  return (
-    <>
-      {createPortal(cardContent, hostEl)}
-      {sanctuaryPortal}
-    </>
-  );
+  return null;
 }

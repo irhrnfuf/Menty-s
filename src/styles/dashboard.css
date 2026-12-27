@@ -21702,12 +21702,46 @@ html.dark .aw-tile--calendar {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-flow: dense;
   gap: 16px;
-  align-items: stretch;
-  padding-bottom: 24px;
+  align-items: start;
+  align-content: start;
+  padding-bottom: 12px;
+  min-height: 0;
+}
+
+/* Forest Focus & Today's Schedule now live in the Widgets pill drawer (drag/add on demand) */
+#hubPanelHome.hw-panel-active .focus-timer-widget,
+#hubPanelHome.hw-panel-active .schedule-widget {
+  display: none !important;
 }
 
 #hubPanelHome.hw-panel-active .aw-tile.size-lg {
   grid-row: span 1;
+}
+
+/* Cleanly clipped Forest Focus & Apple Music draggable widget tiles (zero corner overlap in edit mode) */
+.aw-tile--forest,
+.aw-tile--music {
+  padding: 0 !important;
+  overflow: visible !important;
+  background: var(--card-background, #242321);
+}
+
+.aw-tile-clip {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.aw-tile--forest.is-widget-editing .forest-actions {
+  padding-right: 36px;
+}
+
+#studentDashboardView {
+  min-height: 0;
+  padding-bottom: 16px;
 }
 
 #hubPanelHome.hw-panel-active > #studentOrbitalHeaderMount {
