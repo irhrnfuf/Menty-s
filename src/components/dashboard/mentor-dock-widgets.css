@@ -90,7 +90,9 @@
 }
 
 .mmw-card--copilot .mmw-card-clip {
-  justify-content: space-between;
+  padding: 0;
+  gap: 0;
+  justify-content: stretch;
 }
 
 .mmw-card--copilot .mmw-copilot-body {
@@ -192,7 +194,7 @@
 
 /* ── Centered EyeTracker Menty Co-Pilot Widget Card ──────────────────────── */
 .mmw-card--copilot {
-  min-height: 366px;
+  min-height: 284px;
 }
 
 .mmw-card--copilot.is-mmw-sized,

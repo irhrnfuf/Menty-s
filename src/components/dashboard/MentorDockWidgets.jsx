@@ -10,6 +10,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import EyeTracker from '../common/EyeTracker.jsx';
+import MentyCopilotCard from './MentyCopilotCard.jsx';
 import { RemoveBadge } from '../widgets/index.js';
 import {
   attachWidgetEditGestures,
@@ -596,55 +597,11 @@ export default function MentorDockWidgets() {
     switch (id) {
       case 'mentor-copilot':
         return (
-          <div className="mmw-copilot-body">
-            <div className="mmw-copilot-eye-stage" title="Poke me!">
-              <EyeTracker
-                size={72}
-                shape="Cube"
-                eyes="Slant"
-                eyeScale={1.25}
-                follow={76}
-                bounce={34}
-                within=".mmw-card--copilot"
-              />
-            </div>
-            <div className="mmw-copilot-content">
-              <p className="mmw-copilot-caption">
-                Grounded in your live mentee attendance, notes, and sync history.
-              </p>
-              <div className="mmw-copilot-chips">
-                <button
-                  type="button"
-                  className="mmw-chip"
-                  onClick={() => openAssistantWithPrompt('Summarize which students need urgent attention today.')}
-                >
-                  At-risk mentees
-                </button>
-                <button
-                  type="button"
-                  className="mmw-chip"
-                  onClick={() => openAssistantWithPrompt('Prepare a 1-on-1 meeting agenda for Meera Nair.')}
-                >
-                  Meeting agenda
-                </button>
-                <button
-                  type="button"
-                  className="mmw-chip"
-                  onClick={() => openAssistantWithPrompt('Draft a supportive attendance follow-up message.')}
-                >
-                  Follow-up draft
-                </button>
-              </div>
-              <button
-                type="button"
-                className="mmw-primary-cta"
-                onClick={() => openAssistantWithPrompt('')}
-              >
-                <span>Start conversation</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+          <MentyCopilotCard
+            variant="mentor"
+            withinSelector=".mmw-card--copilot"
+            onLaunch={openAssistantWithPrompt}
+          />
         );
 
       case 'mentor-students':
@@ -762,12 +719,14 @@ export default function MentorDockWidgets() {
                 onBringToFront={bringToFront}
                 onRemove={() => removeWidget(id)}
               >
-                <header className="mmw-card-head">
-                  <div className="mmw-card-title">
-                    <span className="mmw-kicker">{meta.kicker}</span>
-                    <h3>{meta.title}</h3>
-                  </div>
-                </header>
+                {!isCopilot && (
+                  <header className="mmw-card-head">
+                    <div className="mmw-card-title">
+                      <span className="mmw-kicker">{meta.kicker}</span>
+                      <h3>{meta.title}</h3>
+                    </div>
+                  </header>
+                )}
 
                 {renderCardBody(id)}
               </FreeformDockCard>
@@ -789,62 +748,11 @@ export default function MentorDockWidgets() {
           onBringToFront={bringToFront}
           onRemove={removeStudentCopilot}
         >
-          <header className="mmw-card-head">
-            <div className="mmw-card-title">
-              <span className="mmw-kicker">MENTY CO-PILOT</span>
-              <h3>Study &amp; Attendance Co-Pilot</h3>
-            </div>
-          </header>
-
-          <div className="mmw-copilot-body">
-            <div className="mmw-copilot-eye-stage" title="Poke me!">
-              <EyeTracker
-                size={72}
-                shape="Cube"
-                eyes="Slant"
-                eyeScale={1.25}
-                follow={76}
-                bounce={34}
-                within=".mmw-card--student-copilot"
-              />
-            </div>
-            <div className="mmw-copilot-content">
-              <p className="mmw-copilot-caption">
-                Ask about attendance recovery, subjects, upcoming exams, or Form 4B.
-              </p>
-              <div className="mmw-copilot-chips">
-                <button
-                  type="button"
-                  className="mmw-chip"
-                  onClick={() => openAssistantWithPrompt('How many consecutive classes do I need to reach 75% attendance?')}
-                >
-                  Attendance recovery
-                </button>
-                <button
-                  type="button"
-                  className="mmw-chip"
-                  onClick={() => openAssistantWithPrompt('Which subject is pulling my attendance down the most?')}
-                >
-                  Weakest subject
-                </button>
-                <button
-                  type="button"
-                  className="mmw-chip"
-                  onClick={() => openAssistantWithPrompt('Build a focused 7-day study plan for my upcoming exams.')}
-                >
-                  Study plan
-                </button>
-              </div>
-              <button
-                type="button"
-                className="mmw-primary-cta"
-                onClick={() => openAssistantWithPrompt('')}
-              >
-                <span>Start conversation</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+          <MentyCopilotCard
+            variant="student"
+            withinSelector=".mmw-card--student-copilot"
+            onLaunch={openAssistantWithPrompt}
+          />
         </FreeformDockCard>,
         studentMountEl
       )}
