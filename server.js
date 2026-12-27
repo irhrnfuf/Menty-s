@@ -1348,43 +1348,71 @@ function saveMeetingsToFile(meetings) {
   return writeJsonAsync(MEETINGS_FILE, meetings);
 }
 
-// 8.1 Server Health & Cohort Stats
-app.get('/api/health', async (req, res) => {
+// 8.1 Server Health & Cohort Stats (non-blocking cached probe for 1,000+ req/s)
+const healthStatsCache = {
+  supabaseConnected: Boolean(supabaseAdmin),
+  cohortSize: 0,
+  meetingsCount: 0,
+  lastRefreshedAt: 0,
+  refreshing: false
+};
+
+function refreshHealthStatsAsync() {
+  if (healthStatsCache.refreshing) return;
+  healthStatsCache.refreshing = true;
+
+  if (!supabaseAdmin) {
+    healthStatsCache.supabaseConnected = false;
+    healthStatsCache.cohortSize = loadStudentsFromFile().length;
+    healthStatsCache.meetingsCount = loadMeetingsFromFile().length;
+    healthStatsCache.lastRefreshedAt = Date.now();
+    healthStatsCache.refreshing = false;
+    return;
+  }
+
+  Promise.all([
+    supabaseAdmin.from('students').select('*', { count: 'exact', head: true }),
+    supabaseAdmin.from('meetings').select('*', { count: 'exact', head: true })
+  ])
+    .then(([sRes, mRes]) => {
+      healthStatsCache.supabaseConnected = !sRes.error && !mRes.error;
+      healthStatsCache.cohortSize = sRes.count ?? loadStudentsFromFile().length;
+      healthStatsCache.meetingsCount = mRes.count ?? loadMeetingsFromFile().length;
+    })
+    .catch(() => {
+      healthStatsCache.supabaseConnected = false;
+      healthStatsCache.cohortSize = loadStudentsFromFile().length;
+      healthStatsCache.meetingsCount = loadMeetingsFromFile().length;
+    })
+    .finally(() => {
+      healthStatsCache.lastRefreshedAt = Date.now();
+      healthStatsCache.refreshing = false;
+    });
+}
+
+// Seed initial health stats on startup
+refreshHealthStatsAsync();
+
+app.get('/api/health', (req, res) => {
   const turnConfigured = Boolean(process.env.TURN_URLS || process.env.TURN_URL);
   const emailConfigured = Boolean(process.env.RESEND_API_KEY);
   const env = IS_PROD ? 'production' : 'development';
 
-  if (supabaseAdmin) {
-    const [{ count: cohortSize }, { count: meetingsCount }] = await Promise.all([
-      supabaseAdmin.from('students').select('*', { count: 'exact', head: true }),
-      supabaseAdmin.from('meetings').select('*', { count: 'exact', head: true })
-    ]);
-    return res.json({
-      status: 'ok',
-      version: '2.0',
-      env,
-      supabaseConnected: true,
-      turnConfigured,
-      emailConfigured,
-      uptimeSeconds: Math.floor(process.uptime()),
-      cohortSize: cohortSize || 0,
-      meetingsCount: meetingsCount || 0,
-      timestamp: new Date().toISOString()
-    });
+  if (Date.now() - healthStatsCache.lastRefreshedAt > 30000) {
+    refreshHealthStatsAsync();
   }
 
-  const students = loadStudentsFromFile();
-  const meetings = loadMeetingsFromFile();
   return res.json({
     status: 'ok',
     version: '2.0',
     env,
-    supabaseConnected: false,
+    supabaseConnected: healthStatsCache.supabaseConnected,
     turnConfigured,
     emailConfigured,
     uptimeSeconds: Math.floor(process.uptime()),
-    cohortSize: students.length,
-    meetingsCount: meetings.length,
+    memoryMB: Math.round(process.memoryUsage().rss / (1024 * 1024)),
+    cohortSize: healthStatsCache.cohortSize,
+    meetingsCount: healthStatsCache.meetingsCount,
     timestamp: new Date().toISOString()
   });
 });
@@ -7153,7 +7181,9 @@ app.get('{*path}', (req, res) => {
 });
 
 if (require.main === module) {
-  server.listen(PORT, () => {
+  server.keepAliveTimeout = 65000;
+  server.headersTimeout = 66000;
+  server.listen(PORT, '0.0.0.0', 2048, () => {
     console.log(`[Menty's Security Server] Running on http://localhost:${PORT}`);
     console.log(`[WebRTC Signalling] Active at ws://localhost:${PORT}/ws/meetings`);
     console.log(`[Rate Limiting & Lockouts] Active (10 req/15min per IP, 5 attempts per account).`);
