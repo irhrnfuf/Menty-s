@@ -80,6 +80,48 @@ app.use((req, res, next) => {
   next();
 });
 
+// ----------------------------------------------------------------------------
+// 2.5 Lightweight Active-Defense Honeypot (Zero-latency scanner trap)
+// ----------------------------------------------------------------------------
+const HONEYPOT_PATHS = new Set([
+  '/.env',
+  '/.env.local',
+  '/.env.production',
+  '/.git/config',
+  '/wp-admin',
+  '/wp-login.php',
+  '/phpmyadmin',
+  '/config.json',
+  '/server.js',
+  '/api/admin/dump',
+  '/api/debug/keys',
+  '/api/internal/secrets'
+]);
+const HONEYPOT_BANS = new Map(); // ip -> expiresAtMs
+const HONEYPOT_BAN_MS = 30 * 60 * 1000; // 30 minutes
+
+app.use((req, res, next) => {
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const banUntil = HONEYPOT_BANS.get(ip);
+  if (banUntil) {
+    if (Date.now() < banUntil) {
+      return res.status(403).json({ success: false, message: 'Access denied.' });
+    }
+    HONEYPOT_BANS.delete(ip);
+  }
+
+  const normalizedPath = String(req.path || '').toLowerCase();
+  if (HONEYPOT_PATHS.has(normalizedPath)) {
+    const isLocalhost = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+    if (IS_PROD || !isLocalhost) {
+      HONEYPOT_BANS.set(ip, Date.now() + HONEYPOT_BAN_MS);
+    }
+    console.warn(`[Honeypot] Blocked probe to ${normalizedPath} from ${ip}`);
+    return res.status(403).json({ success: false, message: 'Access denied.' });
+  }
+  return next();
+});
+
 // JSON body size limit for student cohort payloads
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
@@ -421,8 +463,12 @@ function generateSecureToken() {
   return crypto.randomBytes(32).toString('hex');
 }
 
-// Pre-hash demo credentials on startup with salt factor 12
+// Pre-hash demo credentials on startup (disabled in production unless explicitly opted in)
 (async () => {
+  if (IS_PROD && process.env.ALLOW_DEMO_ACCOUNTS !== 'true') {
+    Object.keys(MENTOR_DB).forEach((k) => delete MENTOR_DB[k]);
+    return;
+  }
   const salt = await bcrypt.genSalt(12);
   MENTOR_DB['arjun.kumar@university.edu'].passwordHash = await bcrypt.hash('FacultyPass#2026', salt);
   MENTOR_DB['dean.jenkins@university.edu'].passwordHash = await bcrypt.hash('DeanPass#2026', salt);
@@ -1418,7 +1464,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // 8.2 Get All Mentees (Supports query filtering by search, tag, status, and course)
-app.get('/api/students', async (req, res) => {
+app.get('/api/students', requireAuth, async (req, res) => {
   const user = resolveAuthenticatedUser(req);
   let students;
 
@@ -1476,7 +1522,7 @@ app.get('/api/students', async (req, res) => {
 });
 
 // 8.3 Get Single Mentee
-app.get('/api/students/:id', async (req, res) => {
+app.get('/api/students/:id', requireAuth, async (req, res) => {
   const user = resolveAuthenticatedUser(req);
   let student;
 
@@ -1688,7 +1734,7 @@ app.put('/api/students/:id', requireRole('mentor', 'dean'), async (req, res) => 
 });
 
 // 8.6 Toggle Status (Needs Attention / Followed Up)
-app.patch('/api/students/:id/status', async (req, res) => {
+app.patch('/api/students/:id/status', requireRole('mentor', 'dean'), async (req, res) => {
   const user = resolveAuthenticatedUser(req);
   if (user.role === 'Student') {
     return res.status(403).json({ success: false, message: 'Unauthorized: Only mentors or administrators can update follow-up status.' });
@@ -2307,7 +2353,7 @@ app.get('/api/cohort/export', requireRole('mentor', 'dean'), async (req, res) =>
 });
 
 // 8.12 Append Confidential Note to Mentee Profile
-app.post('/api/students/:id/notes', async (req, res) => {
+app.post('/api/students/:id/notes', requireRole('mentor', 'dean'), async (req, res) => {
   const { text, author, type } = req.body;
   if (!text || typeof text !== 'string') {
     return res.status(400).json({ success: false, message: 'Note text is required' });
@@ -2357,7 +2403,7 @@ app.post('/api/students/:id/notes', async (req, res) => {
 });
 
 // 8.7 Get Today's Meetings (supports optional ?date=YYYY-MM-DD and ?month=YYYY-MM)
-app.get('/api/meetings', async (req, res) => {
+app.get('/api/meetings', requireAuth, async (req, res) => {
   const { date, month } = req.query || {};
   if (supabaseAdmin) {
     try {
@@ -2384,7 +2430,7 @@ app.get('/api/meetings', async (req, res) => {
 });
 
 // 8.8 Book New Meeting
-app.post('/api/meetings', async (req, res) => {
+app.post('/api/meetings', requireAuth, async (req, res) => {
   const meetingData = req.body;
   if (!meetingData || !meetingData.name || !meetingData.time) {
     return res.status(400).json({ success: false, message: 'Missing required meeting details (name, time)' });
@@ -2442,7 +2488,7 @@ app.post('/api/meetings', async (req, res) => {
 });
 
 // 8.8.1 Update Meeting Status / Reschedule (PATCH /api/meetings/:id)
-app.patch('/api/meetings/:id', async (req, res) => {
+app.patch('/api/meetings/:id', requireAuth, async (req, res) => {
   const { status, mode, date, time, period, type } = req.body || {};
   const validStatuses = ['scheduled', 'completed', 'overdue', 'cancelled'];
   if (status && !validStatuses.includes(status)) {
@@ -2505,7 +2551,7 @@ app.patch('/api/meetings/:id', async (req, res) => {
 });
 
 // 8.9 Cancel / Delete Meeting
-app.delete('/api/meetings/:id', async (req, res) => {
+app.delete('/api/meetings/:id', requireAuth, async (req, res) => {
   if (supabaseAdmin) {
     const { data: deleted, error } = await supabaseAdmin
       .from('meetings')
@@ -2561,7 +2607,7 @@ async function loadMessagesStoreFromDb() {
 }
 
 // 9.1 Get Conversations (with folder, category, and search query filters)
-app.get('/api/messages', async (req, res) => {
+app.get('/api/messages', requireAuth, async (req, res) => {
   let store;
   if (supabaseAdmin) {
     try {
@@ -2618,13 +2664,13 @@ app.get('/api/messages', async (req, res) => {
 });
 
 // 9.2 Get Drafts (Must precede parameterized :id route)
-app.get('/api/messages/drafts', (req, res) => {
+app.get('/api/messages/drafts', requireAuth, (req, res) => {
   const store = loadMessagesFromFile();
   return res.json({ success: true, drafts: store.drafts || [] });
 });
 
 // 9.3 Save or Update Draft
-app.post('/api/messages/drafts', (req, res) => {
+app.post('/api/messages/drafts', requireAuth, (req, res) => {
   const { id, recipientId, recipientName, recipientEmail, category, subject, body } = req.body;
   const store = loadMessagesFromFile();
   if (!store.drafts) store.drafts = [];
@@ -2653,7 +2699,7 @@ app.post('/api/messages/drafts', (req, res) => {
 });
 
 // 9.4 Delete Draft
-app.delete('/api/messages/drafts/:id', (req, res) => {
+app.delete('/api/messages/drafts/:id', requireAuth, (req, res) => {
   const store = loadMessagesFromFile();
   if (!store.drafts) store.drafts = [];
   const initial = store.drafts.length;
@@ -2666,7 +2712,7 @@ app.delete('/api/messages/drafts/:id', (req, res) => {
 });
 
 // 9.5 Get Single Conversation Thread
-app.get('/api/messages/:id', (req, res) => {
+app.get('/api/messages/:id', requireAuth, (req, res) => {
   const store = loadMessagesFromFile();
   const conv = (store.conversations || []).find((c) => c.id === req.params.id);
   if (!conv) {
@@ -2676,7 +2722,7 @@ app.get('/api/messages/:id', (req, res) => {
 });
 
 // 9.3 Create New Conversation (Compose)
-app.post('/api/messages', (req, res) => {
+app.post('/api/messages', requireAuth, (req, res) => {
   const { recipientId, recipientName, recipientRole, recipientEmail, category, studentId, studentRollNo, subject, body, priority } = req.body;
   if (!recipientName || !subject || !body) {
     return res.status(400).json({ success: false, message: 'Recipient, subject, and message body are required' });
@@ -2741,7 +2787,7 @@ app.post('/api/messages', (req, res) => {
 });
 
 // 9.4 Append Reply to Conversation (Supports both Mentor and Student senders)
-app.post('/api/messages/:id/reply', async (req, res) => {
+app.post('/api/messages/:id/reply', requireAuth, async (req, res) => {
   const { body, sender } = req.body;
   if (!body || typeof body !== 'string' || !body.trim()) {
     return res.status(400).json({ success: false, message: 'Reply body cannot be empty' });
@@ -3144,7 +3190,7 @@ app.post('/api/student/meetings/request', async (req, res) => {
 });
 
 // 9.5 Patch Conversation Flags (Star, Archive, Mark Read/Unread)
-app.patch('/api/messages/:id', (req, res) => {
+app.patch('/api/messages/:id', requireAuth, (req, res) => {
   const store = loadMessagesFromFile();
   const conv = (store.conversations || []).find((c) => c.id === req.params.id);
   if (!conv) {
@@ -3166,7 +3212,7 @@ app.patch('/api/messages/:id', (req, res) => {
 });
 
 // 9.6 Delete Conversation Permanently (DELETE /api/messages/:id)
-app.delete('/api/messages/:id', (req, res) => {
+app.delete('/api/messages/:id', requireAuth, (req, res) => {
   const store = loadMessagesFromFile();
   if (!store.conversations) store.conversations = [];
   const initial = store.conversations.length;
@@ -3183,7 +3229,7 @@ app.delete('/api/messages/:id', (req, res) => {
 });
 
 // 9.7 Batch Conversation Actions (POST /api/messages/batch) - Star, Archive, Mark Read/Unread
-app.post('/api/messages/batch', (req, res) => {
+app.post('/api/messages/batch', requireRole('mentor', 'dean'), (req, res) => {
   const { conversationIds, action, value } = req.body;
   if (!Array.isArray(conversationIds) || conversationIds.length === 0) {
     return res.status(400).json({ success: false, message: 'conversationIds array is required' });
@@ -3223,7 +3269,7 @@ app.post('/api/messages/batch', (req, res) => {
 });
 
 // 9.8 AI-Assisted Mentoring Email / Message Drafter (POST /api/messages/ai-draft)
-app.post('/api/messages/ai-draft', (req, res) => {
+app.post('/api/messages/ai-draft', requireRole('mentor', 'dean'), (req, res) => {
   const { studentId, tone, intent, customContext } = req.body;
   const students = loadStudentsFromFile();
   const student = students.find((s) => s.id === studentId);
@@ -3263,7 +3309,7 @@ app.post('/api/messages/ai-draft', (req, res) => {
 });
 
 // 9.9 Export Thread Transcript (GET /api/messages/:id/export)
-app.get('/api/messages/:id/export', (req, res) => {
+app.get('/api/messages/:id/export', requireAuth, (req, res) => {
   const store = loadMessagesFromFile();
   const conv = (store.conversations || []).find((c) => c.id === req.params.id);
   if (!conv) {
@@ -5071,7 +5117,7 @@ function resolveScopedStudentId(req, res, candidateId) {
 }
 
 // 12.1 GET /api/rag/documents — List all indexed documents in Knowledge Vault
-app.get('/api/rag/documents', (req, res) => {
+app.get('/api/rag/documents', requireAuth, (req, res) => {
   const user = resolveAuthenticatedUser(req);
   const includeSuperseded = req.query.includeSuperseded === 'true';
   const includeDraft = req.query.includeDraft === 'true';
@@ -5181,7 +5227,7 @@ async function syncDocumentToPgvector(doc) {
 }
 
 // 12.2 POST /api/rag/index-document — Ingest new circular or policy into Knowledge Base
-app.post('/api/rag/index-document', async (req, res) => {
+app.post('/api/rag/index-document', requireRole('mentor', 'dean'), async (req, res) => {
   const user = resolveAuthenticatedUser(req);
 
   // RBAC check: only Faculty Mentors or Administrators may index policy documents
@@ -5252,7 +5298,7 @@ app.post('/api/rag/index-document', async (req, res) => {
 });
 
 // 12.2b POST /api/rag/upload-document — Extract & Index PDF / DOCX / TXT / MD circulars
-app.post('/api/rag/upload-document', ragUpload.single('file'), async (req, res) => {
+app.post('/api/rag/upload-document', requireRole('mentor', 'dean'), ragUpload.single('file'), async (req, res) => {
   const user = resolveAuthenticatedUser(req);
   if (user.role !== 'Faculty Mentor' && user.role !== 'Administrator' && user.role !== 'Dean') {
     auditLogger.logEvent('UNAUTHORIZED_ATTEMPT', user, { action: 'UPLOAD_DOCUMENT' });
@@ -5341,7 +5387,7 @@ app.post('/api/rag/upload-document', ragUpload.single('file'), async (req, res) 
 });
 
 // 12.3 POST /api/rag/query — Production Grounded Query Pipeline
-app.post('/api/rag/query', async (req, res) => {
+app.post('/api/rag/query', requireAuth, async (req, res) => {
   const user = resolveAuthenticatedUser(req);
   const { query, studentId, studentName, topK = 4, includeSuperseded = false } = req.body || {};
 
@@ -5547,7 +5593,7 @@ app.post('/api/rag/query', async (req, res) => {
 });
 
 // 12.4 GET /api/rag/audit-log — Compliance & Access History (Admin/Faculty/Dean)
-app.get('/api/rag/audit-log', (req, res) => {
+app.get('/api/rag/audit-log', requireRole('mentor', 'dean'), (req, res) => {
   const user = resolveAuthenticatedUser(req);
   if (user.role !== 'Faculty Mentor' && user.role !== 'Administrator' && user.role !== 'Dean of Academic Affairs') {
     return res.status(403).json({ success: false, message: 'Forbidden' });
@@ -5559,7 +5605,7 @@ app.get('/api/rag/audit-log', (req, res) => {
 });
 
 // 12.4.1 GET /api/rag/audit-log/export — Export Institutional Compliance Audit Trail (CSV or JSON)
-app.get('/api/rag/audit-log/export', (req, res) => {
+app.get('/api/rag/audit-log/export', requireRole('mentor', 'dean'), (req, res) => {
   const format = req.query.format || 'csv';
   const logs = auditLogger.getRecentLogs(200);
 
@@ -7172,7 +7218,10 @@ app.use(
     }
   })
 );
-app.use('/src', express.static(path.join(__dirname, 'src')));
+// Only expose raw /src in local development — never leak unminified source in production
+if (!IS_PROD) {
+  app.use('/src', express.static(path.join(__dirname, 'src')));
+}
 
 // Fallback to index.html (Express v5 wildcard syntax)
 app.get('{*path}', (req, res) => {
