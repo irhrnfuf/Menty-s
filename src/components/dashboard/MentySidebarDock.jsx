@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
 import {
   Briefcase,
   Building2,
@@ -203,6 +204,28 @@ function detectPersona() {
   return 'student';
 }
 
+function resolveStudentActiveIdFromPath(pathname) {
+  const path = (pathname || '').replace(/\/+$/, '') || '/';
+  if (path === '/student') return 'student-home';
+  if (path.startsWith('/student/academics')) return 'student-academics';
+  if (
+    path.startsWith('/student/productivity') ||
+    path.startsWith('/student/projects') ||
+    path.startsWith('/student/tasks') ||
+    path.startsWith('/student/notes') ||
+    path.startsWith('/student/calendar')
+  ) {
+    return 'student-productivity';
+  }
+  if (path.startsWith('/student/campus')) return 'student-campus';
+  if (path.startsWith('/student/career')) return 'student-career';
+  if (path.startsWith('/student/services')) return 'student-services';
+  if (path.startsWith('/student/mentor')) return 'student-mentor';
+  if (path.startsWith('/student/messages')) return 'student-messages';
+  if (path.startsWith('/student/settings')) return 'settings';
+  return null;
+}
+
 function readDockSnapshot() {
   const persona = detectPersona();
   const items = PERSONA_NAV[persona] || PERSONA_NAV.student;
@@ -223,6 +246,13 @@ function readDockSnapshot() {
     }
   });
 
+  if (persona === 'student' && typeof window !== 'undefined') {
+    const pathActiveId = resolveStudentActiveIdFromPath(window.location.pathname);
+    if (pathActiveId) {
+      activeId = pathActiveId;
+    }
+  }
+
   const settingsEl = document.querySelector('.sidebar-bottom a[href="#settings"]');
   if (settingsEl?.classList.contains('active')) {
     activeId = 'settings';
@@ -241,12 +271,17 @@ function readDockSnapshot() {
 }
 
 export default function MentySidebarDock() {
+  const location = useLocation();
   const [mountEl, setMountEl] = useState(null);
   const [snap, setSnap] = useState(readDockSnapshot);
   const [mentorDrag, setMentorDrag] = useState(null);
   const mentorDragRef = useRef(null);
   const suppressClickRef = useRef(false);
   const { avatar } = useStudentAvatar(null);
+
+  useEffect(() => {
+    setSnap(readDockSnapshot());
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     const syncMount = () => {
