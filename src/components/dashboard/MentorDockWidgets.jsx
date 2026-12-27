@@ -492,17 +492,10 @@ export default function MentorDockWidgets() {
 
       const studentHome = document.getElementById('hubPanelHome');
       if (studentHome) {
-        let sHost = document.getElementById('studentCopilotDockMount');
-        if (!sHost) {
-          sHost = document.createElement('div');
-          sHost.id = 'studentCopilotDockMount';
-          sHost.className = 'mmw-student-slot';
-          studentHome.appendChild(sHost);
-        }
-        setStudentMountEl((prev) => (prev === sHost ? prev : sHost));
-      } else {
-        setStudentMountEl(null);
+        const staleSlot = document.getElementById('studentCopilotDockMount');
+        if (staleSlot) staleSlot.remove();
       }
+      setStudentMountEl(null);
     };
 
     syncMount();
@@ -510,18 +503,13 @@ export default function MentorDockWidgets() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Listen for Student Co-Pilot sidebar drag drops
+  // Student Co-Pilot now lives inside the unified Widgets pill drawer (WorkspaceWidgetGrid)
   useEffect(() => {
-    const onDropStudentCopilot = () => {
-      const homeLink = document.querySelector('.student-main-nav a[data-route="/student"]');
-      const homePanel = document.getElementById('hubPanelHome');
-      if (homePanel && !homePanel.classList.contains('active') && homeLink) {
-        homeLink.click();
-      }
-      setStudentCopilotOpen(true);
-    };
-    window.addEventListener('menty:student-drop-copilot', onDropStudentCopilot);
-    return () => window.removeEventListener('menty:student-drop-copilot', onDropStudentCopilot);
+    try {
+      localStorage.removeItem(STUDENT_COPILOT_KEY);
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   // Listen for Mentor sidebar dock drops

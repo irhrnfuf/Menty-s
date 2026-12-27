@@ -29,10 +29,22 @@ export default function ForestFocusGame({ inline = false } = {}) {
     focusMinutes: 0
   });
 
-  // Only poll #forestFocusMount if not rendered inline inside a widget tile
+  // Poll #forestFocusMount when rendered as a primary Overview card (not inline in a widget tile)
   useEffect(() => {
-    if (!inline) return undefined;
-    return undefined;
+    if (inline) return undefined;
+    const syncHost = () => {
+      const el = document.getElementById('forestFocusMount');
+      if (el && el !== hostRef.current) {
+        hostRef.current = el;
+        setHostEl(el);
+      } else if (!el && hostRef.current) {
+        hostRef.current = null;
+        setHostEl(null);
+      }
+    };
+    syncHost();
+    const id = setInterval(syncHost, 350);
+    return () => clearInterval(id);
   }, [inline]);
 
   // Load persisted focus streak & sync with backend
@@ -139,15 +151,15 @@ export default function ForestFocusGame({ inline = false } = {}) {
         width: '100%',
         height: '100%',
         flex: '1 1 auto',
-        minHeight: '300px',
-        padding: '16px',
+        minHeight: '368px',
+        padding: '18px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         cursor: 'pointer',
         overflow: 'hidden',
         background: '#171717',
-        borderRadius: 'inherit',
+        borderRadius: inline ? 'inherit' : '24px',
         border: '0',
         boxSizing: 'border-box'
       }}
@@ -182,10 +194,10 @@ export default function ForestFocusGame({ inline = false } = {}) {
         <span
           className="focus-widget-tag forest-tag"
           style={{
-            color: '#55B99B',
-            background: 'rgba(23, 23, 23, 0.68)',
-            border: '1px solid rgba(85, 185, 155, 0.35)',
-            padding: '4px 9px',
+            color: '#D8AD60',
+            background: 'rgba(23, 23, 23, 0.72)',
+            border: '1px solid rgba(216, 173, 96, 0.36)',
+            padding: '4px 10px',
             borderRadius: '999px',
             backdropFilter: 'blur(6px)',
             fontFamily: 'var(--font-mono)',
@@ -389,5 +401,12 @@ export default function ForestFocusGame({ inline = false } = {}) {
     );
   }
 
-  return null;
+  if (!hostEl) return null;
+
+  return (
+    <>
+      {createPortal(cardContent, hostEl)}
+      {sanctuaryPortal}
+    </>
+  );
 }

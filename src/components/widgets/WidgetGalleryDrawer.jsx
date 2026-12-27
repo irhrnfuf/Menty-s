@@ -8,11 +8,12 @@ import {
   FolderKanban,
   GripHorizontal,
   LayoutGrid,
+  ListChecks,
   Music2,
   NotebookPen,
   Plus,
+  Sparkles,
   SquareCheck,
-  Trees,
   X
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -20,6 +21,22 @@ import { useStudentProductivity } from '../../hooks/useStudentProductivity.js';
 import { useWidgetEditMode } from '../../hooks/useWidgetEditMode.js';
 
 const GALLERY_ITEMS = [
+  {
+    type: 'copilot',
+    title: 'Menty Co-Pilot',
+    subtitle: 'AI study & attendance assistant',
+    size: 'md',
+    accent: '#242321',
+    icon: Sparkles
+  },
+  {
+    type: 'priorities',
+    title: 'Upcoming Priorities',
+    subtitle: 'Open tasks, progress ring & quick add',
+    size: 'md',
+    accent: '#d8ad60',
+    icon: ListChecks
+  },
   {
     type: 'project',
     title: 'Projects',
@@ -51,14 +68,6 @@ const GALLERY_ITEMS = [
     size: 'md',
     accent: '#f1f0ed',
     icon: Calendar
-  },
-  {
-    type: 'forest',
-    title: 'Forest Focus',
-    subtitle: 'Interactive Pomodoro sanctuary',
-    size: 'lg',
-    accent: '#8c5e11',
-    icon: Trees
   },
   {
     type: 'music',

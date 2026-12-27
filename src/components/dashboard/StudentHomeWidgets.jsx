@@ -18,13 +18,13 @@ import '../widgets/widgets.css';
 import StudentOverviewBriefing from './StudentOverviewBriefing.jsx';
 import StudentMentorView from './StudentMentorView.jsx';
 
-const STORAGE_KEY = 'menty_home_widgets_v1';
-const DEFAULT_ORDER = ['alert', 'priorities', 'courses', 'focus', 'schedule'];
+const STORAGE_KEY = 'menty_home_widgets_v2';
+const DEFAULT_ORDER = ['alert', 'focus', 'courses', 'priorities', 'schedule'];
 const DEFAULT_SIZES = {
   alert: 'lg',
-  priorities: 'md',
-  courses: 'md',
   focus: 'md',
+  courses: 'md',
+  priorities: 'md',
   schedule: 'md'
 };
 

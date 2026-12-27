@@ -6,11 +6,11 @@
 .bdg {
   --on: var(--text-primary, #f1f0ed);
   --sl: var(--surface-card, #242321);
-  --mute: color-mix(in srgb, var(--on) 68%, var(--sl));
-  --signal: #55b99b;
+  --mute: color-mix(in srgb, var(--on) 64%, var(--sl));
+  --signal: #d8ad60;
   box-sizing: border-box;
-  padding: 20px;
-  border-radius: 20px;
+  padding: 20px 22px;
+  border-radius: 24px;
   background: var(--sl);
   color: var(--on);
   font-family: var(--font-sans, 'IBM Plex Sans', sans-serif);
@@ -21,6 +21,7 @@
 .bdg.is-fluid {
   width: 100%;
   height: 100%;
+  min-height: 368px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -29,8 +30,8 @@
 :root[data-theme="light"] .bdg {
   --on: var(--text-primary, #17181a);
   --sl: var(--surface-card, #ffffff);
-  --mute: color-mix(in srgb, var(--on) 50%, var(--sl));
-  --signal: #2e8a6f;
+  --mute: color-mix(in srgb, var(--on) 54%, var(--sl));
+  --signal: #8c5e11;
   border-color: var(--border-primary, #e4e1db);
 }
 
@@ -41,17 +42,35 @@
 
 .bdg-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  min-height: 28px;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.bdg-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bdg-eyebrow {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
 }
 
 .bdg-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 22px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .bdg-seg {
@@ -61,9 +80,9 @@
   padding: 2px;
   gap: 2px;
   box-sizing: border-box;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--on) 10%, var(--sl));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on) 16%, var(--sl));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--on) 8%, var(--sl));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on) 12%, var(--sl));
 }
 
 :root[data-theme="light"] .bdg-seg {
@@ -71,13 +90,13 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on) 9%, var(--sl));
 }
 
-/* bencho-ok: the skill's numbers, as Ring chart */
+/* bencho-ok: concentric radius (10px outer - 2px padding = 8px inner) */
 .bdg-seg-opt {
   position: relative;
   min-width: 44px;
-  padding: 0 12px;
+  padding: 0 11px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
   background: none;
   color: var(--mute);
   font: inherit;
@@ -182,10 +201,19 @@
 
 .bdg-fig {
   font-size: 30px;
-  line-height: 36px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bdg-caption {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 14px;
   font-weight: 500;
-  letter-spacing: 0;
-  font-variant-numeric: proportional-nums;
+  color: var(--mute);
+  white-space: nowrap;
 }
 
 .bdg-roll {
@@ -205,62 +233,101 @@
 }
 
 .bdg-keys {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 4px;
-  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .bdg-key {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--on) 10%, var(--sl));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--on) 3.5%, var(--sl));
   color: var(--on);
   font: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   cursor: pointer;
-  transition: color 150ms ease, background 150ms ease, scale 160ms ease;
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease,
+    scale 140ms ease;
+}
+
+.bdg-key-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bdg-key-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bdg-key-status {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--mute);
+  white-space: nowrap;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .bdg-key:hover {
-    background: color-mix(in srgb, var(--on) 6%, var(--sl));
+    background: color-mix(in srgb, var(--on) 7%, var(--sl));
+    border-color: color-mix(in srgb, var(--c) 45%, var(--sl));
   }
 }
 
 .bdg-key:active {
-  scale: 0.96;
+  scale: 0.97;
 }
 
 .bdg-key:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--on) 72%, var(--sl));
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
 
 .bdg-key[aria-checked="true"] {
-  background: color-mix(in srgb, var(--on) 9%, var(--sl));
+  background: color-mix(in srgb, var(--c) 12%, var(--sl));
+  border-color: color-mix(in srgb, var(--c) 55%, var(--sl));
 }
 
 .bdg-dot {
   width: 8px;
   height: 8px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--c);
-  transition: background 260ms ease;
+  transition: background 240ms ease;
 }
 
 .bdg-key-pct {
-  color: var(--mute);
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--on);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 .bdg-key[data-dim] {
+  color: var(--mute);
+  border-color: color-mix(in srgb, var(--on) 6%, var(--sl));
+  background: transparent;
+}
+
+.bdg-key[data-dim] .bdg-key-pct {
   color: var(--mute);
 }
 

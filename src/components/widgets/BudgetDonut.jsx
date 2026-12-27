@@ -148,6 +148,7 @@ function makeSnapshot(liftArr, hovArr, dropArr, tipSpring, riseArr, topIdx) {
 }
 
 export function BudgetDonut({
+  eyebrow = null,
   title = 'Budget',
   items = DEFAULT_CATS,
   tone = 'Colour',
@@ -155,6 +156,7 @@ export function BudgetDonut({
   hole = 68,
   defaultView = '3D',
   totalLabel = null,
+  totalCaption = null,
   formatValue = defaultFmt,
   formatLegend = null,
   onSelect = null,
@@ -368,11 +370,14 @@ export function BudgetDonut({
       data-tone={tone === 'Mono' ? 'mono' : 'colour'}
     >
       <div className="bdg-head">
-        <h2 className="bdg-title">{title}</h2>
+        <div className="bdg-title-group">
+          {eyebrow && <span className="bdg-eyebrow">{eyebrow}</span>}
+          <h2 className="bdg-title">{title}</h2>
+        </div>
         <div className="bdg-seg" role="radiogroup" aria-label="View">
           {VIEWS.map((x) => (
             <button key={x} type="button" role="radio" aria-checked={view === x} className="bdg-seg-opt" onClick={() => setView(x)}>
-              {view === x && <motion.span layoutId={`${uid}-thumb`} className="bdg-seg-thumb" transition={{ type: 'spring', stiffness: 380, damping: 39 }} />}
+              {view === x && <motion.span layoutId={`${uid}-thumb`} className="bdg-seg-thumb" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
               <span className="bdg-seg-text">{x}</span>
             </button>
           ))}
@@ -436,6 +441,15 @@ export function BudgetDonut({
           >
             <Figure v={shownText} up={up} />
           </span>
+          {(totalCaption || (sel !== null && (cats[sel].name || cats[sel].status))) && (
+            <span className="bdg-caption">
+              {sel === null
+                ? totalCaption
+                : cats[sel].status
+                  ? `${cats[sel].name} · ${cats[sel].status}`
+                  : cats[sel].name}
+            </span>
+          )}
         </div>
       </div>
 
@@ -452,9 +466,13 @@ export function BudgetDonut({
             onClick={() => pick(i)}
             onPointerEnter={() => point(i)}
             onPointerLeave={() => point(null)}
+            title={c.fullName ? `${c.fullName}${c.status ? ` (${c.status})` : ''}` : c.name}
           >
-            <span className="bdg-dot" />
-            <span className="bdg-key-name">{c.name}</span>
+            <span className="bdg-key-left">
+              <span className="bdg-dot" />
+              <span className="bdg-key-name">{c.name}</span>
+              {c.status && <span className="bdg-key-status">{c.status}</span>}
+            </span>
             <span className="bdg-key-pct">
               {formatLegend ? formatLegend(c) : `${Math.round((c.amount / total) * 100)}%`}
             </span>

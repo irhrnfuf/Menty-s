@@ -147,20 +147,35 @@ export function computeProjectProgress(project) {
   return Math.round((done / subtasks.length) * 100);
 }
 
+const OVERVIEW_V2_MIGRATION_KEY = 'menty_overview_layout_v2_migrated';
+
 function readStore() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_DATA;
     const parsed = JSON.parse(raw);
+    let workspaceWidgets = Array.isArray(parsed.workspaceWidgets)
+      ? parsed.workspaceWidgets.filter(
+          (w) => w?.type !== 'today-checkmarks' && w?.type !== 'forest'
+        )
+      : [];
+
+    // One-time migration: move legacy default cards out to the Widgets drawer so
+    // the default Student Overview opens cleanly with Scenic+Clock and Forest+Pie Chart.
+    if (!localStorage.getItem(OVERVIEW_V2_MIGRATION_KEY)) {
+      workspaceWidgets = [];
+      localStorage.setItem(OVERVIEW_V2_MIGRATION_KEY, '1');
+      const migrated = { ...parsed, workspaceWidgets };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+    }
+
     return {
       profile: parsed.profile ? { ...INITIAL_DATA.profile, ...parsed.profile } : INITIAL_DATA.profile,
       projects: Array.isArray(parsed.projects) ? parsed.projects : INITIAL_DATA.projects,
       subjectTasks: Array.isArray(parsed.subjectTasks) ? parsed.subjectTasks : INITIAL_DATA.subjectTasks,
       notes: Array.isArray(parsed.notes) ? parsed.notes : INITIAL_DATA.notes,
       calendarEvents: Array.isArray(parsed.calendarEvents) ? parsed.calendarEvents : INITIAL_DATA.calendarEvents,
-      workspaceWidgets: Array.isArray(parsed.workspaceWidgets)
-        ? parsed.workspaceWidgets.filter((w) => w?.type !== 'today-checkmarks')
-        : [],
+      workspaceWidgets,
       productivityWidgets: Array.isArray(parsed.productivityWidgets)
         ? parsed.productivityWidgets.filter((w) => w?.type !== 'today-checkmarks')
         : INITIAL_DATA.productivityWidgets

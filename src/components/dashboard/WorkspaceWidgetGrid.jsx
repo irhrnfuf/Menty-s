@@ -31,11 +31,28 @@ import {
 } from '../../hooks/useWidgetEditMode.js';
 import {
   RemoveBadge,
-  ResizeArcHandle
+  ResizeArcHandle,
+  UpcomingPrioritiesWidget
 } from '../widgets/index.js';
 import ForestFocusGame from '../focus/ForestFocusGame.jsx';
 import AppleMusicFocusWidget from './AppleMusicFocusWidget.jsx';
+import MentyCopilotCard from './MentyCopilotCard.jsx';
 import { rubberBand } from '../widgets/resizePhysics.js';
+
+function openAssistantWithPrompt(promptText) {
+  const trigger = document.querySelector('[data-open-assistant]');
+  if (trigger) trigger.click();
+  if (promptText) {
+    window.setTimeout(() => {
+      const input = document.getElementById('assistantInput');
+      if (input) {
+        input.value = promptText;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+      }
+    }, 180);
+  }
+}
 
 const SPRING_LAYOUT = { type: 'spring', stiffness: 420, damping: 32, mass: 0.8 };
 
@@ -916,7 +933,7 @@ export function WidgetGridContent({ target, title }) {
         e.dataTransfer?.getData('application/menty-widget') ||
         e.dataTransfer?.getData('text/plain');
       panel.classList.remove('is-overview-drop-over');
-      if (['project', 'task', 'note', 'calendar', 'forest', 'music'].includes(type)) {
+      if (['project', 'task', 'note', 'calendar', 'forest', 'music', 'priorities', 'copilot'].includes(type)) {
         e.preventDefault();
         setIsDraggingOver(false);
         setGlobalDragActive(false);
@@ -925,14 +942,25 @@ export function WidgetGridContent({ target, title }) {
       }
     };
 
+    const onDropStudentCopilot = () => {
+      const homeLink = document.querySelector('.student-main-nav a[data-route="/student"]');
+      const homePanel = document.getElementById('hubPanelHome');
+      if (homePanel && !homePanel.classList.contains('active') && homeLink) {
+        homeLink.click();
+      }
+      addWidget('workspace', 'copilot', 'md');
+    };
+
     panel.addEventListener('dragover', onPanelDragOver);
     panel.addEventListener('dragleave', onPanelDragLeave);
     panel.addEventListener('drop', onPanelDrop);
+    window.addEventListener('menty:student-drop-copilot', onDropStudentCopilot);
     return () => {
       panel.classList.remove('is-overview-drop-over');
       panel.removeEventListener('dragover', onPanelDragOver);
       panel.removeEventListener('dragleave', onPanelDragLeave);
       panel.removeEventListener('drop', onPanelDrop);
+      window.removeEventListener('menty:student-drop-copilot', onDropStudentCopilot);
     };
   }, [isUnifiedOverview, globalDragActive, addWidget]);
 
@@ -943,7 +971,7 @@ export function WidgetGridContent({ target, title }) {
     const type =
       e.dataTransfer.getData('application/menty-widget') ||
       e.dataTransfer.getData('text/plain');
-    if (['project', 'task', 'note', 'calendar', 'forest', 'music'].includes(type)) {
+    if (['project', 'task', 'note', 'calendar', 'forest', 'music', 'priorities', 'copilot'].includes(type)) {
       const defSize = type === 'forest' ? 'lg' : 'md';
       if (isFreeform && canvasRef.current) {
         const rect = canvasRef.current.getBoundingClientRect();
@@ -1268,6 +1296,22 @@ export function WidgetGridContent({ target, title }) {
                 {widget.type === 'music' && (
                   <div className="aw-tile-clip aw-tile-clip--music">
                     <AppleMusicFocusWidget embedded />
+                  </div>
+                )}
+
+                {widget.type === 'priorities' && (
+                  <div className="aw-tile-clip aw-tile-clip--priorities">
+                    <UpcomingPrioritiesWidget onOpenPlanner={() => navigate('/student/productivity')} />
+                  </div>
+                )}
+
+                {widget.type === 'copilot' && (
+                  <div className="aw-tile-clip aw-tile-clip--copilot">
+                    <MentyCopilotCard
+                      variant="student"
+                      withinSelector=".aw-tile--copilot"
+                      onLaunch={openAssistantWithPrompt}
+                    />
                   </div>
                 )}
               </motion.article>

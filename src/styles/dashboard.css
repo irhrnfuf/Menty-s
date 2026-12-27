@@ -21708,22 +21708,91 @@ html.dark .aw-tile--calendar {
   min-height: 0;
 }
 
-/* Forest Focus & Today's Schedule now live in the Widgets pill drawer (drag/add on demand) */
-#hubPanelHome.hw-panel-active .focus-timer-widget,
+/* Upcoming Priorities & Today's Schedule live in the Widgets pill drawer (drag/add on demand) */
+#hubPanelHome.hw-panel-active .hub-section-card:has(#studentHomePriorityList),
 #hubPanelHome.hw-panel-active .schedule-widget {
   display: none !important;
+}
+
+/* Primary Overview Row 2: Forest Focus (left) + Course Breakdown Pie Chart (right) */
+#hubPanelHome.hw-panel-active .focus-timer-widget {
+  padding: 0 !important;
+  min-height: 368px;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  overflow: hidden;
+  border-radius: 24px !important;
+  border: 1px solid var(--border-primary, #353432);
+  background: #171717;
+}
+
+#hubPanelHome.hw-panel-active.is-widget-editing .focus-timer-widget {
+  overflow: visible;
+}
+
+#hubPanelHome.hw-panel-active.is-widget-editing .focus-timer-widget .forest-actions {
+  padding-right: 38px;
+}
+
+#hubPanelHome.hw-panel-active #forestFocusMount {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+#hubPanelHome.hw-panel-active .hub-section-card:has(#studentHomeCourseMiniList) {
+  padding: 0 !important;
+  min-height: 368px;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+#hubPanelHome.hw-panel-active .hub-section-card:has(#studentHomeCourseMiniList) .mw-mount-courses {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
 }
 
 #hubPanelHome.hw-panel-active .aw-tile.size-lg {
   grid-row: span 1;
 }
 
-/* Cleanly clipped Forest Focus & Apple Music draggable widget tiles (zero corner overlap in edit mode) */
+/* Cleanly clipped draggable widget tiles (zero corner overlap in edit mode) */
 .aw-tile--forest,
-.aw-tile--music {
+.aw-tile--music,
+.aw-tile--copilot,
+.aw-tile--priorities {
   padding: 0 !important;
   overflow: visible !important;
   background: var(--card-background, #242321);
+}
+
+.aw-tile-clip--priorities {
+  padding: 18px;
+  background: var(--surface-card, #242321);
+  color: var(--text-primary, #f1f0ed);
+}
+
+:root[data-theme="light"] .aw-tile-clip--priorities {
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #17181a);
+}
+
+.aw-tile-clip--copilot {
+  background: var(--surface-card, #242321);
+}
+
+:root[data-theme="light"] .aw-tile-clip--copilot {
+  background: var(--surface-card, #ffffff);
 }
 
 .aw-tile-clip {
