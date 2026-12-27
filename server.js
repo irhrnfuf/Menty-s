@@ -12,11 +12,13 @@
 const express = require('express');
 const http = require('http');
 const fs = require('fs');
+const zlib = require('zlib');
 const path = require('path');
 const crypto = require('crypto');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
+const { readJsonCached, writeJsonAsync } = require('./src/utils/jsonStore');
 const multer = require('multer');
 const pdfParse = require('pdf-parse');
 const mammoth = require('mammoth');
@@ -82,8 +84,32 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
 
+// Lightweight built-in Gzip compression for JSON & text responses (>1 KB)
+app.use((req, res, next) => {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (!acceptEncoding.includes('gzip')) return next();
+
+  const origJson = res.json.bind(res);
+  res.json = (body) => {
+    const raw = JSON.stringify(body);
+    if (!raw || raw.length < 1024) return origJson(body);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Encoding', 'gzip');
+    res.setHeader('Vary', 'Accept-Encoding');
+    zlib.gzip(raw, (err, compressed) => {
+      if (err) {
+        res.removeHeader('Content-Encoding');
+        return origJson(body);
+      }
+      res.end(compressed);
+    });
+    return res;
+  };
+  next();
+});
+
 // ----------------------------------------------------------------------------
-// 3. Brute Force Defense: IP Rate Limiting (Requirement 3)
+// 3. Brute Force & Traffic Spike Defense: Tiered IP Rate Limiting
 // ----------------------------------------------------------------------------
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -95,6 +121,33 @@ const authLimiter = rateLimit({
     message: 'Too many authentication attempts. Please try again after 15 minutes.'
   }
 });
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 240, // Smooth burst headroom per IP for active dashboard polling
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => req.path === '/health',
+  message: {
+    success: false,
+    message: 'Too many requests. Please slow down briefly.'
+  }
+});
+
+const aiLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 20, // Protects Gemini RPM/TPM quota during concurrent student spikes
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Co-Pilot rate limit reached. Please wait a few seconds before sending another prompt.'
+  }
+});
+
+app.use('/api', apiLimiter);
+app.use('/api/rag/query', aiLimiter);
+app.use('/api/ai', aiLimiter);
 
 // ----------------------------------------------------------------------------
 // 4. Secure Credential Store & In-Memory Lockout Tracker (Requirement 4 & 3)
@@ -1268,72 +1321,31 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 function loadStudentsFromFile() {
-  try {
-    if (fs.existsSync(STUDENTS_FILE)) {
-      const raw = fs.readFileSync(STUDENTS_FILE, 'utf8');
-      return JSON.parse(raw);
-    }
-  } catch (err) {
-    console.error('[Data Store] Error reading students.json:', err);
-  }
-  return [];
+  return readJsonCached(STUDENTS_FILE, []);
 }
 
 function saveStudentsToFile(students) {
-  try {
-    fs.writeFileSync(STUDENTS_FILE, JSON.stringify(students, null, 2), 'utf8');
-    return true;
-  } catch (err) {
-    console.error('[Data Store] Error writing students.json:', err);
-    return false;
-  }
+  return writeJsonAsync(STUDENTS_FILE, students);
 }
 
 function loadRegisteredUsers() {
-  if (!fs.existsSync(REGISTERED_USERS_FILE)) return [];
-
-  try {
-    const accounts = JSON.parse(fs.readFileSync(REGISTERED_USERS_FILE, 'utf8'));
-    if (!Array.isArray(accounts)) {
-      throw new Error('Registered account data must be an array.');
-    }
-    return accounts;
-  } catch (err) {
-    console.error('[Auth Store] Error reading accounts.json:', err);
-    throw err;
+  const accounts = readJsonCached(REGISTERED_USERS_FILE, []);
+  if (!Array.isArray(accounts)) {
+    throw new Error('Registered account data must be an array.');
   }
+  return accounts;
 }
 
 function saveRegisteredUsers(accounts) {
-  try {
-    fs.writeFileSync(REGISTERED_USERS_FILE, JSON.stringify(accounts, null, 2), { encoding: 'utf8', mode: 0o600 });
-    return true;
-  } catch (err) {
-    console.error('[Auth Store] Error writing accounts.json:', err);
-    return false;
-  }
+  return writeJsonAsync(REGISTERED_USERS_FILE, accounts, { mode: 0o600 });
 }
 
 function loadMeetingsFromFile() {
-  try {
-    if (fs.existsSync(MEETINGS_FILE)) {
-      const raw = fs.readFileSync(MEETINGS_FILE, 'utf8');
-      return JSON.parse(raw);
-    }
-  } catch (err) {
-    console.error('[Data Store] Error reading meetings.json:', err);
-  }
-  return [];
+  return readJsonCached(MEETINGS_FILE, []);
 }
 
 function saveMeetingsToFile(meetings) {
-  try {
-    fs.writeFileSync(MEETINGS_FILE, JSON.stringify(meetings, null, 2), 'utf8');
-    return true;
-  } catch (err) {
-    console.error('[Data Store] Error writing meetings.json:', err);
-    return false;
-  }
+  return writeJsonAsync(MEETINGS_FILE, meetings);
 }
 
 // 8.1 Server Health & Cohort Stats
@@ -2497,25 +2509,11 @@ app.delete('/api/meetings/:id', async (req, res) => {
 const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
 
 function loadMessagesFromFile() {
-  try {
-    if (fs.existsSync(MESSAGES_FILE)) {
-      const raw = fs.readFileSync(MESSAGES_FILE, 'utf8');
-      return JSON.parse(raw);
-    }
-  } catch (err) {
-    console.error('[Data Store] Error reading messages.json:', err);
-  }
-  return { conversations: [], drafts: [] };
+  return readJsonCached(MESSAGES_FILE, { conversations: [], drafts: [] });
 }
 
 function saveMessagesToFile(data) {
-  try {
-    fs.writeFileSync(MESSAGES_FILE, JSON.stringify(data, null, 2), 'utf8');
-    return true;
-  } catch (err) {
-    console.error('[Data Store] Error writing messages.json:', err);
-    return false;
-  }
+  return writeJsonAsync(MESSAGES_FILE, data);
 }
 
 async function loadMessagesStoreFromDb() {
@@ -7128,12 +7126,29 @@ attachRtcSignalling(app, server, {
   logSecurityEvent
 });
 
-// Serve the React build and the legacy interaction scripts.
-app.use(express.static(path.join(__dirname, 'dist')));
+// Serve the React build with immutable CDN cache headers on hashed bundles
+app.use(
+  '/assets',
+  express.static(path.join(__dirname, 'dist', 'assets'), {
+    maxAge: '1y',
+    immutable: true
+  })
+);
+app.use(
+  express.static(path.join(__dirname, 'dist'), {
+    maxAge: '1h',
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    }
+  })
+);
 app.use('/src', express.static(path.join(__dirname, 'src')));
 
 // Fallback to index.html (Express v5 wildcard syntax)
 app.get('{*path}', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
