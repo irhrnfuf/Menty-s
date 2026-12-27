@@ -8478,7 +8478,6 @@ body:has(#authScreen:not([hidden])) {
   border-radius: 6px;
   z-index: 2;
 }
-}
 
 .pwd-toggle-btn:hover {
   color: var(--ink);

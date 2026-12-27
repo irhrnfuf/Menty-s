@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { getDashboardPath } from '../services/authService.js';
@@ -6,6 +6,7 @@ import { initializeWorkspace } from '../services/workspaceLoader.js';
 import DeanConsole from '../components/dashboard/DeanConsole.jsx';
 import InsightsWorkspace from '../components/dashboard/InsightsWorkspace.jsx';
 import MessagesWorkspace from '../components/dashboard/MessagesWorkspace.jsx';
+import CalendarWorkspace from '../components/dashboard/CalendarWorkspace.jsx';
 import MentorOverview from '../components/dashboard/MentorOverview.jsx';
 import StudentPortal from '../components/dashboard/StudentPortal.jsx';
 import ModalHost from '../components/common/ModalHost.jsx';
@@ -14,9 +15,7 @@ import Sidebar from '../components/common/Sidebar.jsx';
 
 function getPersonaIdentifier(pathname) {
   if (pathname.startsWith('/student')) {
-    return pathname.includes('ananya')
-      ? 'ananya.sharma@student.university.edu'
-      : 'meera.nair@student.university.edu';
+    return 'meera.nair@student.university.edu';
   }
   if (pathname.startsWith('/dean')) return 'dean.jenkins@university.edu';
   if (pathname.startsWith('/mentor')) return 'arjun.kumar@university.edu';
@@ -36,6 +35,13 @@ function activateRoute(pathname) {
     const section = pathname.split('/')[2] || 'home';
     if (section === 'messages') {
       document.querySelector('#navMessages')?.click();
+      document.querySelectorAll('.student-main-nav .nav-item').forEach((item) => {
+        item.classList.toggle('active', item.dataset.route === pathname);
+      });
+      return;
+    }
+    if (section === 'calendar') {
+      document.querySelector('.student-main-nav .nav-item[href="#calendar"]')?.click();
       document.querySelectorAll('.student-main-nav .nav-item').forEach((item) => {
         item.classList.toggle('active', item.dataset.route === pathname);
       });
@@ -63,36 +69,64 @@ function activateRoute(pathname) {
     return;
   }
 
+  if (pathname === '/dean/calendar') {
+    document.querySelector('.dean-main-nav .nav-item[href="#calendar"]')?.click();
+    return;
+  }
+
+  if (pathname === '/dean' || pathname === '/dean/') {
+    document.querySelector('.dean-main-nav [data-dean-page="home"]')?.click();
+    return;
+  }
+
   if (!pathname.startsWith('/mentor')) return;
   const hash = pathname.endsWith('/insights')
     ? '#insights'
     : pathname.endsWith('/messages')
       ? '#messages'
-      : '#dashboard';
+      : pathname.endsWith('/calendar')
+        ? '#calendar'
+        : '#dashboard';
   if (window.location.hash !== hash) window.location.hash = hash;
 }
 
 export default function DashboardLayout({ authenticated }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { signOut, updateUser } = useAuth();
+  const { user, signOut, updateUser } = useAuth();
+  const roleStr = String(user?.role || '').toLowerCase();
+  const isDean = roleStr.includes('dean');
+  const isStudent = roleStr.includes('student');
+  const isMentorOrDean = !isStudent;
+  const navigateRef = useRef(navigate);
+  const signOutRef = useRef(signOut);
+
+  useEffect(() => {
+    navigateRef.current = navigate;
+    signOutRef.current = signOut;
+  }, [navigate, signOut]);
 
   useEffect(() => {
     if (!authenticated) return undefined;
+    if (window.__mentyWorkspaceInitialized) {
+      window.location.reload();
+      return undefined;
+    }
     let active = true;
     let logoutButton;
 
     const handleLogout = async () => {
-      const error = await signOut();
+      const error = await signOutRef.current();
       if (error && typeof window.showMentyToast === 'function') {
         window.showMentyToast(error.message, 'error');
       }
-      navigate('/login', { replace: true });
+      navigateRef.current('/login', { replace: true });
     };
 
     initializeWorkspace()
       .then(() => {
         if (!active) return;
+        window.__mentyWorkspaceInitialized = true;
         logoutButton = document.querySelector('#logoutBtn');
         logoutButton?.addEventListener('click', handleLogout);
       })
@@ -104,19 +138,23 @@ export default function DashboardLayout({ authenticated }) {
       active = false;
       logoutButton?.removeEventListener('click', handleLogout);
     };
-  }, [authenticated, navigate, signOut]);
+  }, [authenticated]);
 
   useEffect(() => {
     if (!authenticated) return undefined;
     let active = true;
     const activate = () => {
       if (!active) return;
-      const identifier = getPersonaIdentifier(location.pathname);
       const personaSelect = document.querySelector('#personaRoleSelect');
-
-      if (identifier && personaSelect && personaSelect.value !== identifier) {
-        personaSelect.value = identifier;
-        personaSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      if (import.meta.env.PROD && personaSelect) {
+        const switcherWrap = personaSelect.closest('.persona-switcher-wrap') || personaSelect.parentElement;
+        if (switcherWrap) switcherWrap.style.display = 'none';
+      } else {
+        const identifier = getPersonaIdentifier(location.pathname);
+        if (identifier && personaSelect && personaSelect.value !== identifier) {
+          personaSelect.value = identifier;
+          personaSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
       }
 
       activateRoute(location.pathname);
@@ -137,7 +175,10 @@ export default function DashboardLayout({ authenticated }) {
       const user = event.detail;
       if (!user) return;
       updateUser(user);
-      navigate(getDashboardPath(user), { replace: true });
+      const targetPath = getDashboardPath(user);
+      if (!window.location.pathname.startsWith(targetPath)) {
+        navigate(targetPath, { replace: true });
+      }
     }
 
     window.addEventListener('menty:persona-changed', handlePersonaChange);
@@ -161,11 +202,12 @@ export default function DashboardLayout({ authenticated }) {
         <Sidebar />
         <main>
           <Navbar />
-          <MentorOverview />
-          <InsightsWorkspace />
+          {isMentorOrDean && <MentorOverview />}
+          {isMentorOrDean && <InsightsWorkspace />}
           <MessagesWorkspace />
-          <DeanConsole />
-          <StudentPortal />
+          <CalendarWorkspace />
+          {isDean && <DeanConsole />}
+          {isStudent && <StudentPortal />}
         </main>
       </div>
       <ModalHost />

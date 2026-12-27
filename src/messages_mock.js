@@ -76,7 +76,7 @@ const DEFAULT_MESSAGES_STORE = {
         "role": "BCA Sem 4 · Mentee",
         "email": "rohan.verma@university.edu",
         "avatarInitials": "RV",
-        "avatarColor": "purple"
+        "avatarColor": "tone-accent"
       },
       "snippet": "Prof. Arjun, could you please clarify if the CPU scheduling simulation needs to be in C++ or Python?",
       "lastUpdated": "Today, 08:30 AM",
@@ -152,7 +152,7 @@ const DEFAULT_MESSAGES_STORE = {
         "role": "Head, Dept of Computer Applications",
         "email": "shalini.sen@university.edu",
         "avatarInitials": "SS",
-        "avatarColor": "purple"
+        "avatarColor": "tone-sage"
       },
       "snippet": "Kindly share your consultation logs for Meera Nair and Devansh Mehta before Friday's committee.",
       "lastUpdated": "Yesterday, 02:40 PM",
@@ -295,7 +295,7 @@ const DEFAULT_MESSAGES_STORE = {
         "role": "BCA Sem 4 · Mentee",
         "email": "priya.patel@university.edu",
         "avatarInitials": "PP",
-        "avatarColor": "purple"
+        "avatarColor": "tone-amber"
       },
       "snippet": "Dear Sir, could you advise whether AWS or Azure certification is better for semester 5 internships?",
       "lastUpdated": "Sep 25, 02:15 PM",
@@ -393,7 +393,7 @@ const DEFAULT_MESSAGES_STORE = {
         "role": "Professor, Operating Systems",
         "email": "vikram.khurana@university.edu",
         "avatarInitials": "VK",
-        "avatarColor": "purple"
+        "avatarColor": "tone-accent"
       },
       "snippet": "I have granted a 48-hour extension on the Process Scheduling code file until Monday.",
       "lastUpdated": "Sep 24, 01:15 PM",
@@ -569,7 +569,7 @@ const DEFAULT_MESSAGES_STORE = {
         "role": "BCA Sem 4 · Mentee",
         "email": "tanvi.desai@university.edu",
         "avatarInitials": "TD",
-        "avatarColor": "purple"
+        "avatarColor": "tone-coral"
       },
       "snippet": "Sir, I completed the UI mockups and pushed them to the project repo as discussed.",
       "lastUpdated": "Sep 19, 04:30 PM",

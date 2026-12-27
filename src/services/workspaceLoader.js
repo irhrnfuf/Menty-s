@@ -13,6 +13,7 @@ let workspacePromise;
 export function initializeWorkspace() {
   if (!workspacePromise) {
     workspacePromise = loadClassicScript('/src/messages_mock.js')
+      .then(() => loadClassicScript('/src/rtc/meetingClient.js'))
       .then(() => loadClassicScript('/src/app.js'))
       .catch((error) => {
         workspacePromise = undefined;

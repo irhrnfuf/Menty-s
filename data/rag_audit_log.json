@@ -1,57 +1,6102 @@
 [
   {
-    "id": "rag-audit-1792099159442-419",
-    "timestamp": "2026-10-15T21:19:19.442Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
+    "id": "rag-audit-1798368560134-276",
+    "timestamp": "2026-12-27T10:49:20.134Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Arjun Kumar"
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
     },
     "details": {
-      "studentId": "student-1",
-      "rollNo": "22BCA041",
-      "dossierReference": "F4B-2026-22BCA041"
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792099002282-149",
-    "timestamp": "2026-10-15T21:16:42.282Z",
-    "type": "POLICY_QUERY",
+    "id": "rag-audit-1798368559375-274",
+    "timestamp": "2026-12-27T10:49:19.375Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
       "role": "Faculty Mentor",
-      "name": "Arjun Kumar"
+      "name": "Prof. Arjun Kumar"
     },
     "details": {
-      "query": "What are the university regulations for Statutory%20Attendance%20%26%20Debarment%20Regulations?",
-      "resultsCount": 3,
-      "hasStudentContext": false
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792099000194-907",
-    "timestamp": "2026-10-15T21:16:40.194Z",
-    "type": "POLICY_QUERY",
+    "id": "rag-audit-1798368543501-595",
+    "timestamp": "2026-12-27T10:49:03.501Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798368542882-931",
+    "timestamp": "2026-12-27T10:49:02.882Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
       "role": "Faculty Mentor",
-      "name": "Arjun Kumar"
+      "name": "Prof. Arjun Kumar"
     },
     "details": {
-      "query": "What are the university regulations for Statutory%20Attendance%20%26%20Debarment%20Regulations?",
-      "resultsCount": 3,
-      "hasStudentContext": false
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792098979900-42",
-    "timestamp": "2026-10-15T21:16:19.900Z",
+    "id": "rag-audit-1798368296885-103",
+    "timestamp": "2026-12-27T10:44:56.885Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798368276696-130",
+    "timestamp": "2026-12-27T10:44:36.696Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798368221457-286",
+    "timestamp": "2026-12-27T10:43:41.457Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798368204557-74",
+    "timestamp": "2026-12-27T10:43:24.557Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798367872832-569",
+    "timestamp": "2026-12-27T10:37:52.832Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798367601059-575",
+    "timestamp": "2026-12-27T10:33:21.059Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798367302240-866",
+    "timestamp": "2026-12-27T10:28:22.240Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798367075079-99",
+    "timestamp": "2026-12-27T10:24:35.079Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798367056493-314",
+    "timestamp": "2026-12-27T10:24:16.493Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798366482087-582",
+    "timestamp": "2026-12-27T10:14:42.087Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798366201980-293",
+    "timestamp": "2026-12-27T10:10:01.980Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798366125501-114",
+    "timestamp": "2026-12-27T10:08:45.501Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798365965570-566",
+    "timestamp": "2026-12-27T10:06:05.570Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798365637318-161",
+    "timestamp": "2026-12-27T10:00:37.318Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798365603274-402",
+    "timestamp": "2026-12-27T10:00:03.274Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798365321526-36",
+    "timestamp": "2026-12-27T09:55:21.526Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798365293193-916",
+    "timestamp": "2026-12-27T09:54:53.193Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798364729676-450",
+    "timestamp": "2026-12-27T09:45:29.676Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798364507625-615",
+    "timestamp": "2026-12-27T09:41:47.625Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798364474085-994",
+    "timestamp": "2026-12-27T09:41:14.085Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798364368197-113",
+    "timestamp": "2026-12-27T09:39:28.197Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798364196018-391",
+    "timestamp": "2026-12-27T09:36:36.018Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798363482449-804",
+    "timestamp": "2026-12-27T09:24:42.449Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798363377889-151",
+    "timestamp": "2026-12-27T09:22:57.889Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798363362268-411",
+    "timestamp": "2026-12-27T09:22:42.268Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798363295745-103",
+    "timestamp": "2026-12-27T09:21:35.745Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798363265771-643",
+    "timestamp": "2026-12-27T09:21:05.771Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798363057818-893",
+    "timestamp": "2026-12-27T09:17:37.818Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798362253163-610",
+    "timestamp": "2026-12-27T09:04:13.163Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798361828815-548",
+    "timestamp": "2026-12-27T08:57:08.815Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798327049891-891",
+    "timestamp": "2026-12-26T23:17:29.891Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798327048389-536",
+    "timestamp": "2026-12-26T23:17:28.389Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326617660-132",
+    "timestamp": "2026-12-26T23:10:17.660Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326617638-17",
+    "timestamp": "2026-12-26T23:10:17.638Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326616838-582",
+    "timestamp": "2026-12-26T23:10:16.838Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326614684-818",
+    "timestamp": "2026-12-26T23:10:14.684Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326431049-630",
+    "timestamp": "2026-12-26T23:07:11.049Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326377998-982",
+    "timestamp": "2026-12-26T23:06:17.998Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326346264-407",
+    "timestamp": "2026-12-26T23:05:46.264Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326153206-10",
+    "timestamp": "2026-12-26T23:02:33.206Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326150928-51",
+    "timestamp": "2026-12-26T23:02:30.928Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326148315-894",
+    "timestamp": "2026-12-26T23:02:28.315Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326020746-521",
+    "timestamp": "2026-12-26T23:00:20.746Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326018729-922",
+    "timestamp": "2026-12-26T23:00:18.730Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798326015001-313",
+    "timestamp": "2026-12-26T23:00:15.001Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798325821309-661",
+    "timestamp": "2026-12-26T22:57:01.309Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798325821181-802",
+    "timestamp": "2026-12-26T22:57:01.181Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798325818271-286",
+    "timestamp": "2026-12-26T22:56:58.271Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798325815200-176",
+    "timestamp": "2026-12-26T22:56:55.200Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798325683446-557",
+    "timestamp": "2026-12-26T22:54:43.446Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798325456319-980",
+    "timestamp": "2026-12-26T22:50:56.319Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798325438083-296",
+    "timestamp": "2026-12-26T22:50:38.083Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798325435665-879",
+    "timestamp": "2026-12-26T22:50:35.665Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798325433718-163",
+    "timestamp": "2026-12-26T22:50:33.718Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798325431377-294",
+    "timestamp": "2026-12-26T22:50:31.377Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324935222-23",
+    "timestamp": "2026-12-26T22:42:15.222Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324933339-445",
+    "timestamp": "2026-12-26T22:42:13.339Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324930339-353",
+    "timestamp": "2026-12-26T22:42:10.339Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324928098-419",
+    "timestamp": "2026-12-26T22:42:08.098Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324576413-725",
+    "timestamp": "2026-12-26T22:36:16.413Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324574534-971",
+    "timestamp": "2026-12-26T22:36:14.534Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324571287-853",
+    "timestamp": "2026-12-26T22:36:11.287Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324569051-876",
+    "timestamp": "2026-12-26T22:36:09.051Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324430144-374",
+    "timestamp": "2026-12-26T22:33:50.144Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324427354-966",
+    "timestamp": "2026-12-26T22:33:47.354Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324425767-171",
+    "timestamp": "2026-12-26T22:33:45.767Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324424794-211",
+    "timestamp": "2026-12-26T22:33:44.794Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324333223-790",
+    "timestamp": "2026-12-26T22:32:13.223Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324243523-805",
+    "timestamp": "2026-12-26T22:30:43.523Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324241698-604",
+    "timestamp": "2026-12-26T22:30:41.698Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324238811-354",
+    "timestamp": "2026-12-26T22:30:38.811Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798324236195-404",
+    "timestamp": "2026-12-26T22:30:36.195Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323971006-640",
+    "timestamp": "2026-12-26T22:26:11.006Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323967804-658",
+    "timestamp": "2026-12-26T22:26:07.804Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323966921-913",
+    "timestamp": "2026-12-26T22:26:06.921Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323965523-523",
+    "timestamp": "2026-12-26T22:26:05.523Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323612884-278",
+    "timestamp": "2026-12-26T22:20:12.884Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323610218-581",
+    "timestamp": "2026-12-26T22:20:10.218Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323610124-557",
+    "timestamp": "2026-12-26T22:20:10.124Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323607885-695",
+    "timestamp": "2026-12-26T22:20:07.885Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323277924-562",
+    "timestamp": "2026-12-26T22:14:37.924Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323277881-284",
+    "timestamp": "2026-12-26T22:14:37.881Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323274424-240",
+    "timestamp": "2026-12-26T22:14:34.424Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323270471-267",
+    "timestamp": "2026-12-26T22:14:30.471Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323132422-983",
+    "timestamp": "2026-12-26T22:12:12.422Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323130614-252",
+    "timestamp": "2026-12-26T22:12:10.614Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323127151-708",
+    "timestamp": "2026-12-26T22:12:07.151Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798323124741-93",
+    "timestamp": "2026-12-26T22:12:04.741Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322938515-177",
+    "timestamp": "2026-12-26T22:08:58.515Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322935167-813",
+    "timestamp": "2026-12-26T22:08:55.167Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322933005-191",
+    "timestamp": "2026-12-26T22:08:53.005Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322930720-947",
+    "timestamp": "2026-12-26T22:08:50.720Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322654580-338",
+    "timestamp": "2026-12-26T22:04:14.580Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322567471-417",
+    "timestamp": "2026-12-26T22:02:47.471Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322565521-726",
+    "timestamp": "2026-12-26T22:02:45.521Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322562000-408",
+    "timestamp": "2026-12-26T22:02:42.000Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322560611-392",
+    "timestamp": "2026-12-26T22:02:40.611Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322277224-191",
+    "timestamp": "2026-12-26T21:57:57.224Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322199246-162",
+    "timestamp": "2026-12-26T21:56:39.247Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322185025-414",
+    "timestamp": "2026-12-26T21:56:25.025Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322072451-291",
+    "timestamp": "2026-12-26T21:54:32.451Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798322061662-150",
+    "timestamp": "2026-12-26T21:54:21.662Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321986039-868",
+    "timestamp": "2026-12-26T21:53:06.039Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321978779-520",
+    "timestamp": "2026-12-26T21:52:58.779Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321972726-474",
+    "timestamp": "2026-12-26T21:52:52.726Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321968700-210",
+    "timestamp": "2026-12-26T21:52:48.701Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321433155-304",
+    "timestamp": "2026-12-26T21:43:53.155Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321431577-819",
+    "timestamp": "2026-12-26T21:43:51.577Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321430691-324",
+    "timestamp": "2026-12-26T21:43:50.691Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321386465-263",
+    "timestamp": "2026-12-26T21:43:06.465Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321385250-541",
+    "timestamp": "2026-12-26T21:43:05.250Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321383486-445",
+    "timestamp": "2026-12-26T21:43:03.486Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321198145-358",
+    "timestamp": "2026-12-26T21:39:58.145Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321197293-908",
+    "timestamp": "2026-12-26T21:39:57.293Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321195307-609",
+    "timestamp": "2026-12-26T21:39:55.307Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321172762-513",
+    "timestamp": "2026-12-26T21:39:32.762Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321171578-958",
+    "timestamp": "2026-12-26T21:39:31.578Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321169980-749",
+    "timestamp": "2026-12-26T21:39:29.980Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321157679-680",
+    "timestamp": "2026-12-26T21:39:17.679Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321154518-318",
+    "timestamp": "2026-12-26T21:39:14.518Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321154477-336",
+    "timestamp": "2026-12-26T21:39:14.477Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321078389-456",
+    "timestamp": "2026-12-26T21:37:58.389Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321076149-181",
+    "timestamp": "2026-12-26T21:37:56.149Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321075218-255",
+    "timestamp": "2026-12-26T21:37:55.218Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321047681-188",
+    "timestamp": "2026-12-26T21:37:27.681Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321044999-130",
+    "timestamp": "2026-12-26T21:37:24.999Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321044948-937",
+    "timestamp": "2026-12-26T21:37:24.948Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321027019-605",
+    "timestamp": "2026-12-26T21:37:07.019Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321025665-24",
+    "timestamp": "2026-12-26T21:37:05.665Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798321023564-100",
+    "timestamp": "2026-12-26T21:37:03.564Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320999512-927",
+    "timestamp": "2026-12-26T21:36:39.512Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320998156-807",
+    "timestamp": "2026-12-26T21:36:38.156Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320995857-697",
+    "timestamp": "2026-12-26T21:36:35.857Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320939744-985",
+    "timestamp": "2026-12-26T21:35:39.744Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320938577-291",
+    "timestamp": "2026-12-26T21:35:38.577Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320938547-309",
+    "timestamp": "2026-12-26T21:35:38.547Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320909707-221",
+    "timestamp": "2026-12-26T21:35:09.707Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320906430-712",
+    "timestamp": "2026-12-26T21:35:06.430Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320906391-980",
+    "timestamp": "2026-12-26T21:35:06.392Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320808050-212",
+    "timestamp": "2026-12-26T21:33:28.050Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320806770-98",
+    "timestamp": "2026-12-26T21:33:26.770Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320805490-806",
+    "timestamp": "2026-12-26T21:33:25.490Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320774289-518",
+    "timestamp": "2026-12-26T21:32:54.289Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320771301-813",
+    "timestamp": "2026-12-26T21:32:51.301Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320769847-34",
+    "timestamp": "2026-12-26T21:32:49.847Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320206694-263",
+    "timestamp": "2026-12-26T21:23:26.694Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320189621-965",
+    "timestamp": "2026-12-26T21:23:09.621Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320038978-920",
+    "timestamp": "2026-12-26T21:20:38.978Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798320018175-664",
+    "timestamp": "2026-12-26T21:20:18.175Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798319970968-497",
+    "timestamp": "2026-12-26T21:19:30.968Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798319954402-546",
+    "timestamp": "2026-12-26T21:19:14.402Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798319918168-653",
+    "timestamp": "2026-12-26T21:18:38.168Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798319604053-764",
+    "timestamp": "2026-12-26T21:13:24.053Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798319601412-381",
+    "timestamp": "2026-12-26T21:13:21.412Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798319597481-888",
+    "timestamp": "2026-12-26T21:13:17.481Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798319596642-750",
+    "timestamp": "2026-12-26T21:13:16.642Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798319565231-582",
+    "timestamp": "2026-12-26T21:12:45.231Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798319564441-881",
+    "timestamp": "2026-12-26T21:12:44.441Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798318005056-495",
+    "timestamp": "2026-12-26T20:46:45.056Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798317521996-43",
+    "timestamp": "2026-12-26T20:38:41.996Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798317468364-530",
+    "timestamp": "2026-12-26T20:37:48.364Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798316372590-356",
+    "timestamp": "2026-12-26T20:19:32.590Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798315913175-312",
+    "timestamp": "2026-12-26T20:11:53.176Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798315890974-55",
+    "timestamp": "2026-12-26T20:11:30.974Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798315580378-470",
+    "timestamp": "2026-12-26T20:06:20.378Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798315566360-355",
+    "timestamp": "2026-12-26T20:06:06.360Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798315404602-746",
+    "timestamp": "2026-12-26T20:03:24.602Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798315103545-479",
+    "timestamp": "2026-12-26T19:58:23.545Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798314280682-398",
+    "timestamp": "2026-12-26T19:44:40.682Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798314190460-534",
+    "timestamp": "2026-12-26T19:43:10.460Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798314022891-643",
+    "timestamp": "2026-12-26T19:40:22.891Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798314020299-321",
+    "timestamp": "2026-12-26T19:40:20.299Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798313794449-351",
+    "timestamp": "2026-12-26T19:36:34.449Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798313695379-742",
+    "timestamp": "2026-12-26T19:34:55.379Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798313692693-755",
+    "timestamp": "2026-12-26T19:34:52.693Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798313598987-433",
+    "timestamp": "2026-12-26T19:33:18.987Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798313491576-230",
+    "timestamp": "2026-12-26T19:31:31.576Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798313487199-107",
+    "timestamp": "2026-12-26T19:31:27.199Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798313468580-725",
+    "timestamp": "2026-12-26T19:31:08.580Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798313465790-421",
+    "timestamp": "2026-12-26T19:31:05.790Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798313052645-713",
+    "timestamp": "2026-12-26T19:24:12.645Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798313049757-277",
+    "timestamp": "2026-12-26T19:24:09.757Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798312784755-227",
+    "timestamp": "2026-12-26T19:19:44.755Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798312784141-729",
+    "timestamp": "2026-12-26T19:19:44.141Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798312327549-502",
+    "timestamp": "2026-12-26T19:12:07.549Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798312327017-285",
+    "timestamp": "2026-12-26T19:12:07.017Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798310742090-293",
+    "timestamp": "2026-12-26T18:45:42.090Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798310741489-599",
+    "timestamp": "2026-12-26T18:45:41.489Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798309721224-566",
+    "timestamp": "2026-12-26T18:28:41.224Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798309720602-252",
+    "timestamp": "2026-12-26T18:28:40.602Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798309667225-31",
+    "timestamp": "2026-12-26T18:27:47.225Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798309666649-314",
+    "timestamp": "2026-12-26T18:27:46.649Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798309487969-925",
+    "timestamp": "2026-12-26T18:24:47.969Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798309473247-796",
+    "timestamp": "2026-12-26T18:24:33.247Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798309389987-173",
+    "timestamp": "2026-12-26T18:23:09.987Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798309388657-90",
+    "timestamp": "2026-12-26T18:23:08.657Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798309033056-970",
+    "timestamp": "2026-12-26T18:17:13.056Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798309032438-253",
+    "timestamp": "2026-12-26T18:17:12.438Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308781071-707",
+    "timestamp": "2026-12-26T18:13:01.071Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308779363-38",
+    "timestamp": "2026-12-26T18:12:59.363Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308684125-625",
+    "timestamp": "2026-12-26T18:11:24.125Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308677769-733",
+    "timestamp": "2026-12-26T18:11:17.769Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308585600-7",
+    "timestamp": "2026-12-26T18:09:45.600Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308529611-199",
+    "timestamp": "2026-12-26T18:08:49.611Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308529105-453",
+    "timestamp": "2026-12-26T18:08:49.105Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308446888-902",
+    "timestamp": "2026-12-26T18:07:26.888Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308443878-854",
+    "timestamp": "2026-12-26T18:07:23.878Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308397731-887",
+    "timestamp": "2026-12-26T18:06:37.731Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798308396010-145",
+    "timestamp": "2026-12-26T18:06:36.010Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798307763718-300",
+    "timestamp": "2026-12-26T17:56:03.718Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798307743663-192",
+    "timestamp": "2026-12-26T17:55:43.663Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798307562228-696",
+    "timestamp": "2026-12-26T17:52:42.228Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798307552520-417",
+    "timestamp": "2026-12-26T17:52:32.520Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798307453549-413",
+    "timestamp": "2026-12-26T17:50:53.549Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798307451941-674",
+    "timestamp": "2026-12-26T17:50:51.941Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798307442517-940",
+    "timestamp": "2026-12-26T17:50:42.517Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798307441179-806",
+    "timestamp": "2026-12-26T17:50:41.179Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798307113236-602",
+    "timestamp": "2026-12-26T17:45:13.236Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798307110165-940",
+    "timestamp": "2026-12-26T17:45:10.165Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798306959227-601",
+    "timestamp": "2026-12-26T17:42:39.227Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798306956852-265",
+    "timestamp": "2026-12-26T17:42:36.852Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798306684578-681",
+    "timestamp": "2026-12-26T17:38:04.578Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798306683645-928",
+    "timestamp": "2026-12-26T17:38:03.645Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798306313097-9",
+    "timestamp": "2026-12-26T17:31:53.097Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798306311197-144",
+    "timestamp": "2026-12-26T17:31:51.197Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798306069774-389",
+    "timestamp": "2026-12-26T17:27:49.774Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798306068283-84",
+    "timestamp": "2026-12-26T17:27:48.283Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798306029977-860",
+    "timestamp": "2026-12-26T17:27:09.977Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798306028469-307",
+    "timestamp": "2026-12-26T17:27:08.469Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798305980095-922",
+    "timestamp": "2026-12-26T17:26:20.095Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798305977081-909",
+    "timestamp": "2026-12-26T17:26:17.081Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798305336879-466",
+    "timestamp": "2026-12-26T17:15:36.879Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798305336227-828",
+    "timestamp": "2026-12-26T17:15:36.227Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798305313617-959",
+    "timestamp": "2026-12-26T17:15:13.617Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798305311892-413",
+    "timestamp": "2026-12-26T17:15:11.892Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798304824395-898",
+    "timestamp": "2026-12-26T17:07:04.395Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798304823511-603",
+    "timestamp": "2026-12-26T17:07:03.511Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798304775460-856",
+    "timestamp": "2026-12-26T17:06:15.460Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798304774440-598",
+    "timestamp": "2026-12-26T17:06:14.440Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798304620199-70",
+    "timestamp": "2026-12-26T17:03:40.199Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798304618716-686",
+    "timestamp": "2026-12-26T17:03:38.716Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798304424664-79",
+    "timestamp": "2026-12-26T17:00:24.664Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798304421591-989",
+    "timestamp": "2026-12-26T17:00:21.591Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798303864924-79",
+    "timestamp": "2026-12-26T16:51:04.924Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798303863241-955",
+    "timestamp": "2026-12-26T16:51:03.241Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798303261866-88",
+    "timestamp": "2026-12-26T16:41:01.866Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798303261097-492",
+    "timestamp": "2026-12-26T16:41:01.097Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798302807382-75",
+    "timestamp": "2026-12-26T16:33:27.382Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798302355865-390",
+    "timestamp": "2026-12-26T16:25:55.865Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798302355103-498",
+    "timestamp": "2026-12-26T16:25:55.103Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798302193977-115",
+    "timestamp": "2026-12-26T16:23:13.977Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798302192778-927",
+    "timestamp": "2026-12-26T16:23:12.778Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798302001674-332",
+    "timestamp": "2026-12-26T16:20:01.674Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798302000468-898",
+    "timestamp": "2026-12-26T16:20:00.468Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798301567186-734",
+    "timestamp": "2026-12-26T16:12:47.186Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798301542882-506",
+    "timestamp": "2026-12-26T16:12:22.882Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798301470044-735",
+    "timestamp": "2026-12-26T16:11:10.044Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798301467375-657",
+    "timestamp": "2026-12-26T16:11:07.375Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798301318753-677",
+    "timestamp": "2026-12-26T16:08:38.753Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798301318044-428",
+    "timestamp": "2026-12-26T16:08:38.044Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798300762047-735",
+    "timestamp": "2026-12-26T15:59:22.047Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798300759343-318",
+    "timestamp": "2026-12-26T15:59:19.343Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798300300907-962",
+    "timestamp": "2026-12-26T15:51:40.907Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798300222824-71",
+    "timestamp": "2026-12-26T15:50:22.824Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798300134672-428",
+    "timestamp": "2026-12-26T15:48:54.672Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798299973259-791",
+    "timestamp": "2026-12-26T15:46:13.259Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798299806121-132",
+    "timestamp": "2026-12-26T15:43:26.121Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798299733092-719",
+    "timestamp": "2026-12-26T15:42:13.092Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798299462857-940",
+    "timestamp": "2026-12-26T15:37:42.857Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798299069803-607",
+    "timestamp": "2026-12-26T15:31:09.803Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798298718919-2",
+    "timestamp": "2026-12-26T15:25:18.919Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798298703603-783",
+    "timestamp": "2026-12-26T15:25:03.603Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798298636940-778",
+    "timestamp": "2026-12-26T15:23:56.940Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798296965804-788",
+    "timestamp": "2026-12-26T14:56:05.804Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798295906545-961",
+    "timestamp": "2026-12-26T14:38:26.545Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798295486703-968",
+    "timestamp": "2026-12-26T14:31:26.703Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798295173121-663",
+    "timestamp": "2026-12-26T14:26:13.121Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798295160571-555",
+    "timestamp": "2026-12-26T14:26:00.571Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798294998447-760",
+    "timestamp": "2026-12-26T14:23:18.447Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798294533510-660",
+    "timestamp": "2026-12-26T14:15:33.510Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798294492282-226",
+    "timestamp": "2026-12-26T14:14:52.282Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798293418470-558",
+    "timestamp": "2026-12-26T13:56:58.470Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798293300332-960",
+    "timestamp": "2026-12-26T13:55:00.332Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798293254486-28",
+    "timestamp": "2026-12-26T13:54:14.486Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798293153809-495",
+    "timestamp": "2026-12-26T13:52:33.809Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798293140791-685",
+    "timestamp": "2026-12-26T13:52:20.791Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798293118031-803",
+    "timestamp": "2026-12-26T13:51:58.031Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798292710270-587",
+    "timestamp": "2026-12-26T13:45:10.270Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798292487840-949",
+    "timestamp": "2026-12-26T13:41:27.840Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798291607912-523",
+    "timestamp": "2026-12-26T13:26:47.912Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798291005760-824",
+    "timestamp": "2026-12-26T13:16:45.760Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798289277089-185",
+    "timestamp": "2026-12-26T12:47:57.089Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798288594388-308",
+    "timestamp": "2026-12-26T12:36:34.388Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798288575764-505",
+    "timestamp": "2026-12-26T12:36:15.765Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798288052257-754",
+    "timestamp": "2026-12-26T12:27:32.257Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798287500636-246",
+    "timestamp": "2026-12-26T12:18:20.636Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798287133462-326",
+    "timestamp": "2026-12-26T12:12:13.462Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798287039222-951",
+    "timestamp": "2026-12-26T12:10:39.222Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798286779080-732",
+    "timestamp": "2026-12-26T12:06:19.080Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798286358265-39",
+    "timestamp": "2026-12-26T11:59:18.265Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798224416362-595",
+    "timestamp": "2026-12-25T18:46:56.362Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798224187765-833",
+    "timestamp": "2026-12-25T18:43:07.765Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798223976890-266",
+    "timestamp": "2026-12-25T18:39:36.890Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798223895764-930",
+    "timestamp": "2026-12-25T18:38:15.764Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798223746073-106",
+    "timestamp": "2026-12-25T18:35:46.073Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798223729335-768",
+    "timestamp": "2026-12-25T18:35:29.335Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798222991437-802",
+    "timestamp": "2026-12-25T18:23:11.437Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798222876538-769",
+    "timestamp": "2026-12-25T18:21:16.538Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798221935272-10",
+    "timestamp": "2026-12-25T18:05:35.272Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798221730607-260",
+    "timestamp": "2026-12-25T18:02:10.607Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798221520126-354",
+    "timestamp": "2026-12-25T17:58:40.126Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798221515318-27",
+    "timestamp": "2026-12-25T17:58:35.318Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798221435504-192",
+    "timestamp": "2026-12-25T17:57:15.504Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798221292715-944",
+    "timestamp": "2026-12-25T17:54:52.715Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798221288278-593",
+    "timestamp": "2026-12-25T17:54:48.278Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798220973176-93",
+    "timestamp": "2026-12-25T17:49:33.176Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798220277694-855",
+    "timestamp": "2026-12-25T17:37:57.694Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798220022668-57",
+    "timestamp": "2026-12-25T17:33:42.668Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798219632645-501",
+    "timestamp": "2026-12-25T17:27:12.646Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798163954158-99",
+    "timestamp": "2026-12-25T01:59:14.158Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798163808561-604",
+    "timestamp": "2026-12-25T01:56:48.561Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798163402196-904",
+    "timestamp": "2026-12-25T01:50:02.196Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798163379131-213",
+    "timestamp": "2026-12-25T01:49:39.131Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798162698594-792",
+    "timestamp": "2026-12-25T01:38:18.594Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798162336097-38",
+    "timestamp": "2026-12-25T01:32:16.097Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798162200976-890",
+    "timestamp": "2026-12-25T01:30:00.976Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798162200557-692",
+    "timestamp": "2026-12-25T01:30:00.557Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798162180179-914",
+    "timestamp": "2026-12-25T01:29:40.179Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798162179775-471",
+    "timestamp": "2026-12-25T01:29:39.775Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798161800953-31",
+    "timestamp": "2026-12-25T01:23:20.953Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798161790763-872",
+    "timestamp": "2026-12-25T01:23:10.763Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798161617734-679",
+    "timestamp": "2026-12-25T01:20:17.734Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798161601976-578",
+    "timestamp": "2026-12-25T01:20:01.976Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "dean-001",
+      "role": "Dean of Academic Affairs",
+      "name": "Dr. Sarah Jenkins"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798161410478-311",
+    "timestamp": "2026-12-25T01:16:50.478Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798161313232-643",
+    "timestamp": "2026-12-25T01:15:13.232Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798161311892-974",
+    "timestamp": "2026-12-25T01:15:11.892Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798160960561-729",
+    "timestamp": "2026-12-25T01:09:20.561Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798160960240-394",
+    "timestamp": "2026-12-25T01:09:20.240Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798160856850-957",
+    "timestamp": "2026-12-25T01:07:36.850Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798160856077-428",
+    "timestamp": "2026-12-25T01:07:36.077Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798160847001-931",
+    "timestamp": "2026-12-25T01:07:27.001Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798160846209-872",
+    "timestamp": "2026-12-25T01:07:26.209Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798160615375-832",
+    "timestamp": "2026-12-25T01:03:35.375Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798160614923-391",
+    "timestamp": "2026-12-25T01:03:34.923Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159967635-766",
+    "timestamp": "2026-12-25T00:52:47.635Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159967278-263",
+    "timestamp": "2026-12-25T00:52:47.278Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159751498-543",
+    "timestamp": "2026-12-25T00:49:11.498Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159751110-589",
+    "timestamp": "2026-12-25T00:49:11.110Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159537073-157",
+    "timestamp": "2026-12-25T00:45:37.073Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159536740-806",
+    "timestamp": "2026-12-25T00:45:36.740Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159528442-958",
+    "timestamp": "2026-12-25T00:45:28.442Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159527479-647",
+    "timestamp": "2026-12-25T00:45:27.479Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159312406-338",
+    "timestamp": "2026-12-25T00:41:52.406Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159311452-985",
+    "timestamp": "2026-12-25T00:41:51.452Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159001881-120",
+    "timestamp": "2026-12-25T00:36:41.881Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798159000863-527",
+    "timestamp": "2026-12-25T00:36:40.863Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798158135575-908",
+    "timestamp": "2026-12-25T00:22:15.575Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798158133214-679",
+    "timestamp": "2026-12-25T00:22:13.214Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798158116988-76",
+    "timestamp": "2026-12-25T00:21:56.988Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798158111603-135",
+    "timestamp": "2026-12-25T00:21:51.603Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798157838841-384",
+    "timestamp": "2026-12-25T00:17:18.841Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798157836651-494",
+    "timestamp": "2026-12-25T00:17:16.651Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798157482362-781",
+    "timestamp": "2026-12-25T00:11:22.362Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798157480441-528",
+    "timestamp": "2026-12-25T00:11:20.441Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798157325542-868",
+    "timestamp": "2026-12-25T00:08:45.542Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798157321609-988",
+    "timestamp": "2026-12-25T00:08:41.609Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798157005645-258",
+    "timestamp": "2026-12-25T00:03:25.645Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798157003778-184",
+    "timestamp": "2026-12-25T00:03:23.778Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156936154-211",
+    "timestamp": "2026-12-25T00:02:16.154Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156925401-318",
+    "timestamp": "2026-12-25T00:02:05.401Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156821607-197",
+    "timestamp": "2026-12-25T00:00:21.607Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156734487-207",
+    "timestamp": "2026-12-24T23:58:54.487Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156732583-961",
+    "timestamp": "2026-12-24T23:58:52.583Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156595166-713",
+    "timestamp": "2026-12-24T23:56:35.166Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156505512-154",
+    "timestamp": "2026-12-24T23:55:05.512Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156502400-498",
+    "timestamp": "2026-12-24T23:55:02.400Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156274598-178",
+    "timestamp": "2026-12-24T23:51:14.598Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156263341-844",
+    "timestamp": "2026-12-24T23:51:03.341Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156209130-494",
+    "timestamp": "2026-12-24T23:50:09.130Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156131934-404",
+    "timestamp": "2026-12-24T23:48:51.934Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798156120083-956",
+    "timestamp": "2026-12-24T23:48:40.083Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798155740993-849",
+    "timestamp": "2026-12-24T23:42:20.993Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798155468899-13",
+    "timestamp": "2026-12-24T23:37:48.899Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798155460889-908",
+    "timestamp": "2026-12-24T23:37:40.889Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798155062454-956",
+    "timestamp": "2026-12-24T23:31:02.454Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798154542958-151",
+    "timestamp": "2026-12-24T23:22:22.959Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798152882242-0",
+    "timestamp": "2026-12-24T22:54:42.242Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798152881749-751",
+    "timestamp": "2026-12-24T22:54:41.749Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798152477781-740",
+    "timestamp": "2026-12-24T22:47:57.781Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798152476937-36",
+    "timestamp": "2026-12-24T22:47:56.937Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798151744174-245",
+    "timestamp": "2026-12-24T22:35:44.174Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798151741953-452",
+    "timestamp": "2026-12-24T22:35:41.954Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798151567324-746",
+    "timestamp": "2026-12-24T22:32:47.324Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798151565399-669",
+    "timestamp": "2026-12-24T22:32:45.399Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798151040843-918",
+    "timestamp": "2026-12-24T22:24:00.843Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798150972608-362",
+    "timestamp": "2026-12-24T22:22:52.608Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798150785415-551",
+    "timestamp": "2026-12-24T22:19:45.415Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798150783281-565",
+    "timestamp": "2026-12-24T22:19:43.281Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798150642935-562",
+    "timestamp": "2026-12-24T22:17:22.935Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798150640543-376",
+    "timestamp": "2026-12-24T22:17:20.543Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798150448067-920",
+    "timestamp": "2026-12-24T22:14:08.067Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798150445994-678",
+    "timestamp": "2026-12-24T22:14:05.994Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798150355901-769",
+    "timestamp": "2026-12-24T22:12:35.901Z",
     "type": "DOCUMENTS_VIEWED",
     "user": {
       "id": "fac-001",
       "role": "Faculty Mentor",
-      "name": "Arjun Kumar"
+      "name": "Prof. Arjun Kumar"
     },
     "details": {
       "totalReturned": 9,
@@ -60,8 +6105,8 @@
     }
   },
   {
-    "id": "rag-audit-1792098942533-124",
-    "timestamp": "2026-10-15T21:15:42.533Z",
+    "id": "rag-audit-1798150263012-73",
+    "timestamp": "2026-12-24T22:11:03.012Z",
     "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
@@ -75,68 +6120,23 @@
     }
   },
   {
-    "id": "rag-audit-1792097823189-380",
-    "timestamp": "2026-10-15T20:57:03.189Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
+    "id": "rag-audit-1798150260946-477",
+    "timestamp": "2026-12-24T22:11:00.946Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
     },
     "details": {
-      "studentId": "student-1",
-      "rollNo": "22BCA041",
-      "dossierReference": "F4B-2026-22BCA041"
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792097264644-490",
-    "timestamp": "2026-10-15T20:47:44.644Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
-    "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
-    },
-    "details": {
-      "studentId": "student-3",
-      "rollNo": "22BCA059",
-      "dossierReference": "F4B-2026-22BCA059"
-    }
-  },
-  {
-    "id": "rag-audit-1792097180776-119",
-    "timestamp": "2026-10-15T20:46:20.776Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
-    "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
-    },
-    "details": {
-      "studentId": "student-5",
-      "rollNo": "22BCA011",
-      "dossierReference": "F4B-2026-22BCA011"
-    }
-  },
-  {
-    "id": "rag-audit-1792096710549-313",
-    "timestamp": "2026-10-15T20:38:30.549Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
-    "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
-    },
-    "details": {
-      "studentId": "student-5",
-      "rollNo": "22BCA011",
-      "dossierReference": "F4B-2026-22BCA011"
-    }
-  },
-  {
-    "id": "rag-audit-1792094947770-2",
-    "timestamp": "2026-10-15T20:09:07.770Z",
+    "id": "rag-audit-1798150154909-673",
+    "timestamp": "2026-12-24T22:09:14.909Z",
     "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
@@ -150,83 +6150,23 @@
     }
   },
   {
-    "id": "rag-audit-1792094947767-892",
-    "timestamp": "2026-10-15T20:09:07.767Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
+    "id": "rag-audit-1798150153012-327",
+    "timestamp": "2026-12-24T22:09:13.012Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
     },
     "details": {
-      "studentId": "student-3",
-      "rollNo": "22BCA059",
-      "dossierReference": "F4B-2026-22BCA059"
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792094716794-789",
-    "timestamp": "2026-10-15T20:05:16.794Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
-    "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
-    },
-    "details": {
-      "studentId": "student-3",
-      "rollNo": "22BCA059",
-      "dossierReference": "F4B-2026-22BCA059"
-    }
-  },
-  {
-    "id": "rag-audit-1792094613543-943",
-    "timestamp": "2026-10-15T20:03:33.543Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
-    "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
-    },
-    "details": {
-      "studentId": "student-3",
-      "rollNo": "22BCA059",
-      "dossierReference": "F4B-2026-22BCA059"
-    }
-  },
-  {
-    "id": "rag-audit-1792094597625-192",
-    "timestamp": "2026-10-15T20:03:17.625Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
-    "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
-    },
-    "details": {
-      "studentId": "student-3",
-      "rollNo": "22BCA059",
-      "dossierReference": "F4B-2026-22BCA059"
-    }
-  },
-  {
-    "id": "rag-audit-1792094428626-485",
-    "timestamp": "2026-10-15T20:00:28.626Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
-    "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
-    },
-    "details": {
-      "studentId": "student-3",
-      "rollNo": "22BCA059",
-      "dossierReference": "F4B-2026-22BCA059"
-    }
-  },
-  {
-    "id": "rag-audit-1792094401876-440",
-    "timestamp": "2026-10-15T20:00:01.876Z",
+    "id": "rag-audit-1798149859212-706",
+    "timestamp": "2026-12-24T22:04:19.212Z",
     "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
@@ -240,38 +6180,23 @@
     }
   },
   {
-    "id": "rag-audit-1792094372337-349",
-    "timestamp": "2026-10-15T19:59:32.337Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
+    "id": "rag-audit-1798149856666-470",
+    "timestamp": "2026-12-24T22:04:16.666Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
     },
     "details": {
-      "studentId": "student-2",
-      "rollNo": "22BCA018",
-      "dossierReference": "F4B-2026-22BCA018"
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792094352048-623",
-    "timestamp": "2026-10-15T19:59:12.048Z",
-    "type": "FORM4B_DOSSIER_GENERATED",
-    "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
-    },
-    "details": {
-      "studentId": "student-1",
-      "rollNo": "22BCA041",
-      "dossierReference": "F4B-2026-22BCA041"
-    }
-  },
-  {
-    "id": "rag-audit-1792094334406-185",
-    "timestamp": "2026-10-15T19:58:54.406Z",
+    "id": "rag-audit-1798149851317-262",
+    "timestamp": "2026-12-24T22:04:11.317Z",
     "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
@@ -285,8 +6210,23 @@
     }
   },
   {
-    "id": "rag-audit-1792094316432-87",
-    "timestamp": "2026-10-15T19:58:36.432Z",
+    "id": "rag-audit-1798149848341-385",
+    "timestamp": "2026-12-24T22:04:08.341Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798149523080-49",
+    "timestamp": "2026-12-24T21:58:43.080Z",
     "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
@@ -300,93 +6240,1263 @@
     }
   },
   {
-    "id": "rag-audit-1792091967691-149",
-    "timestamp": "2026-10-15T19:19:27.691Z",
-    "type": "POLICY_QUERY",
+    "id": "rag-audit-1798149368076-849",
+    "timestamp": "2026-12-24T21:56:08.076Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
       "role": "Faculty Mentor",
       "name": "Prof. Arjun Kumar"
     },
     "details": {
-      "query": "What are the attendance rules for 65%?",
-      "resultsCount": 4,
-      "hasStudentContext": false
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792091956473-783",
-    "timestamp": "2026-10-15T19:19:16.473Z",
-    "type": "POLICY_QUERY",
+    "id": "rag-audit-1798149318099-596",
+    "timestamp": "2026-12-24T21:55:18.099Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
       "role": "Faculty Mentor",
       "name": "Prof. Arjun Kumar"
     },
     "details": {
-      "query": "What are the attendance rules for 65%?",
-      "resultsCount": 4,
-      "hasStudentContext": false
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792091853204-40",
-    "timestamp": "2026-10-15T19:17:33.204Z",
-    "type": "DOCUMENTS_VIEWED",
+    "id": "rag-audit-1798149313368-964",
+    "timestamp": "2026-12-24T21:55:13.368Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
     },
     "details": {
-      "totalReturned": 5,
-      "includeSuperseded": false,
-      "includeDraft": false
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792091691030-430",
-    "timestamp": "2026-10-15T19:14:51.030Z",
-    "type": "DOCUMENTS_VIEWED",
+    "id": "rag-audit-1798148983515-684",
+    "timestamp": "2026-12-24T21:49:43.515Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
       "role": "Faculty Mentor",
       "name": "Prof. Arjun Kumar"
     },
     "details": {
-      "totalReturned": 5,
-      "includeSuperseded": false,
-      "includeDraft": false
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792091447442-184",
-    "timestamp": "2026-10-15T19:10:47.442Z",
-    "type": "DOCUMENTS_VIEWED",
+    "id": "rag-audit-1798148979541-438",
+    "timestamp": "2026-12-24T21:49:39.541Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
-      "id": "fac-001",
-      "role": "Faculty Mentor",
-      "name": "Prof. Arjun Kumar"
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
     },
     "details": {
-      "totalReturned": 5,
-      "includeSuperseded": false,
-      "includeDraft": false
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   },
   {
-    "id": "rag-audit-1792091380213-511",
-    "timestamp": "2026-10-15T19:09:40.213Z",
-    "type": "DOCUMENTS_VIEWED",
+    "id": "rag-audit-1798147775442-899",
+    "timestamp": "2026-12-24T21:29:35.443Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798147775161-148",
+    "timestamp": "2026-12-24T21:29:35.161Z",
+    "type": "COHORT_POLICY_AUDIT",
     "user": {
       "id": "fac-001",
       "role": "Faculty Mentor",
       "name": "Prof. Arjun Kumar"
     },
     "details": {
-      "totalReturned": 5,
-      "includeSuperseded": false,
-      "includeDraft": false
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798147711930-389",
+    "timestamp": "2026-12-24T21:28:31.930Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798147220065-667",
+    "timestamp": "2026-12-24T21:20:20.065Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798147219174-429",
+    "timestamp": "2026-12-24T21:20:19.174Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798147071972-915",
+    "timestamp": "2026-12-24T21:17:51.972Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798147071636-421",
+    "timestamp": "2026-12-24T21:17:51.636Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798146987028-335",
+    "timestamp": "2026-12-24T21:16:27.028Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798146810407-896",
+    "timestamp": "2026-12-24T21:13:30.407Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798146807777-380",
+    "timestamp": "2026-12-24T21:13:27.777Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798146191567-232",
+    "timestamp": "2026-12-24T21:03:11.567Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798146189256-944",
+    "timestamp": "2026-12-24T21:03:09.256Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145758251-91",
+    "timestamp": "2026-12-24T20:55:58.251Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145756323-933",
+    "timestamp": "2026-12-24T20:55:56.323Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145557266-276",
+    "timestamp": "2026-12-24T20:52:37.266Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145552414-138",
+    "timestamp": "2026-12-24T20:52:32.414Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145547452-453",
+    "timestamp": "2026-12-24T20:52:27.452Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145545669-175",
+    "timestamp": "2026-12-24T20:52:25.669Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145285427-377",
+    "timestamp": "2026-12-24T20:48:05.427Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145249357-720",
+    "timestamp": "2026-12-24T20:47:29.357Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145245600-920",
+    "timestamp": "2026-12-24T20:47:25.600Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145175925-636",
+    "timestamp": "2026-12-24T20:46:15.925Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798145173997-364",
+    "timestamp": "2026-12-24T20:46:13.997Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798144189908-114",
+    "timestamp": "2026-12-24T20:29:49.908Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798144186210-802",
+    "timestamp": "2026-12-24T20:29:46.210Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798143624005-712",
+    "timestamp": "2026-12-24T20:20:24.005Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "fac-001",
+      "role": "Faculty Mentor",
+      "name": "Prof. Arjun Kumar"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798143552602-129",
+    "timestamp": "2026-12-24T20:19:12.602Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798143437950-913",
+    "timestamp": "2026-12-24T20:17:17.950Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798143437638-180",
+    "timestamp": "2026-12-24T20:17:17.638Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798142784805-840",
+    "timestamp": "2026-12-24T20:06:24.805Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798142703126-252",
+    "timestamp": "2026-12-24T20:05:03.126Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798142701318-107",
+    "timestamp": "2026-12-24T20:05:01.318Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798142380625-330",
+    "timestamp": "2026-12-24T19:59:40.625Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798142380204-205",
+    "timestamp": "2026-12-24T19:59:40.204Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798142213892-159",
+    "timestamp": "2026-12-24T19:56:53.892Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798142211788-350",
+    "timestamp": "2026-12-24T19:56:51.788Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798142202547-845",
+    "timestamp": "2026-12-24T19:56:42.547Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798142202224-506",
+    "timestamp": "2026-12-24T19:56:42.224Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798141989419-309",
+    "timestamp": "2026-12-24T19:53:09.419Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798141989047-432",
+    "timestamp": "2026-12-24T19:53:09.047Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798141565358-588",
+    "timestamp": "2026-12-24T19:46:05.358Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798141453274-768",
+    "timestamp": "2026-12-24T19:44:13.274Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798141451454-189",
+    "timestamp": "2026-12-24T19:44:11.454Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798141278450-417",
+    "timestamp": "2026-12-24T19:41:18.450Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798141277755-390",
+    "timestamp": "2026-12-24T19:41:17.755Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798141118930-183",
+    "timestamp": "2026-12-24T19:38:38.930Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798141117679-187",
+    "timestamp": "2026-12-24T19:38:37.679Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798140959852-567",
+    "timestamp": "2026-12-24T19:35:59.852Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798140959353-427",
+    "timestamp": "2026-12-24T19:35:59.353Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798140817142-502",
+    "timestamp": "2026-12-24T19:33:37.142Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798140726721-839",
+    "timestamp": "2026-12-24T19:32:06.721Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798140339059-344",
+    "timestamp": "2026-12-24T19:25:39.059Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798140019805-863",
+    "timestamp": "2026-12-24T19:20:19.805Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798140019602-900",
+    "timestamp": "2026-12-24T19:20:19.602Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798140009397-994",
+    "timestamp": "2026-12-24T19:20:09.397Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798140006439-904",
+    "timestamp": "2026-12-24T19:20:06.439Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798139987897-553",
+    "timestamp": "2026-12-24T19:19:47.897Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798139986227-300",
+    "timestamp": "2026-12-24T19:19:46.227Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798139876713-129",
+    "timestamp": "2026-12-24T19:17:56.713Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798139875977-686",
+    "timestamp": "2026-12-24T19:17:55.977Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798139631183-176",
+    "timestamp": "2026-12-24T19:13:51.183Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798139541277-405",
+    "timestamp": "2026-12-24T19:12:21.277Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798139447620-547",
+    "timestamp": "2026-12-24T19:10:47.620Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798138727275-832",
+    "timestamp": "2026-12-24T18:58:47.275Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798138691765-624",
+    "timestamp": "2026-12-24T18:58:11.765Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798138690382-13",
+    "timestamp": "2026-12-24T18:58:10.382Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137926038-705",
+    "timestamp": "2026-12-24T18:45:26.038Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137924427-429",
+    "timestamp": "2026-12-24T18:45:24.427Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137706246-733",
+    "timestamp": "2026-12-24T18:41:46.246Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137663209-327",
+    "timestamp": "2026-12-24T18:41:03.209Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137661870-450",
+    "timestamp": "2026-12-24T18:41:01.870Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137644335-695",
+    "timestamp": "2026-12-24T18:40:44.335Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137642589-221",
+    "timestamp": "2026-12-24T18:40:42.589Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137624072-756",
+    "timestamp": "2026-12-24T18:40:24.072Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137624035-177",
+    "timestamp": "2026-12-24T18:40:24.035Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137384756-607",
+    "timestamp": "2026-12-24T18:36:24.756Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798137384175-158",
+    "timestamp": "2026-12-24T18:36:24.175Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798136907087-316",
+    "timestamp": "2026-12-24T18:28:27.087Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
+    }
+  },
+  {
+    "id": "rag-audit-1798136329572-778",
+    "timestamp": "2026-12-24T18:18:49.572Z",
+    "type": "COHORT_POLICY_AUDIT",
+    "user": {
+      "id": "student-1",
+      "role": "Student",
+      "name": "Meera Nair"
+    },
+    "details": {
+      "totalStudents": 32,
+      "debarmentRisk": 1,
+      "condonationEligible": 3
     }
   }
 ]

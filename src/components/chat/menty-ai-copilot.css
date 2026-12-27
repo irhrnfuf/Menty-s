@@ -1,0 +1,896 @@
+/* Production Menty AI Co-Pilot studio styling (quiet charcoal & white aesthetic) */
+
+.menty-copilot-modal.is-ai-studio .menty-copilot-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  background: transparent !important;
+}
+
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-copilot-header {
+  border-bottom-color: rgba(24, 24, 22, 0.08) !important;
+}
+
+/* Crisp white logo badge (zero mint, zero harsh halo) */
+.menty-copilot-modal.is-ai-studio .menty-avatar-badge {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  background: #f4f2ee !important;
+  color: #171717 !important;
+  border: 0 !important;
+}
+
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-avatar-badge {
+  background: #171717 !important;
+  color: #f4f2ee !important;
+}
+
+.menty-copilot-modal.is-ai-studio #assistantTitle {
+  font-family: var(--font-sans, 'IBM Plex Sans', sans-serif) !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
+}
+
+/* Auto-hide Clear when conversation is empty */
+.menty-copilot-modal.is-ai-studio.is-ai-empty #clearMentyChatBtn {
+  display: none !important;
+}
+
+/* Crisp circular ghost Close button */
+.menty-copilot-modal.is-ai-studio #closeAssistant {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(244, 242, 238, 0.72) !important;
+  box-shadow: none !important;
+  transition: background-color 140ms ease, color 140ms ease, transform 90ms ease-out;
+}
+
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio #closeAssistant {
+  color: rgba(24, 24, 22, 0.65) !important;
+}
+
+@media (hover: hover) {
+  .menty-copilot-modal.is-ai-studio #closeAssistant:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+  }
+
+  :root[data-theme="light"] .menty-copilot-modal.is-ai-studio #closeAssistant:hover {
+    background: rgba(24, 24, 22, 0.08) !important;
+    color: #171717 !important;
+  }
+}
+
+.menty-copilot-modal.is-ai-studio #closeAssistant:active {
+  transform: scale(0.94);
+}
+
+/* Empty canvas — dead-center stack with subtle dark charcoal radial depth */
+.menty-copilot-modal.is-ai-studio.is-ai-empty #mentyEmptyState {
+  display: none !important;
+}
+
+.mai-hero-slot {
+  display: none;
+}
+
+.menty-copilot-modal.is-ai-studio.is-ai-empty .mai-hero-slot {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+}
+
+.mai-empty-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px;
+  overflow: hidden;
+}
+
+.mai-charcoal-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 62% 54% at 50% 52%,
+    rgba(0, 0, 0, 0.42) 0%,
+    rgba(10, 10, 9, 0.24) 48%,
+    transparent 82%
+  );
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .mai-charcoal-glow {
+  background: radial-gradient(
+    ellipse 62% 54% at 50% 52%,
+    rgba(24, 24, 22, 0.05) 0%,
+    rgba(24, 24, 22, 0.02) 48%,
+    transparent 82%
+  );
+}
+
+.mai-center-stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 26px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.mai-greeting-title {
+  margin: 0;
+  font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--text-primary, #f4f2ee);
+}
+
+/* Symmetrical 2-column grid dead-center beneath greeting */
+.mai-starter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.mai-starter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-primary, #edeae4);
+  font-family: var(--font-sans, 'IBM Plex Sans', sans-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+:root[data-theme="light"] .mai-starter-pill {
+  background: rgba(24, 24, 22, 0.04);
+  border-color: rgba(24, 24, 22, 0.09);
+}
+
+@media (hover: hover) {
+  .mai-starter-pill:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  :root[data-theme="light"] .mai-starter-pill:hover {
+    background: rgba(24, 24, 22, 0.08);
+    border-color: rgba(24, 24, 22, 0.16);
+  }
+}
+
+.mai-starter-pill:active {
+  transform: scale(0.96);
+}
+
+.mai-starter-icon {
+  flex-shrink: 0;
+}
+
+.mai-starter-pill.tone-coral .mai-starter-icon { color: #e89683; }
+.mai-starter-pill.tone-amber .mai-starter-icon { color: #dfc07f; }
+.mai-starter-pill.tone-mint .mai-starter-icon { color: #6cc9ae; }
+.mai-starter-pill.tone-cream .mai-starter-icon { color: #dedad2; }
+
+:root[data-theme="light"] .mai-starter-pill.tone-coral .mai-starter-icon { color: #b54e39; }
+:root[data-theme="light"] .mai-starter-pill.tone-amber .mai-starter-icon { color: #9c7228; }
+:root[data-theme="light"] .mai-starter-pill.tone-mint .mai-starter-icon { color: #24785f; }
+:root[data-theme="light"] .mai-starter-pill.tone-cream .mai-starter-icon { color: #47443f; }
+
+@media (max-width: 520px) {
+  .mai-starter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Unified floating composer pill (zero double-border, calm neutral focus rim) */
+.menty-copilot-modal.is-ai-studio .menty-input-dock {
+  border-top: 0 !important;
+  background: transparent !important;
+  padding: 6px 20px 20px !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-input-form {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-input-field-wrap,
+html.dark .menty-copilot-modal.is-ai-studio .menty-input-field-wrap,
+html.dark .menty-copilot-modal.is-ai-studio .menty-input-field-wrap:focus-within {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 6px 6px 18px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28) !important;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-input-field-wrap:focus-within,
+html.dark .menty-copilot-modal.is-ai-studio .menty-input-field-wrap:focus-within {
+  background: rgba(255, 255, 255, 0.075) !important;
+  border-color: rgba(244, 242, 238, 0.28) !important;
+  box-shadow:
+    0 0 0 3px rgba(244, 242, 238, 0.07),
+    0 12px 32px rgba(0, 0, 0, 0.34) !important;
+}
+
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-input-field-wrap {
+  background: #ffffff !important;
+  border-color: rgba(24, 24, 22, 0.12) !important;
+  box-shadow: 0 8px 24px rgba(24, 24, 22, 0.08) !important;
+}
+
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-input-field-wrap:focus-within {
+  border-color: rgba(24, 24, 22, 0.28) !important;
+  box-shadow:
+    0 0 0 3px rgba(24, 24, 22, 0.07),
+    0 10px 26px rgba(24, 24, 22, 0.1) !important;
+}
+
+.menty-copilot-modal.is-ai-studio #assistantInput {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 8px 0 !important;
+  font-size: 14px !important;
+}
+
+.menty-copilot-modal.is-ai-studio #assistantInput:focus-visible {
+  outline: none;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-input-field-wrap:focus-within {
+  outline: 2px solid var(--border-focus, #d8ad60);
+  outline-offset: 2px;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-send-btn {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 999px !important;
+  flex-shrink: 0 !important;
+  background: #f4f2ee !important;
+  color: #171717 !important;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+}
+
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-send-btn {
+  background: #171717 !important;
+  color: #f4f2ee !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-send-btn:active {
+  transform: scale(0.94) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mai-starter-pill,
+  .menty-copilot-modal.is-ai-studio #closeAssistant,
+  .menty-copilot-modal.is-ai-studio .menty-send-btn {
+    transition: none;
+  }
+
+  .menty-ai-card.is-streaming .menty-ai-body::after {
+    animation: none;
+  }
+}
+
+/* Smooth inline blinking caret tracking the last rendered word */
+.menty-ai-card.is-streaming .menty-ai-body::after {
+  display: none !important;
+  content: none !important;
+}
+
+.mai-stream-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-inline-start: 2px;
+  border-radius: 1px;
+  background: rgba(244, 242, 238, 0.78);
+  vertical-align: -0.15em;
+  animation: mai-caret-blink 0.85s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .mai-stream-caret {
+  background: rgba(23, 23, 23, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mai-stream-caret {
+    animation: none;
+    display: none;
+  }
+}
+
+@keyframes mai-caret-blink {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.2; }
+}
+
+/* ── Co-Pilot Tools & Actions Modal (#mentyToolsModal) ──────────────────── */
+.mai-tools-modal {
+  position: relative;
+  width: min(560px, calc(100vw - 32px));
+  max-width: 560px !important;
+  padding: 24px !important;
+  border-radius: 20px !important;
+  background: #1f1e1c !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5) !important;
+}
+
+:root[data-theme="light"] .mai-tools-modal {
+  background: #ffffff !important;
+  border-color: rgba(24, 24, 22, 0.1) !important;
+  box-shadow: 0 24px 56px rgba(24, 24, 22, 0.14) !important;
+}
+
+.mai-tools-close {
+  position: absolute !important;
+  top: 18px !important;
+  right: 18px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(244, 242, 238, 0.68) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 90ms ease-out;
+}
+
+:root[data-theme="light"] .mai-tools-close {
+  color: rgba(24, 24, 22, 0.6) !important;
+}
+
+@media (hover: hover) {
+  .mai-tools-close:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+  }
+
+  :root[data-theme="light"] .mai-tools-close:hover {
+    background: rgba(24, 24, 22, 0.08) !important;
+    color: #171717 !important;
+  }
+}
+
+.mai-tools-close:active {
+  transform: scale(0.94);
+}
+
+.mai-tools-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-inline-end: 40px;
+  margin-bottom: 18px;
+}
+
+.mai-tools-header-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: #f4f2ee;
+}
+
+:root[data-theme="light"] .mai-tools-header-icon {
+  background: transparent;
+  border: 0;
+  color: #171717;
+}
+
+.mai-tools-header-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.mai-tools-header-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mai-tools-eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary, #928e87);
+}
+
+.mai-tools-header-copy h2 {
+  margin: 0;
+  font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--text-primary, #f4f2ee);
+}
+
+.mai-tools-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary, #a29e97);
+}
+
+.mai-tools-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mai-tool-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-primary, #f4f2ee);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="light"] .mai-tool-row {
+  background: rgba(24, 24, 22, 0.03);
+  border-color: rgba(24, 24, 22, 0.08);
+  color: #171717;
+}
+
+@media (hover: hover) {
+  .mai-tool-row:hover {
+    background: rgba(255, 255, 255, 0.075);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .mai-tool-row:hover .mai-tool-arrow {
+    transform: translateX(2px);
+    color: var(--text-primary, #f4f2ee);
+  }
+
+  :root[data-theme="light"] .mai-tool-row:hover {
+    background: rgba(24, 24, 22, 0.06);
+    border-color: rgba(24, 24, 22, 0.14);
+  }
+}
+
+.mai-tool-row:active {
+  transform: scale(0.985);
+}
+
+.mai-tool-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.065);
+  color: var(--text-primary, #f4f2ee);
+}
+
+:root[data-theme="light"] .mai-tool-icon {
+  background: rgba(24, 24, 22, 0.06);
+  color: #171717;
+}
+
+.mai-tool-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.mai-tool-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mai-tool-copy strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary, #f4f2ee);
+}
+
+.mai-tool-copy span {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-secondary, #9c9891);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mai-tool-arrow {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: rgba(244, 242, 238, 0.42);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms ease;
+}
+
+:root[data-theme="light"] .mai-tool-arrow {
+  color: rgba(24, 24, 22, 0.38);
+}
+
+/* ── Clean ChatGPT / Claude borderless prose conversation flow ─────────── */
+.menty-copilot-modal.is-ai-studio .menty-chat-stream {
+  padding: 20px 24px 12px !important;
+  gap: 18px !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-msg-row.assistant {
+  max-width: 720px;
+  width: 100%;
+  margin-inline: auto;
+  align-items: flex-start !important;
+  gap: 12px !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-msg-avatar,
+.menty-copilot-modal.is-ai-studio .menty-ai-header,
+.menty-copilot-modal.is-ai-studio .menty-ai-badge,
+.menty-copilot-modal.is-ai-studio .menty-user-bubble .msg-time {
+  display: none !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-ai-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ChatGPT-style footer row below every AI response */
+.menty-copilot-modal.is-ai-studio .menty-ai-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  min-height: 24px;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-ai-time {
+  font-size: 11px !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: rgba(244, 242, 238, 0.36) !important;
+  user-select: none;
+}
+
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-ai-time {
+  color: rgba(24, 24, 22, 0.42) !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-ai-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: -6px;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-copy-btn,
+.menty-copilot-modal.is-ai-studio .menty-regen-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: rgba(244, 242, 238, 0.46) !important;
+  opacity: 0.72;
+  cursor: pointer;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease,
+    transform 120ms var(--ease-expo);
+}
+
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-copy-btn,
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-regen-btn {
+  color: rgba(24, 24, 22, 0.5) !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-regen-icon {
+  pointer-events: none;
+  transition: transform 240ms var(--ease-expo);
+}
+
+.menty-copilot-modal.is-ai-studio .menty-regen-btn.is-spinning .menty-regen-icon {
+  transform: rotate(360deg);
+  transition: transform 400ms var(--ease-expo);
+}
+
+.menty-copilot-modal.is-ai-studio .menty-regen-btn:active {
+  transform: scale(0.88);
+}
+
+.menty-copilot-modal.is-ai-studio .menty-regen-btn:focus-visible {
+  opacity: 1;
+  outline: 1.5px solid rgba(244, 242, 238, 0.45);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .menty-copilot-modal.is-ai-studio .menty-regen-btn:hover {
+    opacity: 1;
+    color: rgba(244, 242, 238, 0.92) !important;
+    transform: translateY(-0.5px);
+  }
+
+  .menty-copilot-modal.is-ai-studio .menty-regen-btn:hover .menty-regen-icon {
+    transform: rotate(24deg);
+  }
+
+  :root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-regen-btn:hover {
+    color: rgba(24, 24, 22, 0.9) !important;
+  }
+}
+
+.menty-copilot-modal.is-ai-studio .menty-copy-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menty-copilot-modal.is-ai-studio .menty-copy-icon--copy {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.menty-copilot-modal.is-ai-studio .menty-copy-icon--check {
+  opacity: 0;
+  transform: scale(0.72);
+}
+
+.menty-copilot-modal.is-ai-studio .menty-copy-btn.is-copied {
+  opacity: 1;
+  color: rgba(244, 242, 238, 0.9) !important;
+}
+
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-copy-btn.is-copied {
+  color: rgba(24, 24, 22, 0.88) !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-copy-btn.is-copied .menty-copy-icon--copy {
+  opacity: 0;
+  transform: scale(0.72);
+}
+
+.menty-copilot-modal.is-ai-studio .menty-copy-btn.is-copied .menty-copy-icon--check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.menty-copilot-modal.is-ai-studio .menty-copy-btn:active {
+  transform: scale(0.88);
+}
+
+.menty-copilot-modal.is-ai-studio .menty-copy-btn:focus-visible {
+  opacity: 1;
+  outline: 1.5px solid rgba(244, 242, 238, 0.45);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .menty-copilot-modal.is-ai-studio .menty-copy-btn:hover {
+    opacity: 1;
+    background: transparent !important;
+    color: rgba(244, 242, 238, 0.92) !important;
+    transform: translateY(-0.5px);
+  }
+
+  :root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-copy-btn:hover {
+    color: rgba(24, 24, 22, 0.9) !important;
+  }
+}
+
+/* Hide footer while streaming so it lands cleanly once the reply finishes */
+.menty-copilot-modal.is-ai-studio .menty-ai-card.is-streaming .menty-ai-footer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-ai-card:not(.is-streaming) .menty-ai-footer {
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+/* Legacy typing bar above composer retired in favor of inline Breathing Cadence */
+#mentyTypingWrap {
+  display: none !important;
+}
+
+/* Inline Breathing Cadence AI thinking skeleton inside the chat stream */
+.menty-copilot-modal.is-ai-studio .menty-thinking-row {
+  max-width: 720px;
+  width: 100%;
+  margin-inline: auto;
+  padding-top: 2px;
+}
+
+.mai-breathe-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+  padding: 4px 0;
+}
+
+.mai-breathe-bar {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(244, 242, 238, 0.11);
+  transform-origin: left center;
+  animation: mai-breathe 1.8s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .mai-breathe-bar {
+  background: rgba(28, 25, 23, 0.09);
+}
+
+.mai-breathe-bar:nth-child(2) {
+  animation-delay: 180ms;
+}
+
+.mai-breathe-bar:nth-child(3) {
+  animation-delay: 360ms;
+}
+
+@keyframes mai-breathe {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scaleX(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.mai-breathe-status {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--text-tertiary);
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity 220ms var(--ease-expo),
+    transform 220ms var(--ease-expo);
+}
+
+.menty-thinking-row.is-status-visible .mai-breathe-status {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mai-breathe-bar {
+    animation: none !important;
+    opacity: 0.65;
+  }
+
+  .mai-breathe-status {
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menty-copilot-modal.is-ai-studio .menty-copy-btn,
+  .menty-copilot-modal.is-ai-studio .menty-copy-icon,
+  .menty-copilot-modal.is-ai-studio .menty-regen-btn,
+  .menty-copilot-modal.is-ai-studio .menty-regen-icon,
+  .menty-copilot-modal.is-ai-studio .menty-ai-card:not(.is-streaming) .menty-ai-footer {
+    transition: none !important;
+  }
+}
+
+.menty-copilot-modal.is-ai-studio .menty-ai-body {
+  padding: 0 !important;
+  font-size: 14.5px !important;
+  line-height: 1.6 !important;
+  color: var(--text-primary, #f1efe9) !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-ai-body p {
+  margin: 0 0 8px !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-ai-body p:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* Subtle right-aligned user bubble */
+.menty-copilot-modal.is-ai-studio .menty-msg-row.user {
+  max-width: 720px;
+  width: 100%;
+  margin-inline: auto;
+  justify-content: flex-end !important;
+}
+
+.menty-copilot-modal.is-ai-studio .menty-user-bubble {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--text-primary, #f4f2ee) !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  padding: 10px 16px !important;
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+  max-width: 78%;
+}
+
+:root[data-theme="light"] .menty-copilot-modal.is-ai-studio .menty-user-bubble {
+  background: rgba(24, 24, 22, 0.07) !important;
+  color: #171717 !important;
+}

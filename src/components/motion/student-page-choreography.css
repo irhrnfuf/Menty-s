@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Student Page Choreography — Expressive Drop-Down Wave
+   - Uses individual CSS `translate` so inline `transform: translate3d(...)`
+     on free-dragged Student Overview widgets is NEVER overwritten.
+   - Composite-only properties (translate + opacity), zero layout thrash.
+   - Collapses to a calm opacity fade under prefers-reduced-motion: reduce.
+   ========================================================================== */
+
+@keyframes st-drop-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--st-drop-y, -20px);
+    scale: 0.986;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+.st-drop-item {
+  animation-name: st-drop-in;
+  animation-duration: var(--st-drop-dur, 420ms);
+  animation-delay: var(--st-drop-delay, 0ms);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+/* Collapse choreography cleanly for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes st-drop-in {
+    from {
+      opacity: 0;
+      translate: 0 0;
+      scale: 1;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  .st-drop-item {
+    animation-duration: 160ms !important;
+    animation-delay: 0ms !important;
+  }
+}

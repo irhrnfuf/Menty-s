@@ -51,6 +51,54 @@ export async function login(identifier, password) {
   return data.user;
 }
 
+export async function loginWithSso(email) {
+  let response;
+  try {
+    response = await fetch('/api/auth/sso', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email })
+    });
+  } catch (cause) {
+    throw new Error('Unable to connect to the University SSO server.', { cause });
+  }
+
+  const data = await readJson(response);
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || 'University SSO sign-in failed.');
+  }
+  return data.user;
+}
+
+export async function requestPasswordReset(email) {
+  const response = await fetch('/api/auth/forgot-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email })
+  });
+  const data = await readJson(response);
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || 'Unable to send reset code.');
+  }
+  return data;
+}
+
+export async function confirmPasswordReset({ email, code, newPassword }) {
+  const response = await fetch('/api/auth/reset-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email, code, newPassword })
+  });
+  const data = await readJson(response);
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || 'Unable to reset password.');
+  }
+  return data;
+}
+
 export async function registerStudent(student) {
   let response;
   try {

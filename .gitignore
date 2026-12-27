@@ -37,3 +37,12 @@ work/
 test/
 referenced-chatgpt-conversation-this-is-an/
 .freebuff/
+
+# Local archives, previews & agent tooling
+*.zip
+Menty-Preview/
+my-project/
+.agents/
+.codex/
+.mcp.json
+skills-lock.json

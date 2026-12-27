@@ -1,0 +1,305 @@
+/* Interactive Obsidian-style Knowledge Graph View (Monochrome Charcoal / Paper) */
+
+.ngv-root {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: var(--background-primary, #171717);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.ngv-root:active {
+  cursor: grabbing;
+}
+
+.ngv-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Edges */
+.ngv-edge {
+  stroke: var(--border-secondary, #474542);
+  stroke-width: 1;
+  transition: opacity 160ms ease, stroke 160ms ease, stroke-width 160ms ease;
+}
+
+.ngv-edge--tag {
+  stroke-dasharray: 3 3;
+}
+
+.ngv-edge--link {
+  stroke: var(--text-secondary, #96938d);
+  stroke-width: 1.3;
+}
+
+.ngv-edge.is-hi {
+  opacity: 0.72;
+}
+
+.ngv-edge.is-dim {
+  opacity: 0.1;
+}
+
+/* Nodes */
+.ngv-node {
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+
+.ngv-node:focus-visible {
+  outline: 2px solid var(--border-focus, #d8ad60);
+  outline-offset: 4px;
+}
+
+.ngv-node:focus-visible .ngv-dot--note {
+  stroke: var(--border-focus, #d8ad60);
+  stroke-width: 2.5;
+}
+
+.ngv-node.is-dim {
+  opacity: 0.18;
+}
+
+.ngv-node.is-hi {
+  opacity: 1;
+}
+
+.ngv-dot--note {
+  fill: var(--text-secondary, #96938d);
+  stroke: var(--background-primary, #171717);
+  stroke-width: 1.5;
+  transition: fill 140ms ease, r 140ms ease;
+}
+
+.ngv-node:hover .ngv-dot--note,
+.ngv-node.is-current .ngv-dot--note {
+  fill: var(--text-primary, #f1f0ed);
+}
+
+.ngv-dot--note.is-pinned {
+  fill: #d8ad60;
+}
+
+.ngv-dot--subject {
+  fill: var(--background-secondary, #20201f);
+  stroke: var(--text-primary, #f1f0ed);
+  stroke-width: 1.8;
+}
+
+.ngv-node:focus-visible .ngv-dot {
+  stroke: var(--text-primary, #f1f0ed);
+  stroke-width: 2.5;
+}
+
+.ngv-label {
+  font-family: var(--font-sans, inherit);
+  font-size: 11px;
+  font-weight: 400;
+  fill: var(--text-secondary, #96938d);
+  pointer-events: none;
+  transition: fill 140ms ease;
+}
+
+.ngv-node.is-subject .ngv-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--text-primary, #f1f0ed);
+}
+
+.ngv-node:hover .ngv-label,
+.ngv-node.is-current .ngv-label {
+  fill: var(--text-primary, #f1f0ed);
+}
+
+/* HUD overlays */
+.ngv-hud-top {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ngv-hud-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, #353432);
+  background: color-mix(in srgb, var(--background-secondary, #20201f) 88%, transparent);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.ngv-hud-title > span:first-child {
+  font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
+  font-size: 17px;
+  color: var(--text-primary, #f1f0ed);
+}
+
+.ngv-hud-stats {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary, #96938d);
+}
+
+.ngv-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, #353432);
+  background: color-mix(in srgb, var(--background-secondary, #20201f) 88%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--text-primary, #f1f0ed);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ngv-close-btn:hover {
+    border-color: var(--border-secondary, #474542);
+    background: var(--surface-card, #242321);
+  }
+}
+
+.ngv-close-btn:focus-visible {
+  outline: 2px solid var(--border-focus, var(--text-primary));
+  outline-offset: 2px;
+}
+
+.ngv-hud-bottom-left {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  max-width: calc(100% - 140px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ngv-hint {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--background-secondary, #20201f) 84%, transparent);
+  border: 1px solid var(--border-subtle, #353432);
+  font-size: 12px;
+  color: var(--text-secondary, #96938d);
+}
+
+.ngv-inspect-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-secondary, #474542);
+  background: color-mix(in srgb, var(--surface-card, #242321) 92%, transparent);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.ngv-inspect-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary, #f1f0ed);
+}
+
+.ngv-inspect-meta {
+  font-size: 12px;
+  color: var(--text-secondary, #96938d);
+}
+
+.ngv-inspect-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--text-primary, #f1f0ed);
+  color: var(--background-primary, #171717);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ngv-zoom-controls {
+  position: absolute;
+  bottom: 18px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle, #353432);
+  background: color-mix(in srgb, var(--background-secondary, #20201f) 88%, transparent);
+  backdrop-filter: blur(8px);
+  z-index: 2;
+}
+
+.ngv-zoom-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary, #96938d);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+}
+
+.ngv-zoom-btn:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ngv-zoom-btn:hover {
+    background: var(--background-hover, rgba(255, 255, 255, 0.08));
+    color: var(--text-primary, #f1f0ed);
+  }
+}
+
+.ngv-zoom-btn:focus-visible {
+  outline: 2px solid var(--border-focus, var(--text-primary));
+  outline-offset: 2px;
+}
+
+/* Light theme parity */
+:root[data-theme="light"] .ngv-edge {
+  stroke: #d6d0c4;
+}
+
+:root[data-theme="light"] .ngv-edge--link {
+  stroke: #6b655f;
+}
+
+:root[data-theme="light"] .ngv-dot--note {
+  fill: #6b655f;
+  stroke: #f7f5f0;
+}
+
+:root[data-theme="light"] .ngv-dot--subject {
+  fill: #fdfcf9;
+  stroke: #1c1917;
+}

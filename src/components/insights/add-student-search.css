@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Compare Students Side-by-Side — Always-Ready Student Search Bar (Option 03)
+   Compact dropdown height (~4-5 rows visible), auto-flips upward if near fold.
+   ========================================================================== */
+
+.asp-root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-sans);
+}
+
+.asp-input-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 232px;
+}
+
+.asp-input-box svg.asp-search-ic {
+  position: absolute;
+  left: 10px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.asp-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 30px 0 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border-secondary);
+  background: var(--background-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 150ms var(--ease-expo), background-color 150ms var(--ease-expo);
+}
+
+.asp-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.asp-input:hover:not(:disabled) {
+  border-color: var(--border-focus);
+}
+
+.asp-input:focus {
+  border-color: var(--border-focus);
+}
+
+.asp-input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.asp-clear-btn {
+  position: absolute;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.asp-clear-btn:hover {
+  color: var(--text-primary);
+  background: var(--background-selected);
+}
+
+.asp-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 288px;
+  max-height: 196px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid var(--border-secondary);
+  background: var(--card-background);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  z-index: 90;
+  animation: asp-pop 140ms var(--ease-expo);
+}
+
+@keyframes asp-pop {
+  from { opacity: 0; transform: translateY(-3px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.asp-list {
+  overflow-y: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-secondary) transparent;
+}
+
+.asp-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 130ms var(--ease-expo);
+}
+
+.asp-item:hover {
+  background: var(--background-hover);
+}
+
+.asp-item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.asp-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: block;
+}
+
+.asp-avatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.asp-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.asp-item-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.asp-item-roll {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--text-tertiary);
+}
+
+.asp-item-pct {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--status-success);
+}
+
+.asp-item-pct.is-warn {
+  color: var(--status-warning);
+}
+
+.asp-item-pct.is-danger {
+  color: var(--status-danger);
+}
+
+.asp-empty {
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asp-menu {
+    animation: none !important;
+  }
+  .asp-input,
+  .asp-item {
+    transition: none !important;
+  }
+}

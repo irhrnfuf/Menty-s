@@ -1,19 +1,18 @@
 import { memo } from 'react';
 import LegacyMarkup from '../common/LegacyMarkup.jsx';
-import RecentActivities from './RecentActivities.jsx';
-import DashboardMetrics from './DashboardMetrics.jsx';
-import WelcomeSection from './WelcomeSection.jsx';
+import MentorBriefingHeader from './MentorBriefingHeader.jsx';
 
 function MentorOverview() {
   return (
     <section className="content" id="dashboard">
-      <WelcomeSection />
-      <DashboardMetrics />
-      <LegacyMarkup selector="#dashboard > .dashboard-grid" />
-      <section className="bottom-grid" id="insights">
-        <LegacyMarkup selector="#dashboard .progress-panel" />
-        <RecentActivities />
-      </section>
+      <div id="mentorHomeView">
+        <MentorBriefingHeader />
+        <div id="mentorOrbitalHeaderMount" />
+        <LegacyMarkup selector="#mentorHomeView > .dashboard-grid" />
+        <LegacyMarkup selector="#mentorCanvasDropzone" />
+      </div>
+      <LegacyMarkup selector="#mentorSinglePageHost" />
+      <LegacyMarkup selector="#mentorModuleVault" />
     </section>
   );
 }

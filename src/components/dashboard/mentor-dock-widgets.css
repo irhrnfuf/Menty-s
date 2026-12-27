@@ -1,0 +1,462 @@
+/* ==========================================================================
+   Mentor Dock Draggable Widgets — Containerless Placement + EyeTracker AI Card
+   Warm charcoal / archival paper, zero purple, zero mint, zero dropzone box.
+   ========================================================================== */
+
+.mmw-host {
+  display: contents;
+}
+
+.mmw-student-slot {
+  display: contents;
+}
+
+.mmw-card--student-copilot {
+  grid-column: span 2;
+  order: 99;
+}
+
+@media (max-width: 900px) {
+  .mmw-card--student-copilot {
+    grid-column: 1 / -1;
+  }
+}
+
+.mmw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+  width: 100%;
+}
+
+@media (max-width: 860px) {
+  .mmw-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mmw-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 24px;
+  border: 1px solid var(--border-primary, rgba(241, 240, 237, 0.1));
+  background: var(--card-background, #242321);
+  color: var(--text-primary, #f1f0ed);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+  cursor: grab;
+  touch-action: pan-y;
+  box-sizing: border-box;
+  overflow: visible;
+  transition: border-color 160ms ease, box-shadow 180ms ease;
+}
+
+.mmw-card-clip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 12px;
+  padding: 18px 20px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  box-sizing: border-box;
+  container-type: inline-size;
+}
+
+.mmw-card.is-mmw-dragging {
+  transition: none !important;
+  cursor: grabbing;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+  z-index: 90 !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34);
+  border-color: var(--border-secondary, rgba(241, 240, 237, 0.24));
+}
+
+.mmw-card.is-mmw-resizing {
+  transition: none !important;
+  user-select: none;
+  z-index: 90 !important;
+  border-color: var(--status-warning, #d8ad60);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+
+.mmw-card--copilot .mmw-card-clip {
+  justify-content: space-between;
+}
+
+.mmw-card--copilot .mmw-copilot-body {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+}
+
+.mmw-card .mmw-resize-arc {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  z-index: 8;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mmw-card:hover {
+    border-color: var(--border-secondary, rgba(241, 240, 237, 0.2));
+  }
+}
+
+.mmw-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mmw-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mmw-kicker {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary, #8e8a83);
+  text-transform: uppercase;
+}
+
+.mmw-card-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary, #f1f0ed);
+}
+
+.mmw-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mmw-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle, rgba(241, 240, 237, 0.08));
+  background: var(--background-secondary, #20201f);
+  color: var(--text-secondary, #96938d);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+
+.mmw-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mmw-icon-btn:not(:disabled):hover {
+    color: var(--text-primary, #f1f0ed);
+    border-color: var(--border-secondary, rgba(241, 240, 237, 0.22));
+  }
+
+  .mmw-icon-btn.is-close:hover {
+    color: var(--status-danger, #d97962);
+    border-color: rgba(217, 121, 98, 0.35);
+  }
+}
+
+.mmw-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.mmw-icon-btn:focus-visible {
+  outline: 2px solid var(--border-focus, #d8ad60);
+  outline-offset: 2px;
+}
+
+/* ── Centered EyeTracker Menty Co-Pilot Widget Card ──────────────────────── */
+.mmw-card--copilot {
+  min-height: 366px;
+}
+
+.mmw-card--copilot.is-mmw-sized,
+.mmw-card--copilot.is-mmw-resizing {
+  min-height: 0;
+}
+
+.mmw-copilot-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 11px;
+  padding: 2px 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mmw-copilot-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mmw-copilot-eye-stage {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.mmw-copilot-eye-stage .eyt {
+  width: 88px;
+  height: 88px;
+}
+
+.mmw-copilot-caption {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary, #96938d);
+}
+
+.mmw-copilot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.mmw-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-primary, rgba(241, 240, 237, 0.12));
+  background: var(--background-secondary, #20201f);
+  color: var(--text-secondary, #96938d);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
+}
+
+@container (max-width: 320px) {
+  .mmw-copilot-caption,
+  .mmw-copilot-chips {
+    display: none;
+  }
+
+  .mmw-copilot-eye-stage,
+  .mmw-copilot-eye-stage .eyt {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+@container (min-width: 640px) {
+  .mmw-copilot-body {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 8px 16px;
+  }
+
+  .mmw-copilot-content {
+    align-items: flex-start;
+  }
+
+  .mmw-copilot-chips {
+    justify-content: flex-start;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mmw-chip:hover {
+    color: var(--text-primary, #f1f0ed);
+    border-color: var(--border-secondary, rgba(241, 240, 237, 0.24));
+  }
+}
+
+.mmw-chip:active {
+  transform: scale(0.96);
+}
+
+.mmw-primary-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent-primary, #ffffff);
+  color: var(--accent-foreground, #171717);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 140ms ease, transform 100ms ease;
+}
+
+.mmw-primary-cta:active {
+  transform: scale(0.96);
+}
+
+/* ── Compact Metric / List Widget Bodies ─────────────────────────────────── */
+.mmw-list-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mmw-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--background-secondary, #20201f);
+  border: 1px solid var(--border-subtle, rgba(241, 240, 237, 0.06));
+}
+
+.mmw-kpi-strip > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mmw-kpi-strip strong {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary, #f1f0ed);
+}
+
+.mmw-kpi-strip strong.is-danger {
+  color: var(--status-danger, #d97962);
+}
+
+.mmw-kpi-strip strong.is-ochre {
+  color: var(--status-warning, #d8ad60);
+}
+
+.mmw-kpi-strip span {
+  font-size: 11px;
+  color: var(--text-tertiary, #8e8a83);
+}
+
+.mmw-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mmw-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--background-secondary, #20201f);
+  font-size: 12.5px;
+  color: var(--text-secondary, #96938d);
+}
+
+.mmw-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mmw-row strong {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary, #f1f0ed);
+  flex-shrink: 0;
+}
+
+.mmw-row strong.is-danger {
+  color: var(--status-danger, #d97962);
+}
+
+.mmw-row strong.is-ochre {
+  color: var(--status-warning, #d8ad60);
+}
+
+.mmw-sub-note {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary, #96938d);
+  line-height: 1.4;
+}
+
+/* ── Floating Drag Ghost when pulling an icon from Mentor sidebar ────────── */
+.msd-mentor-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-secondary, rgba(241, 240, 237, 0.22));
+  background: var(--card-background, #242321);
+  color: var(--text-primary, #f1f0ed);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  margin-left: 12px;
+  margin-top: -18px;
+}
+
+.msd-mentor-drag-ghost small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-tertiary, #8e8a83);
+}
+
+.msd-mentor-drag-ghost.is-ready {
+  border-color: var(--status-warning, #d8ad60);
+}
+
+.msd-mentor-drag-ghost.is-ready small {
+  color: var(--status-warning, #d8ad60);
+}

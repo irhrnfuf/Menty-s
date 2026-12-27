@@ -1,0 +1,214 @@
+/* Dean Cohort Treemap — Tonal by School (Ochre, Slate, Stone, Terracotta) */
+
+.dct-card {
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--background-secondary);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dct-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dct-headline-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.dct-headline-row h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.dct-total {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+.dct-meta-right {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.dct-hint {
+  color: var(--text-tertiary);
+}
+
+.dct-readout {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--background-primary);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.dct-readout strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.dct-treemap {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dct-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.dct-cluster-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.dct-cluster-name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dct-cluster-code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.dct-cluster-body {
+  display: flex;
+  gap: 4px;
+  height: 196px;
+}
+
+.dct-sub-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 78px;
+}
+
+.dct-tile {
+  position: relative;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  transition: opacity 160ms ease, transform 160ms var(--ease-expo, cubic-bezier(0.19, 1, 0.22, 1)), filter 160ms ease;
+}
+
+.dct-treemap.has-hover .dct-tile:not(.is-hovered) {
+  opacity: 0.45;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dct-tile.is-hovered {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+}
+
+.dct-tile:focus-visible {
+  outline: 2px solid var(--border-focus, var(--text-primary));
+  outline-offset: 2px;
+}
+
+.dct-tile-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: inherit !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.dct-tile-val {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: inherit !important;
+}
+
+.dct-tile-val small {
+  font-size: 11px;
+  font-weight: 600;
+  color: inherit !important;
+  opacity: 0.9;
+}
+
+/* BCA — Editorial Ochre (WCAG AA ≥ 4.5:1 verified) */
+.dct-treemap .dept-bca .step-1 { background: #cfa34e; color: #171717; }
+.dct-treemap .dept-bca .step-2 { background: #7c5e24; color: #f7f5f0; }
+.dct-treemap .dept-bca .step-3 { background: #563f18; color: #f7f5f0; }
+
+/* CSE — Warm Slate */
+.dct-treemap .dept-cse .step-1 { background: #4a5a6c; color: #f7f5f0; }
+.dct-treemap .dept-cse .step-2 { background: #364250; color: #f7f5f0; }
+.dct-treemap .dept-cse .step-3 { background: #262f3a; color: #f7f5f0; }
+
+/* ECE — Warm Stone */
+.dct-treemap .dept-ece .step-1 { background: #645e56; color: #f7f5f0; }
+.dct-treemap .dept-ece .step-2 { background: #4b4741; color: #f7f5f0; }
+.dct-treemap .dept-ece .step-3 { background: #35322e; color: #f7f5f0; }
+
+/* MBA — Muted Terracotta */
+.dct-treemap .dept-mba .step-1 { background: #a64d38; color: #f7f5f0; }
+.dct-treemap .dept-mba .step-2 { background: #7f3b2b; color: #f7f5f0; }
+.dct-treemap .dept-mba .step-3 { background: #59291e; color: #f7f5f0; }
+
+@media (max-width: 1080px) {
+  .dct-treemap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .dct-treemap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dct-cluster-body {
+    height: 156px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dct-tile {
+    transition: none !important;
+  }
+}

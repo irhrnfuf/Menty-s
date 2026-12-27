@@ -1,0 +1,269 @@
+/* Global Typography Polish — promoted from Typography Prototype
+ * - True Instrument Serif 400 (no faux synthesized bold)
+ * - Clamped IBM Plex weights (400–600/700; zero unloaded 800/900)
+ * - Deliberate wrapping (balance on headings, pretty on prose)
+ * - Readable 11.5px floor on tiny micro labels
+ * - Optical prose line-height (1.55) & tabular-nums on metrics
+ * - 16px input floor on mobile to prevent iOS Safari auto-zoom
+ */
+
+h1,
+h2,
+[style*="--font-heading"],
+[style*="--font-serif"],
+.hub-section-card h2,
+.hub-panel-hero h2,
+.metric-modal-header h2,
+.condonation-timeline-card h3,
+.stepper-card-content h3,
+.student-hub-welcome h1 {
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: -0.02em;
+}
+
+.badge,
+.chip,
+.nav-item,
+.hub-btn,
+.kpi-label,
+.step-num {
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p,
+.subtle,
+.cs-dossier-body,
+.sss-sub {
+  text-wrap: pretty;
+}
+
+small,
+.hub-card-eyebrow,
+.kpi-label,
+.cs-kpi-label,
+.sss-seg-caption,
+.cs-stage-micro {
+  font-size: max(11.5px, 0.72rem);
+}
+
+p {
+  line-height: 1.55;
+}
+
+.kpi-value,
+.stat-value,
+.cs-kpi-value,
+.sss-meter-pct,
+.menty-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision utility primitives (opt-in, zero layout cost) */
+.menty-index-mono {
+  font-family: var(--font-mono);
+  font-size: max(11.5px, 0.72rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--text-tertiary);
+}
+
+.menty-two-tone-muted {
+  color: var(--text-secondary);
+}
+
+/* Subtle architectural registration dots for top-level summary bands */
+.menty-reg-frame {
+  position: relative;
+  border-top: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.menty-reg-frame::before,
+.menty-reg-frame::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--border-secondary);
+  pointer-events: none;
+}
+
+.menty-reg-frame::before {
+  left: 0;
+}
+
+.menty-reg-frame::after {
+  right: 0;
+}
+
+/* ==========================================================================
+   Precision Pass — AI Risk Radar & Student Overview
+   Shared visual language with Mentor Overview briefing strip
+   ========================================================================== */
+
+/* AI Risk Radar: single hairline KPI strip instead of 4 heavy boxed cards */
+.risk-radar-modal .radar-kpi-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 !important;
+  padding: 14px 0 !important;
+  margin-top: 12px;
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--border-primary) !important;
+  border-bottom: 1px solid var(--border-primary) !important;
+  border-radius: 0 !important;
+}
+
+.risk-radar-modal .radar-kpi-strip::before,
+.risk-radar-modal .radar-kpi-strip::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--border-secondary);
+  pointer-events: none;
+}
+
+.risk-radar-modal .radar-kpi-strip::before { left: 0; }
+.risk-radar-modal .radar-kpi-strip::after { right: 0; }
+
+.risk-radar-modal .radar-kpi-box {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 1px solid var(--border-primary) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 16px !important;
+}
+
+.risk-radar-modal .radar-kpi-box:first-child {
+  padding-left: 0 !important;
+  border-left: 0 !important;
+}
+
+.risk-radar-modal .radar-kpi-box .kpi-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+
+.risk-radar-modal .radar-kpi-box.kpi-critical .kpi-label {
+  color: var(--status-danger);
+}
+
+.risk-radar-modal .radar-kpi-box.kpi-warning .kpi-label {
+  color: var(--status-warning);
+}
+
+.risk-radar-modal .radar-kpi-box.kpi-safe .kpi-label {
+  color: var(--status-success);
+}
+
+.risk-radar-modal .radar-kpi-box .kpi-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.risk-radar-modal .radar-kpi-box .kpi-hint {
+  color: var(--text-secondary);
+}
+
+.risk-radar-modal .radar-filter-bar .chip {
+  transition:
+    background-color 160ms var(--ease-expo),
+    color 160ms var(--ease-expo),
+    border-color 160ms var(--ease-expo);
+}
+
+.risk-radar-modal .radar-table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Student Overview: registration hairline framing & quieter card edges */
+#student-portal .hub-home-grid {
+  position: relative;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-primary);
+}
+
+#student-portal .hub-home-grid::before,
+#student-portal .hub-home-grid::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--border-secondary);
+  pointer-events: none;
+}
+
+#student-portal .hub-home-grid::before { left: 0; }
+#student-portal .hub-home-grid::after { right: 0; }
+
+#student-portal .hub-alert-banner {
+  box-shadow: none !important;
+  border: 1px solid var(--border-primary) !important;
+}
+
+#student-portal .hub-home-grid .hub-section-card,
+#student-portal .hub-home-grid .hw-card {
+  box-shadow: none;
+  border-color: var(--border-primary);
+  transition: border-color 200ms var(--ease-expo);
+}
+
+#student-portal .hub-home-grid .hub-section-card:hover,
+#student-portal .hub-home-grid .hw-card:hover {
+  border-color: var(--border-secondary);
+}
+
+#student-portal .student-hub-welcome h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: -0.025em;
+}
+
+@media (max-width: 768px) {
+  .risk-radar-modal .radar-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px !important;
+  }
+
+  .risk-radar-modal .radar-kpi-box:nth-child(3) {
+    padding-left: 0 !important;
+    border-left: 0 !important;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .risk-radar-modal .radar-filter-bar .chip,
+  #student-portal .hub-home-grid .hub-section-card,
+  #student-portal .hub-home-grid .hw-card {
+    transition: none !important;
+  }
+}

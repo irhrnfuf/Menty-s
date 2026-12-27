@@ -1,46 +1,319 @@
 /* ==========================================================================
-   Menty's — Mentor Workspace Dashboard Styles
+   Menty — Global Design System, Theme Tokens & Typography
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. CSS Custom Properties & Design Tokens
+   1. Light Theme Tokens (:root)
    -------------------------------------------------------------------------- */
 :root {
-  /* Core Palette */
-  --ink: #20233d;
-  --muted: #778098;
-  --muted-light: #9a9eb0;
-  --line: #e9eaf1;
-  --paper: #f8f8fb;
-  --white: #ffffff;
+  color-scheme: light;
 
-  /* Accent & Theme Colors */
-  --purple: #6656df;
-  --purple-dark: #5545d4;
-  --purple-soft: #f0efff;
-  --purple-border: #dedafd;
+  /* A. Application Surfaces (Warm Archival Paper) */
+  --background-primary: #f7f5f0;
+  --background-secondary: #f0ede5;
+  --background-tertiary: #e8e4da;
+  --background-elevated: #fdfcf9;
+  --background-subtle: #f0ede5;
+  --background-overlay: rgba(28, 25, 23, 0.42);
+  --background-interactive: #ece8de;
+  --background-selected: rgba(28, 25, 23, 0.06);
+  --background-hover: #ece8de;
 
-  --coral: #ef766b;
-  --coral-soft: #ffebe8;
+  /* Surface Aliases */
+  --surface-secondary: #f0ede5;
+  --surface-card: #fdfcf9;
+  --surface-elevated: #fdfcf9;
+  --surface-subtle: #f0ede5;
+  --card-background: #fdfcf9;
+  --modal-background: #ffffff;
+  --popover-background: #ffffff;
 
-  --mint: #48bda8;
-  --mint-soft: #e5f6f2;
+  /* B. Typography & Ink */
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-tertiary: #6b655f;
+  --text-muted: #6b655f;
+  --text-inverse: #f7f5f0;
+  --text-disabled: #a8a29e;
+  --text-link: #8c5e11;
 
-  --amber: #eaa63d;
-  --amber-soft: #fff1de;
+  /* C. Hairline Borders & Separators */
+  --border-primary: rgba(28, 25, 23, 0.12);
+  --border-secondary: rgba(28, 25, 23, 0.22);
+  --border-default: rgba(28, 25, 23, 0.12);
+  --border-subtle: rgba(28, 25, 23, 0.07);
+  --border-focus: rgba(28, 25, 23, 0.45);
+  --border-selected: rgba(28, 25, 23, 0.35);
 
-  /* Typography */
-  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* D. Brand & Primary Interactive Actions */
+  --accent-primary: #1c1917;
+  --accent-foreground: #f7f5f0;
+  --accent-hover: #2e2926;
+  --accent-active: #0c0a09;
+  --accent-subtle: rgba(28, 25, 23, 0.08);
+  --brand-primary: var(--accent-primary);
 
-  /* Shadows */
-  --shadow-sm: 0 2px 6px rgba(32, 35, 61, 0.04);
-  --shadow-md: 0 5px 12px rgba(93, 77, 230, 0.18);
-  --shadow-modal: 0 18px 60px rgba(23, 21, 38, 0.3);
+  /* E. Semantic Status Colors (Editorial Archival — Zero Mint/Purple) */
+  --status-success: #6e5828;
+  --status-success-background: rgba(140, 94, 17, 0.10);
+  --status-danger: #9a3412;
+  --status-danger-background: rgba(154, 52, 18, 0.10);
+  --status-warning: #92400e;
+  --status-warning-background: rgba(146, 64, 14, 0.10);
+  --status-info: #8c5e11;
+  --status-info-background: rgba(140, 94, 17, 0.09);
+
+  /* Semantic Tone Tokens */
+  --tone-sage: var(--status-success);
+  --tone-coral: var(--status-danger);
+  --tone-amber: var(--status-warning);
+
+  /* F. Component-Specific Semantic Tokens */
+  --input-background: #fdfcf9;
+  --input-foreground: var(--text-primary);
+  --input-placeholder: var(--text-tertiary);
+  --input-border: var(--border-secondary);
+  --button-primary-background: var(--accent-primary);
+  --button-primary-foreground: var(--accent-foreground);
+  --button-secondary-background: var(--background-secondary);
+  --button-secondary-foreground: var(--text-primary);
+  --card-border: var(--border-primary);
+  --sidebar-background: var(--background-secondary);
+  --header-background: rgba(247, 245, 240, 0.96);
+  --tooltip-background: #1c1917;
+  --tooltip-foreground: #f7f5f0;
+  --message-incoming-background: var(--background-secondary);
+  --message-outgoing-background: var(--accent-primary);
+  --message-outgoing-foreground: var(--accent-foreground);
+
+  /* G. Theme-Adaptive Initials Avatars */
+  --avatar-surface: #fdfcf9;
+  --avatar-border: var(--border-primary);
+  --avatar-text: var(--text-primary);
+  --avatar-shadow: 0 1px 2px rgba(28, 25, 23, 0.05);
+  --avatar-hover-shadow: 0 4px 12px rgba(28, 25, 23, 0.10);
+
+  /* H. Canonical Short Aliases (Preserved for Existing Stylesheets) */
+  --ink: var(--text-primary);
+  --muted: var(--text-secondary);
+  --muted-light: var(--text-tertiary);
+  --line: var(--border-primary);
+  --paper: var(--background-primary);
+  --white: var(--card-background);
+
+  --coral: var(--status-danger);
+  --coral-soft: var(--status-danger-background);
+  --mint: var(--status-success);
+  --mint-soft: var(--status-success-background);
+  --amber: var(--status-warning);
+  --amber-soft: var(--status-warning-background);
+
+  /* I. Typography System */
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-serif);
+  --font-body: var(--font-sans);
+
+  /* J. Architectural Radii */
+  --radius-card: 12px;
+  --radius-panel: 10px;
+  --radius-control: 8px;
+  --radius-badge: 6px;
+  --radius-pill: 9999px;
+
+  /* K. Apple-Style Critically Damped Motion Curves */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* L. Restrained Elevation Shadows */
+  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-md: 0 6px 16px rgba(28, 25, 23, 0.08);
+  --shadow-modal: 0 20px 48px rgba(28, 25, 23, 0.18);
 }
 
 /* --------------------------------------------------------------------------
-   2. Reset & Base Styles
+   2. Dark Theme Tokens (:root[data-theme="dark"], html.dark)
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"],
+html.dark {
+  color-scheme: dark;
+
+  /* A. Application Surfaces (Deep Charcoal) */
+  --background-primary: #171717;
+  --background-secondary: #20201F;
+  --background-tertiary: #282725;
+  --background-elevated: #242321;
+  --background-subtle: #20201F;
+  --background-overlay: rgba(10, 10, 10, 0.68);
+  --background-interactive: #2c2b28;
+  --background-selected: rgba(241, 240, 237, 0.09);
+  --background-hover: #2c2b28;
+
+  /* Surface Aliases */
+  --surface-secondary: #20201F;
+  --surface-card: #242321;
+  --surface-elevated: #242321;
+  --surface-subtle: #20201F;
+  --card-background: #242321;
+  --modal-background: #242321;
+  --popover-background: #242321;
+
+  /* B. Typography & Ink */
+  --text-primary: #F1F0ED;
+  --text-secondary: #96938D;
+  --text-tertiary: #8E8A83;
+  --text-muted: #8E8A83;
+  --text-inverse: #171717;
+  --text-disabled: #575551;
+  --text-link: #D8AD60;
+
+  /* C. Hairline Borders & Separators */
+  --border-primary: #353432;
+  --border-secondary: #474542;
+  --border-default: #353432;
+  --border-subtle: rgba(241, 240, 237, 0.07);
+  --border-focus: rgba(241, 240, 237, 0.55);
+  --border-selected: rgba(241, 240, 237, 0.45);
+
+  /* D. Brand & Primary Interactive Actions (Bright White + #171717 Ink) */
+  --accent-primary: #FFFFFF;
+  --accent-foreground: #171717;
+  --accent-hover: #E6E4DF;
+  --accent-active: #D6D4CE;
+  --accent-subtle: rgba(241, 240, 237, 0.10);
+  --brand-primary: var(--accent-primary);
+
+  /* E. Semantic Status Colors (Editorial Archival — Zero Mint/Purple) */
+  --status-success: #C8B078;
+  --status-success-background: rgba(216, 173, 96, 0.13);
+  --status-danger: #D97962;
+  --status-danger-background: rgba(217, 121, 98, 0.15);
+  --status-warning: #D8AD60;
+  --status-warning-background: rgba(216, 173, 96, 0.15);
+  --status-info: #D8AD60;
+  --status-info-background: rgba(216, 173, 96, 0.12);
+
+  /* F. Component-Specific Semantic Tokens */
+  --input-background: #20201F;
+  --input-foreground: var(--text-primary);
+  --input-placeholder: var(--text-tertiary);
+  --input-border: var(--border-primary);
+  --button-primary-background: var(--accent-primary);
+  --button-primary-foreground: var(--accent-foreground);
+  --button-secondary-background: var(--background-secondary);
+  --button-secondary-foreground: var(--text-primary);
+  --card-border: var(--border-primary);
+  --sidebar-background: var(--background-secondary);
+  --header-background: rgba(23, 23, 23, 0.96);
+  --tooltip-background: #2c2b28;
+  --tooltip-foreground: #F1F0ED;
+  --message-incoming-background: var(--background-secondary);
+  --message-outgoing-background: var(--accent-primary);
+  --message-outgoing-foreground: var(--accent-foreground);
+
+  /* G. Theme-Adaptive Initials Avatars */
+  --avatar-surface: #242321;
+  --avatar-border: var(--border-primary);
+  --avatar-text: var(--text-primary);
+  --avatar-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --avatar-hover-shadow: 0 6px 16px rgba(0, 0, 0, 0.48);
+
+  /* H. Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.40);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* --------------------------------------------------------------------------
+   3. Astryx Design System Token Bridging ([data-astryx-theme="neutral"])
+   -------------------------------------------------------------------------- */
+:root [data-astryx-theme="neutral"],
+[data-astryx-theme="neutral"] {
+  --font-family-body: var(--font-body);
+  --font-family-heading: var(--font-heading);
+  --font-family-code: var(--font-mono);
+
+  --color-background-body: var(--background-primary);
+  --color-background-surface: var(--card-background);
+  --color-background-card: var(--card-background);
+  --color-background-popover: var(--modal-background);
+  --color-background-muted: var(--background-secondary);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-accent: var(--text-primary);
+
+  --color-icon-primary: var(--text-primary);
+  --color-icon-secondary: var(--text-secondary);
+  --color-icon-disabled: var(--text-disabled);
+  --color-icon-accent: var(--accent-primary);
+
+  --color-border: var(--border-primary);
+  --color-border-emphasized: var(--border-secondary);
+  --color-border-control: var(--border-secondary);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-muted: var(--accent-subtle);
+  --color-on-accent: var(--accent-foreground);
+  --astryx-theme-neutral-color-status-fill-accent: var(--accent-primary);
+
+  --color-success: var(--status-success);
+  --color-success-muted: var(--status-success-background);
+  --color-text-success: var(--status-success);
+  --color-on-success: var(--accent-foreground);
+
+  --color-error: var(--status-danger);
+  --color-error-muted: var(--status-danger-background);
+  --color-text-error: var(--status-danger);
+  --color-on-error: var(--accent-foreground);
+
+  --color-warning: var(--status-warning);
+  --color-warning-muted: var(--status-warning-background);
+  --color-text-warning: var(--status-warning);
+  --color-on-warning: var(--text-primary);
+
+  --color-info: var(--status-info);
+  --color-info-muted: var(--status-info-background);
+  --color-text-info: var(--status-info);
+  --color-on-info: var(--accent-foreground);
+
+  --color-overlay: var(--background-overlay);
+  --color-overlay-hover: var(--background-interactive);
+  --color-overlay-pressed: var(--background-selected);
+  --color-neutral: var(--background-selected);
+  --color-skeleton: var(--background-tertiary);
+  --color-shadow: rgba(28, 25, 23, 0.10);
+  --color-tint-hover: var(--text-primary);
+
+  /* Neutralize Astryx purple semantic tokens */
+  --color-background-purple: var(--accent-subtle);
+  --color-border-purple: var(--border-secondary);
+  --color-icon-purple: var(--text-primary);
+  --color-text-purple: var(--text-primary);
+
+  --shadow-inset-hover: inset 0 0 0 1px var(--border-secondary);
+  --shadow-inset-selected: inset 0 0 0 2px var(--border-focus);
+  --shadow-inset-success: inset 0 0 0 2px var(--status-success);
+  --shadow-inset-warning: inset 0 0 0 2px var(--status-warning);
+  --shadow-inset-error: inset 0 0 0 2px var(--status-danger);
+
+  --radius-inner: var(--radius-badge);
+  --radius-element: var(--radius-control);
+  --radius-container: var(--radius-card);
+}
+
+:root[data-theme="dark"] [data-astryx-theme="neutral"],
+html.dark [data-astryx-theme="neutral"] {
+  --color-shadow: rgba(0, 0, 0, 0.45);
+  --color-on-warning: #171717;
+}
+
+/* --------------------------------------------------------------------------
+   4. Reset, Typography Defaults & Interactive Micro-Interactions
    -------------------------------------------------------------------------- */
 *,
 *::before,
@@ -48,22 +321,83 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  background-color: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
-h1, h2, h3, p {
+body {
   margin: 0;
+  background-color: var(--background-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+}
+
+h2, h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+code, pre, kbd, samp {
+  font-family: var(--font-mono);
 }
 
 button {
   font-family: inherit;
+}
+
+a {
+  color: var(--text-link);
+}
+
+/* Global accessible focus-visible ring (zero purple) */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+}
+
+/* Immediate pointer-down response on interactive buttons */
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+  transition: transform 100ms ease-out;
+}
+
+/* Tabular numerals for metrics, percentages, timers, and table values */
+.tabular-nums,
+[data-tabular],
+.stat-value,
+.kpi-value,
+.wm-kpi-val,
+.wm-att-num {
+  font-variant-numeric: tabular-nums;
 }
 
 .app-root,
@@ -71,28 +405,82 @@ button {
   display: contents;
 }
 
+/* --------------------------------------------------------------------------
+   5. Menty Brand Mark, Wordmark & Route Loading Shell
+   -------------------------------------------------------------------------- */
+.menty-logo {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-primary);
+  text-decoration: none;
+  user-select: none;
+}
+
+.menty-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: var(--accent-primary);
+  color: var(--accent-foreground);
+  border: 1px solid var(--border-primary);
+  transition: transform 140ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+
+.menty-logo-text {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 2px;
+}
+
+.menty-logo-wordmark {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--text-primary);
+  font-optical-sizing: auto;
+}
+
+.menty-logo-subtitle {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  line-height: 1.1;
+}
+
 .route-loading {
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background-color: var(--background-primary);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  z-index: 999;
 }
 
 /* --------------------------------------------------------------------------
-   3. Lucide Icon Global Rules
+   6. Lucide Icon Global Rules
    -------------------------------------------------------------------------- */
 .lucide {
   width: 18px;
   height: 18px;
-  stroke-width: 2px;
+  stroke-width: 1.85px;
   display: inline-block;
   vertical-align: middle;
   flex-shrink: 0;
 }
 
-/* Specific Lucide sizing tweaks */
 .stat-icon .lucide {
   width: 20px;
   height: 20px;
@@ -137,3 +525,59 @@ button {
   height: 16px;
 }
 
+/* --------------------------------------------------------------------------
+   7. Accessibility Media Queries (Apple Discipline)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --header-background: #f7f5f0;
+    --background-overlay: rgba(28, 25, 23, 0.72);
+  }
+
+  :root[data-theme="dark"],
+  html.dark {
+    --header-background: #171717;
+    --background-overlay: rgba(10, 10, 10, 0.86);
+  }
+
+  .topbar,
+  [data-translucent] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border-primary: rgba(28, 25, 23, 0.34);
+    --border-secondary: rgba(28, 25, 23, 0.55);
+    --border-focus: #1c1917;
+    --text-secondary: #292524;
+    --text-tertiary: #44403c;
+  }
+
+  :root[data-theme="dark"],
+  html.dark {
+    --border-primary: #63605b;
+    --border-secondary: #8a867f;
+    --border-focus: #FFFFFF;
+    --text-secondary: #d6d3cd;
+    --text-tertiary: #b8b4ad;
+  }
+}

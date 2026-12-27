@@ -3,14 +3,113 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Menty's mentor workspace dashboard" />
-    <title>Menty's — Mentor Workspace</title>
+    <meta name="description" content="Menty — Academic mentoring workspace" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f5f0" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171717" />
+    <title>Menty — Academic Mentoring Workspace</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('menty_theme');
+          var theme = (saved === 'dark' || saved === 'light')
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <style>
+      html, body {
+        margin: 0;
+        background-color: #f7f5f0;
+        color: #1c1917;
+        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      html[data-theme="dark"],
+      html.dark,
+      html[data-theme="dark"] body,
+      html.dark body {
+        background-color: #171717;
+        color: #F1F0ED;
+      }
+      .pre-hydrate-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background-color: #f7f5f0;
+        color: #1c1917;
+      }
+      html[data-theme="dark"] .pre-hydrate-shell,
+      html.dark .pre-hydrate-shell {
+        background-color: #171717;
+        color: #F1F0ED;
+      }
+      .pre-hydrate-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .pre-hydrate-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background-color: #1c1917;
+        color: #f7f5f0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      html[data-theme="dark"] .pre-hydrate-mark,
+      html.dark .pre-hydrate-mark {
+        background-color: #F1F0ED;
+        color: #171717;
+      }
+      .pre-hydrate-wordmark {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 28px;
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .pre-hydrate-caption {
+        font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #78716c;
+      }
+      html[data-theme="dark"] .pre-hydrate-caption,
+      html.dark .pre-hydrate-caption {
+        color: #77746F;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="pre-hydrate-shell" role="status" aria-label="Loading Menty">
+        <div class="pre-hydrate-brand">
+          <span class="pre-hydrate-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+              <path
+                d="M6.2 5H12.2L16 19.6L19.8 5H25.8V6.8C24.3 6.95 23.7 7.5 23.7 9.1V22.9C23.7 24.5 24.3 25.05 25.8 25.2V27H18.2V25.2C19.65 25.05 20.15 24.5 20.15 22.9V11.2L15.95 27H14.85L10.6 11.2V22.9C10.6 24.5 11.1 25.05 12.55 25.2V27H6.2V25.2C7.7 25.05 8.3 24.5 8.3 22.9V9.1C8.3 7.5 7.7 6.95 6.2 6.8V5Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span class="pre-hydrate-wordmark">Menty</span>
+        </div>
+        <span class="pre-hydrate-caption">Academic Workspace</span>
+      </div>
+    </div>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>

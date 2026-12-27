@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Menty's — Mentor Workspace Dashboard Application
+ * Menty — Mentor Workspace Dashboard Application
  * Intermediate Feature Set:
  * - Student Detail Slide-Over Drawer
  * - 6-Week Attendance Visual Trend Chart
@@ -9,6 +9,34 @@
  * - 10-Minute "Online Quick Sync" Virtual Room with Live Note-taking
  * ============================================================================
  */
+
+function normalizeTone(raw) {
+  const val = String(raw || '').trim().toLowerCase();
+  if (
+    !val ||
+    val === 'purple' ||
+    val === 'indigo' ||
+    val === 'violet' ||
+    val === 'fuchsia' ||
+    val === 'lavender' ||
+    val === 'avatar-purple' ||
+    val === 'tone-accent' ||
+    val === 'blue' ||
+    val === 'avatar-blue'
+  ) {
+    return 'tone-accent';
+  }
+  if (val === 'mint' || val === 'sage' || val === 'green' || val === 'emerald' || val === 'avatar-mint' || val === 'tone-sage') {
+    return 'tone-sage';
+  }
+  if (val === 'coral' || val === 'red' || val === 'rose' || val === 'avatar-coral' || val === 'tone-coral') {
+    return 'tone-coral';
+  }
+  if (val === 'amber' || val === 'yellow' || val === 'orange' || val === 'avatar-amber' || val === 'tone-amber') {
+    return 'tone-amber';
+  }
+  return val;
+}
 
 // ----------------------------------------------------------------------------
 // 1. Initial / Default Mock Data Store
@@ -707,7 +735,7 @@ const DEFAULT_STUDENTS = [
     "email": "chirag.joshi@university.edu",
     "phone": "+91 98666 22334",
     "reason": "On track · 91% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -837,7 +865,7 @@ const DEFAULT_STUDENTS = [
     "email": "farhan.kazi@university.edu",
     "phone": "+91 98888 44556",
     "reason": "On track · 93% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -967,7 +995,7 @@ const DEFAULT_STUDENTS = [
     "email": "harshita.sen@university.edu",
     "phone": "+91 98123 66778",
     "reason": "On track · 95% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -1097,7 +1125,7 @@ const DEFAULT_STUDENTS = [
     "email": "jhanvi.dave@university.edu",
     "phone": "+91 98345 88990",
     "reason": "On track · 92% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -1227,7 +1255,7 @@ const DEFAULT_STUDENTS = [
     "email": "lavanya.mohan@university.edu",
     "phone": "+91 98567 10112",
     "reason": "On track · 94% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -1357,7 +1385,7 @@ const DEFAULT_STUDENTS = [
     "email": "nisha.varma@university.edu",
     "phone": "+91 98789 32334",
     "reason": "On track · 95% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -1487,7 +1515,7 @@ const DEFAULT_STUDENTS = [
     "email": "pooja.reddy@university.edu",
     "phone": "+91 98901 54556",
     "reason": "On track · 92% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -1617,7 +1645,7 @@ const DEFAULT_STUDENTS = [
     "email": "riya.n@university.edu",
     "phone": "+91 98123 76778",
     "reason": "On track · 97% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -1747,7 +1775,7 @@ const DEFAULT_STUDENTS = [
     "email": "tanvi.d@university.edu",
     "phone": "+91 98345 98990",
     "reason": "On track · 93% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -1877,7 +1905,7 @@ const DEFAULT_STUDENTS = [
     "email": "vaishnavi.b@university.edu",
     "phone": "+91 98567 19112",
     "reason": "On track · 95% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -2007,7 +2035,7 @@ const DEFAULT_STUDENTS = [
     "email": "yash.s@university.edu",
     "phone": "+91 98789 39334",
     "reason": "On track · 92% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -2137,7 +2165,7 @@ const DEFAULT_STUDENTS = [
     "email": "ankit.k@university.edu",
     "phone": "+91 98901 59556",
     "reason": "On track · 89% attendance",
-    "tone": "purple",
+    "tone": "tone-accent",
     "tag": "Academics",
     "status": "followed_up",
     "currentClass": {
@@ -2203,7 +2231,7 @@ const DEFAULT_MEETINGS = [
     name: 'Priya Menon',
     initials: 'PM',
     type: 'Academic check-in',
-    color: 'purple',
+    color: 'tone-accent',
     mode: 'online',
     duration: '10 min',
     conflictSafe: true
@@ -2227,7 +2255,7 @@ const DEFAULT_MEETINGS = [
     name: 'Meera Nair',
     initials: 'MN',
     type: 'Attendance follow-up',
-    color: 'blue',
+    color: 'tone-coral',
     mode: 'online',
     duration: '10 min',
     conflictSafe: true
@@ -2288,6 +2316,9 @@ async function checkServerHealth() {
 async function syncWithServer() {
   const isUp = await checkServerHealth();
   if (!isUp) return;
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/student')) {
+    return;
+  }
 
   try {
     const [studentsRes, meetingsRes, messagesRes, draftsRes] = await Promise.all([
@@ -2302,8 +2333,11 @@ async function syncWithServer() {
     if (studentsRes.ok) {
       const serverStudents = await studentsRes.json();
       if (Array.isArray(serverStudents) && serverStudents.length > 0) {
-        localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(serverStudents));
-        dataChanged = true;
+        const existingLocal = getStudents();
+        if (serverStudents.length > 1 || existingLocal.length <= 1) {
+          localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(serverStudents));
+          dataChanged = true;
+        }
       }
     }
 
@@ -2322,6 +2356,9 @@ async function syncWithServer() {
         if (typeof updateMessagesBadge === 'function') {
           updateMessagesBadge();
         }
+        if (typeof window.__renderMentorMessagesModule === 'function') {
+          window.__renderMentorMessagesModule();
+        }
       }
     }
 
@@ -2336,6 +2373,10 @@ async function syncWithServer() {
       renderStudents();
       renderMeetings();
       updateMetrics();
+      const activeModal = document.querySelector('#metricModalActiveMentees');
+      if (activeModal && !activeModal.hidden) {
+        renderActiveMenteesModal(currentActiveSearch, currentActiveFilter);
+      }
     }
   } catch (err) {
     console.warn('[Sync] Server sync failed, using cached state:', err);
@@ -2432,7 +2473,7 @@ function refreshIcons() {
 let currentPriorityFilter = 'all';
 let currentPrioritySearch = '';
 let isPriorityListExpanded = false;
-const PRIORITY_COLLAPSED_COUNT = 6;
+const PRIORITY_COLLAPSED_COUNT = 8;
 
 // Academic Health State & Helpers
 let currentHealthTimeframe = 'semester'; // 'semester' | 'last30' | 'midterm'
@@ -2474,36 +2515,93 @@ function getStudentSubjectAttendance(student) {
   };
 }
 
+let currentMentorViewMode = 'attention'; // 'attention' (default) | 'directory'
+let currentMentorStatusFilter = 'all'; // 'all' | 'needs_review' | 'pending' | 'in_progress' | 'followed_up' | 'resolved'
+let currentMentorSort = 'priority'; // 'priority' | 'attendance' | 'updated' | 'name'
+
+function formatMeetingTime(time, period) {
+  const t = String(time || '').trim();
+  if (!t) return '';
+  if (/\b(am|pm)\b/i.test(t)) return t;
+  return period ? `${t} ${period}` : t;
+}
+
+function getStudentFollowUpStatus(student) {
+  if (student.followUpStatus) return student.followUpStatus;
+  return student.status === 'followed_up' ? 'followed_up' : 'needs_review';
+}
+
+function getStudentLastContactLabel(student, meetingsList) {
+  const meetings = meetingsList || getMeetings();
+  const matchedMeeting = meetings.find(
+    (m) => m.studentId === student.id || (m.name && m.name.toLowerCase() === student.name.toLowerCase())
+  );
+  if (matchedMeeting) {
+    return `${matchedMeeting.date || 'Today'} · ${formatMeetingTime(matchedMeeting.time, matchedMeeting.period)}`;
+  }
+  if (student.notes && student.notes.length > 0) {
+    return student.notes[0].date || 'Recent note';
+  }
+  return 'No contact logged';
+}
+
+function getStudentEvidenceSummary(student) {
+  const history = student.attendanceHistory || [];
+  const latestPct = history.length ? history[history.length - 1].pct : 85;
+  const missedLabs = (student.assignments || []).filter((a) => a.status === 'missed').length;
+  const pendingTasks = (student.assignments || []).filter((a) => a.status === 'pending').length;
+  const parts = [`${latestPct}% attn`];
+  if (missedLabs > 0) parts.push(`${missedLabs} missed lab${missedLabs > 1 ? 's' : ''}`);
+  else if (pendingTasks > 0) parts.push(`${pendingTasks} pending task${pendingTasks > 1 ? 's' : ''}`);
+  return parts.join(' · ');
+}
+
 function renderStudents(searchQuery = currentPrioritySearch, filterTag = currentPriorityFilter) {
   const container = document.querySelector('#studentList');
   const listWrapper = document.querySelector('#priorityListContainer');
   const footerEl = document.querySelector('#priorityExpandFooter');
   const toggleBtn = document.querySelector('#priorityExpandToggleBtn');
   const toggleText = document.querySelector('#priorityExpandToggleText');
-  const toggleIcon = document.querySelector('#priorityExpandToggleIcon');
   if (!container) return;
 
   const students = getStudents();
-  let filtered = students;
+  const meetings = getMeetings();
+  let filtered = [...students];
 
-  // 1. Filter by category chip or tier
+  // Update heading/description based on view mode
+  const headingEl = document.querySelector('#mentorStudentsHeading');
+  const eyebrowEl = document.querySelector('#mentorStudentsEyebrow');
+  const descEl = document.querySelector('#mentorStudentsDesc');
+  if (headingEl && eyebrowEl && descEl) {
+    if (currentMentorViewMode === 'directory') {
+      eyebrowEl.textContent = 'MENTEE DIRECTORY';
+      headingEl.textContent = 'My Mentees';
+      descEl.textContent = 'Searchable roster of all students assigned to your mentorship cohort.';
+    } else {
+      eyebrowEl.textContent = 'STUDENT INTERVENTION CENTRE';
+      headingEl.textContent = 'Students needing attention';
+      descEl.textContent = 'Default triage view showing students requiring active check-in or follow-up.';
+    }
+  }
+
+  // 1. Apply view mode
+  const isSpecialFilter = filterTag.startsWith('tier:') || filterTag.startsWith('course:') || filterTag === 'near-risk';
+  if (currentMentorViewMode === 'attention' && !isSpecialFilter && currentMentorStatusFilter === 'all' && filterTag !== 'followed_up') {
+    filtered = filtered.filter((s) => s.status === 'needs_attention');
+  }
+
+  // 2. Filter by Intervention Reason chip or special tier
   if (filterTag === 'followed_up') {
     filtered = filtered.filter((s) => s.status === 'followed_up');
   } else if (filterTag === 'tier:on-track') {
-    filtered = filtered.filter((s) => {
-      const p = getStudentAttendanceForTimeframe(s, currentHealthTimeframe);
-      return p >= 85;
-    });
+    filtered = filtered.filter((s) => getStudentAttendanceForTimeframe(s, currentHealthTimeframe) >= 85);
   } else if (filterTag === 'tier:watch') {
     filtered = filtered.filter((s) => {
       const p = getStudentAttendanceForTimeframe(s, currentHealthTimeframe);
       return p >= 75 && p < 85;
     });
   } else if (filterTag === 'tier:risk') {
-    filtered = filtered.filter((s) => {
-      const p = getStudentAttendanceForTimeframe(s, currentHealthTimeframe);
-      return p < 75;
-    });
+    filtered = filtered.filter((s) => getStudentAttendanceForTimeframe(s, currentHealthTimeframe) < 75);
   } else if (filterTag === 'near-risk') {
     filtered = filtered.filter((s) => {
       const p = getStudentAttendanceForTimeframe(s, currentHealthTimeframe);
@@ -2513,37 +2611,40 @@ function renderStudents(searchQuery = currentPrioritySearch, filterTag = current
     const courseCode = filterTag.replace('course:', '').toLowerCase();
     filtered = filtered.filter((s) => {
       const subj = getStudentSubjectAttendance(s);
-      const val = subj[courseCode] || 85;
-      return val < 85;
+      return (subj[courseCode] || 85) < 85;
     });
   } else if (filterTag !== 'all') {
     filtered = filtered.filter((s) => s.tag && s.tag.toLowerCase() === filterTag.toLowerCase());
   }
 
-  // 2. Filter by search input query
+  // 3. Filter by Follow-up Status dropdown
+  if (currentMentorStatusFilter !== 'all') {
+    filtered = filtered.filter((s) => getStudentFollowUpStatus(s) === currentMentorStatusFilter);
+  }
+
+  // 4. Filter by search query
   if (searchQuery && searchQuery.trim()) {
     const q = searchQuery.toLowerCase().trim();
     filtered = filtered.filter(
       (s) =>
         s.name.toLowerCase().includes(q) ||
         (s.rollNo && s.rollNo.toLowerCase().includes(q)) ||
-        s.course.toLowerCase().includes(q) ||
-        s.reason.toLowerCase().includes(q) ||
-        s.tag.toLowerCase().includes(q)
+        (s.course && s.course.toLowerCase().includes(q)) ||
+        (s.reason && s.reason.toLowerCase().includes(q)) ||
+        (s.tag && s.tag.toLowerCase().includes(q))
     );
   }
 
-  // 3. Render empty state if no matches
+  // 5. Empty state
   if (filtered.length === 0) {
     container.innerHTML = `
-      <div style="text-align: center; padding: 32px 16px; color: var(--muted); font-size: 12px; background: #fafafc; border-radius: 10px; margin-top: 8px;">
-        <i data-lucide="search-x" style="width: 26px; height: 26px; display: block; margin: 0 auto 8px; color: #a0a6b8;"></i>
-        <strong>No students found</strong>
-        <p style="margin: 4px 0 10px; font-size: 11px;">No students match "${searchQuery}".</p>
-        <button type="button" class="text-button" id="resetStudentFilterBtn" style="margin: 0 auto; font-size: 11px;">Clear Search & Filters</button>
+      <div class="mentor-empty-state">
+        <i data-lucide="check-circle-2"></i>
+        <strong>No matching students</strong>
+        <p>${searchQuery ? `No mentees match "${escapeHtml(searchQuery)}".` : 'All filtered intervention cases have been addressed.'}</p>
+        <button type="button" class="text-button" id="resetStudentFilterBtn">Reset Filters</button>
       </div>
     `;
-
     if (footerEl) footerEl.style.display = 'none';
 
     const resetBtn = document.querySelector('#resetStudentFilterBtn');
@@ -2551,15 +2652,17 @@ function renderStudents(searchQuery = currentPrioritySearch, filterTag = current
       resetBtn.addEventListener('click', () => {
         const searchInput = document.querySelector('#topbarSearchInput');
         const searchClear = document.querySelector('#topbarSearchClear');
+        const statusSel = document.querySelector('#mentorFollowUpStatusFilter');
         if (searchInput) searchInput.value = '';
         if (searchClear) searchClear.hidden = true;
+        if (statusSel) statusSel.value = 'all';
         currentPrioritySearch = '';
         currentPriorityFilter = 'all';
+        currentMentorStatusFilter = 'all';
 
         document.querySelectorAll('.priority-chip').forEach((c) => {
           c.classList.toggle('active', c.getAttribute('data-priority-filter') === 'all');
         });
-
         renderStudents('', 'all');
       });
     }
@@ -2569,20 +2672,32 @@ function renderStudents(searchQuery = currentPrioritySearch, filterTag = current
     return;
   }
 
-  // 4. Sort with smart prioritization:
-  // Actionable students needing attention (status === 'needs_attention') come first.
-  // Within same status, students with lower attendance come first.
+  // 6. Sort students
   const sortedStudents = [...filtered].sort((a, b) => {
+    if (currentMentorSort === 'name') {
+      return a.name.localeCompare(b.name);
+    }
+    if (currentMentorSort === 'updated') {
+      const aTime = a.lastUpdatedAt ? new Date(a.lastUpdatedAt).getTime() : 0;
+      const bTime = b.lastUpdatedAt ? new Date(b.lastUpdatedAt).getTime() : 0;
+      return bTime - aTime;
+    }
+    const aAttn = a.attendanceHistory?.length ? a.attendanceHistory[a.attendanceHistory.length - 1].pct : 85;
+    const bAttn = b.attendanceHistory?.length ? b.attendanceHistory[b.attendanceHistory.length - 1].pct : 85;
+    if (currentMentorSort === 'attendance') {
+      return aAttn - bAttn;
+    }
     const aUrgent = a.status === 'needs_attention' ? 1 : 0;
     const bUrgent = b.status === 'needs_attention' ? 1 : 0;
     if (aUrgent !== bUrgent) return bUrgent - aUrgent;
-
-    const aAttn = a.attendanceHistory?.length ? a.attendanceHistory[a.attendanceHistory.length - 1].pct : 85;
-    const bAttn = b.attendanceHistory?.length ? b.attendanceHistory[b.attendanceHistory.length - 1].pct : 85;
+    const prioRank = { high: 3, medium: 2, normal: 1, low: 0 };
+    const aPrio = prioRank[a.priority] || 1;
+    const bPrio = prioRank[b.priority] || 1;
+    if (aPrio !== bPrio) return bPrio - aPrio;
     return aAttn - bAttn;
   });
 
-  // 5. Intelligent pagination/truncation when viewing large lists to eliminate tedious scrolling
+  // 7. Pagination / Expansion
   const totalCount = sortedStudents.length;
   const isSearchActive = Boolean(searchQuery && searchQuery.trim());
   const needsTruncation = !isSearchActive && totalCount > PRIORITY_COLLAPSED_COUNT;
@@ -2590,17 +2705,16 @@ function renderStudents(searchQuery = currentPrioritySearch, filterTag = current
     ? sortedStudents.slice(0, PRIORITY_COLLAPSED_COUNT)
     : sortedStudents;
 
-  // 6. Manage footer expand/collapse toggle
   if (footerEl && toggleBtn && toggleText) {
     if (needsTruncation) {
       footerEl.style.display = 'flex';
       const remainingCount = totalCount - PRIORITY_COLLAPSED_COUNT;
       if (isPriorityListExpanded) {
-        toggleText.textContent = `Collapse list (Show top ${PRIORITY_COLLAPSED_COUNT} priorities)`;
+        toggleText.textContent = `Collapse list (Show top ${PRIORITY_COLLAPSED_COUNT})`;
         toggleBtn.classList.add('is-expanded');
         if (listWrapper) listWrapper.classList.add('expanded');
       } else {
-        toggleText.textContent = `Show ${remainingCount} more students (${totalCount} total)`;
+        toggleText.textContent = `Show ${remainingCount} more (${totalCount} total)`;
         toggleBtn.classList.remove('is-expanded');
         if (listWrapper) listWrapper.classList.remove('expanded');
       }
@@ -2610,29 +2724,34 @@ function renderStudents(searchQuery = currentPrioritySearch, filterTag = current
     }
   }
 
-  // 7. Render student rows
+  // 8. Render Student Intervention / Directory Rows
   container.innerHTML = visibleStudents
     .map((student) => {
-      const isFollowedUp = student.status === 'followed_up';
-      const badgeClass = isFollowedUp ? 'positive' : student.tone;
-      const tagText = isFollowedUp ? 'Followed Up ✓' : student.tag;
-      const reasonText = isFollowedUp ? 'Resolved for today' : student.reason;
+      const followUp = getStudentFollowUpStatus(student);
+      const followUpLabel = followUp.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+      const evidence = getStudentEvidenceSummary(student);
+      const lastContact = getStudentLastContactLabel(student, meetings);
+      const prio = student.priority || (student.status === 'needs_attention' ? 'medium' : 'low');
 
       return `
-      <div class="student-row" data-student-id="${student.id}" style="cursor: pointer;" title="Click to view ${student.name}'s profile">
-        <div class="avatar ${student.tone}">${student.initials}</div>
+      <div class="student-row mentor-student-row" data-student-id="${student.id}" tabindex="0" role="button" title="Inspect ${escapeHtml(student.name)}'s profile">
+        <div class="avatar ${normalizeTone(student.tone)}">${student.initials}</div>
         <div class="student-info">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <h3>${student.name}</h3>
-            ${student.rollNo ? `<span style="font-size: 10px; background: #eef0f6; color: #586079; padding: 1px 6px; border-radius: 4px; font-weight: 700; letter-spacing: 0.3px;">${student.rollNo}</span>` : ''}
+          <div class="mentor-student-title-line">
+            <h3>${escapeHtml(student.name)}</h3>
+            ${student.rollNo ? `<span class="mentor-roll-badge">${escapeHtml(student.rollNo)}</span>` : ''}
+            ${student.status === 'needs_attention' && prio === 'high' ? `<span class="mentor-prio-badge high">High Priority</span>` : ''}
           </div>
-          <p>${student.course}</p>
+          <p>${escapeHtml(student.course)} · <span class="mentor-evidence-text">${escapeHtml(evidence)}</span></p>
+          <small class="mentor-contact-meta">Last contact: ${escapeHtml(lastContact)}</small>
         </div>
         <div class="student-status">
-          <span class="status-tag ${badgeClass}">${tagText}</span>
-          <p>${reasonText}</p>
+          <div class="mentor-status-badges">
+            <span class="mentor-followup-pill ${followUp}">${escapeHtml(followUpLabel)}</span>
+          </div>
+          <p>${escapeHtml(student.reason)}</p>
         </div>
-        <button class="row-action" aria-label="Open profile for ${student.name}">
+        <button type="button" class="row-action" aria-label="Open profile for ${escapeHtml(student.name)}">
           <i data-lucide="chevron-right"></i>
         </button>
       </div>
@@ -2640,12 +2759,18 @@ function renderStudents(searchQuery = currentPrioritySearch, filterTag = current
     })
     .join('');
 
-  // Attach click events on the rows to open drawer
   container.querySelectorAll('.student-row').forEach((row) => {
-    row.addEventListener('click', () => {
+    const open = () => {
       const studentId = row.getAttribute('data-student-id');
       if (studentId && typeof openStudentDrawer === 'function') {
         openStudentDrawer(studentId);
+      }
+    };
+    row.addEventListener('click', open);
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
       }
     });
   });
@@ -2654,52 +2779,288 @@ function renderStudents(searchQuery = currentPrioritySearch, filterTag = current
   refreshIcons();
 }
 
+let selectedUiverseDayOffset = 0; // 0 = Today (slot index 2 in 6-day strip)
+let uiverseWeekShift = 0; // Day shift from today for week/month navigation
+let currentSchedulerDate = null;
+
+function getSelectedUiverseDateIso() {
+  const d = new Date();
+  d.setDate(d.getDate() + uiverseWeekShift + selectedUiverseDayOffset);
+  return d.toISOString().slice(0, 10);
+}
+
+function renderUiverseMeetingStrip(meetings) {
+  const dayStrip = document.querySelector('#uiverseDayStrip');
+  const indicatorStrip = document.querySelector('#uiverseIndicatorStrip');
+  const monthLabel = document.querySelector('#uiverseMonthLabel');
+  const callsSummary = document.querySelector('#uiverseCallsSummary');
+  if (!dayStrip || !indicatorStrip) return;
+
+  const baseDate = new Date();
+  baseDate.setDate(baseDate.getDate() + uiverseWeekShift);
+  const days = [];
+  for (let offset = -2; offset <= 3; offset++) {
+    const d = new Date(baseDate);
+    d.setDate(baseDate.getDate() + offset);
+    days.push({
+      offset,
+      iso: d.toISOString().slice(0, 10),
+      num: d.getDate(),
+      name: d.toLocaleDateString(undefined, { weekday: 'short' }),
+      month: d.toLocaleDateString(undefined, { month: 'long' })
+    });
+  }
+
+  const activeDay = days.find((d) => d.offset === selectedUiverseDayOffset) || days[2];
+  if (monthLabel) monthLabel.textContent = activeDay.month;
+
+  dayStrip.innerHTML = days
+    .map(
+      (d) => {
+        const hasEvents = meetings.some((m) => m.date === d.iso);
+        return `
+      <button type="button" class="uiverse-day-item ${d.offset === activeDay.offset ? 'uiverse-day-active' : ''} ${hasEvents ? 'uiverse-day-has-events' : ''}" data-uiverse-offset="${d.offset}" aria-pressed="${d.offset === activeDay.offset}">
+        <div class="uiverse-day-number">${d.num}</div>
+        <div class="uiverse-day-name">${d.name}</div>
+      </button>
+    `;
+      }
+    )
+    .join('');
+
+  indicatorStrip.innerHTML = `
+    <div class="uiverse-indicator-line"></div>
+    ${days.map((d) => {
+      const hasEvents = meetings.some((m) => m.date === d.iso);
+      return `<div class="uiverse-indicator-dot ${d.offset === activeDay.offset ? 'uiverse-indicator-active' : ''} ${hasEvents ? 'has-events' : ''}"></div>`;
+    }).join('')}
+  `;
+
+  const dayMatches = meetings.filter((m) => m.date === activeDay.iso);
+  if (callsSummary) {
+    const label = `${dayMatches.length} ${dayMatches.length === 1 ? 'session' : 'sessions'} • ${activeDay.name}, ${activeDay.num}`;
+    callsSummary.textContent = label;
+  }
+
+  dayStrip.querySelectorAll('[data-uiverse-offset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedUiverseDayOffset = Number(btn.getAttribute('data-uiverse-offset'));
+      renderMeetings();
+    });
+  });
+
+  const callsInfo = document.querySelector('#uiverseCallsInfo');
+  if (callsInfo && !callsInfo.dataset.uiverseBound) {
+    callsInfo.dataset.uiverseBound = 'true';
+    callsInfo.addEventListener('click', (e) => {
+      if (e.target.closest('#uiverseQuickScheduleBtn')) return;
+      if (typeof openMetricModal === 'function') {
+        openMetricModal('meetings-today');
+      }
+    });
+  }
+
+  const quickSchedHeaderBtn = document.querySelector('#uiverseQuickScheduleBtn');
+  if (quickSchedHeaderBtn && !quickSchedHeaderBtn.dataset.uiverseBound) {
+    quickSchedHeaderBtn.dataset.uiverseBound = 'true';
+    quickSchedHeaderBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (typeof openScheduler === 'function') {
+        openScheduler('student-1', getSelectedUiverseDateIso());
+      }
+    });
+  }
+
+  const prevWeekBtn = document.querySelector('#uiversePrevWeekBtn');
+  const nextWeekBtn = document.querySelector('#uiverseNextWeekBtn');
+  if (prevWeekBtn && !prevWeekBtn.dataset.uiverseBound) {
+    prevWeekBtn.dataset.uiverseBound = 'true';
+    prevWeekBtn.addEventListener('click', () => {
+      uiverseWeekShift -= 6;
+      renderMeetings();
+    });
+  }
+  if (nextWeekBtn && !nextWeekBtn.dataset.uiverseBound) {
+    nextWeekBtn.dataset.uiverseBound = 'true';
+    nextWeekBtn.addEventListener('click', () => {
+      uiverseWeekShift += 6;
+      renderMeetings();
+    });
+  }
+
+  const monthSel = document.querySelector('#uiverseMonthSelector');
+  const monthMenu = document.querySelector('#uiverseMonthMenu');
+  if (monthSel && monthMenu && !monthSel.dataset.uiverseBound) {
+    monthSel.dataset.uiverseBound = 'true';
+    monthSel.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = monthMenu.hasAttribute('hidden');
+      if (willOpen) {
+        const now = new Date();
+        const items = [{ label: 'Today', shift: 0 }];
+        for (let mOff = -1; mOff <= 3; mOff++) {
+          const target = new Date(now.getFullYear(), now.getMonth() + mOff, mOff === 0 ? now.getDate() : 3);
+          const diffDays = Math.round((target.setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+          items.push({
+            label: target.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
+            shift: diffDays
+          });
+        }
+        monthMenu.innerHTML = items
+          .map((item) => `<button type="button" class="uiverse-month-option" data-month-shift="${item.shift}">${escapeHtml(item.label)}</button>`)
+          .join('');
+        monthMenu.querySelectorAll('[data-month-shift]').forEach((opt) => {
+          opt.addEventListener('click', () => {
+            uiverseWeekShift = Number(opt.getAttribute('data-month-shift')) || 0;
+            selectedUiverseDayOffset = 0;
+            monthMenu.setAttribute('hidden', '');
+            monthSel.setAttribute('aria-expanded', 'false');
+            renderMeetings();
+          });
+        });
+        monthMenu.removeAttribute('hidden');
+        monthSel.setAttribute('aria-expanded', 'true');
+      } else {
+        monthMenu.setAttribute('hidden', '');
+        monthSel.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!monthMenu.contains(e.target) && !monthSel.contains(e.target)) {
+        monthMenu.setAttribute('hidden', '');
+        monthSel.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  return activeDay;
+}
+
 function renderMeetings() {
   const container = document.querySelector('#meetingList');
   if (!container) return;
 
   const meetings = getMeetings();
+  const activeDay = renderUiverseMeetingStrip(meetings);
+  const dayMeetings = activeDay
+    ? meetings.filter((m) => !m.date || m.date === activeDay.iso)
+    : meetings;
 
-  if (meetings.length === 0) {
+  if (dayMeetings.length === 0) {
+    const dayLabel = activeDay ? `${activeDay.name}, ${activeDay.num}` : 'this day';
     container.innerHTML = `
-      <div style="text-align: center; padding: 24px 12px; color: var(--muted); font-size: 11px;">
-        <i data-lucide="calendar" style="width: 20px; height: 20px; display: block; margin: 0 auto 6px; color: #a0a6b8;"></i>
-        No meetings scheduled for today.
+      <div class="mentor-empty-state" style="padding: 18px 12px; background: transparent; border: none;">
+        <i data-lucide="calendar"></i>
+        <strong>No sessions on ${escapeHtml(dayLabel)}</strong>
+        <p style="margin-bottom: 10px;">This day is open for a 1-on-1 check-in.</p>
+        <button type="button" class="astrix-btn-secondary" data-quick-schedule-date="${activeDay ? activeDay.iso : ''}" style="font-size: 12px; padding: 6px 12px;">
+          + Schedule for ${escapeHtml(dayLabel)}
+        </button>
       </div>
     `;
+    const quickSchedBtn = container.querySelector('[data-quick-schedule-date]');
+    if (quickSchedBtn) {
+      quickSchedBtn.addEventListener('click', () => {
+        const targetDate = quickSchedBtn.getAttribute('data-quick-schedule-date') || getSelectedUiverseDateIso();
+        if (typeof openScheduler === 'function') openScheduler('student-1', targetDate);
+      });
+    }
     updateMetrics();
     refreshIcons();
     return;
   }
 
-  container.innerHTML = meetings
-    .map(
-      (meeting) => `
-      <div class="meeting-row">
+  const statusRank = { overdue: 0, missed: 0, scheduled: 1, completed: 2, cancelled: 3 };
+  const sorted = [...dayMeetings].sort((a, b) => {
+    const ra = statusRank[a.status || 'scheduled'] ?? 1;
+    const rb = statusRank[b.status || 'scheduled'] ?? 1;
+    return ra - rb;
+  });
+
+  container.innerHTML = sorted
+    .slice(0, 3)
+    .map((meeting) => {
+      const status = (meeting.status || 'scheduled').toLowerCase();
+      const statusLabel = status === 'overdue' ? 'Overdue' : status.charAt(0).toUpperCase() + status.slice(1);
+      const isOnline = meeting.mode === 'online';
+
+      const rawTime = String(meeting.time || '').trim();
+      const timeParts = rawTime.match(/^(.+?)\s*(AM|PM)$/i);
+      const displayHour = timeParts ? timeParts[1] : rawTime;
+      const displayPeriod = timeParts ? timeParts[2].toUpperCase() : (meeting.period || '');
+
+      return `
+      <div class="meeting-row mentor-meeting-row" data-meeting-row="${meeting.id}" data-meeting-mode="${isOnline ? 'online' : 'in-person'}" data-student-id="${escapeHtml(meeting.studentId || '')}" data-student-name="${escapeHtml(meeting.name)}" style="cursor: pointer;" title="${isOnline ? 'Click to launch Online Quick Sync' : 'Click to open student profile'}">
         <div class="meeting-time">
-          <b>${meeting.time}</b>
-          <span>${meeting.period}</span>
+          <b>${escapeHtml(displayHour)}</b>
+          <span>${escapeHtml(displayPeriod)}</span>
         </div>
-        <div class="meeting-line"></div>
-        <div class="avatar ${meeting.color}">${meeting.initials}</div>
-        <div style="flex: 1;">
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <h3 style="margin: 0;">${meeting.name}</h3>
-            ${
-              meeting.mode === 'online'
-                ? `<span style="background: #edf8f5; color: #1e8570; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;"><i data-lucide="video" style="width: 10px; height: 10px;"></i> Online</span>`
-                : `<span style="background: #f1f2f8; color: #646c86; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;"><i data-lucide="map-pin" style="width: 10px; height: 10px;"></i> Office 302</span>`
-            }
+        <div class="meeting-line ${status}"></div>
+        <div class="avatar ${normalizeTone(meeting.color || 'tone-accent')}">${escapeHtml(meeting.initials)}</div>
+        <div style="flex: 1; min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <h3 style="margin: 0;">${escapeHtml(meeting.name)}</h3>
+            <button type="button" class="mentor-meet-status ${status}" data-toggle-meeting-status="${meeting.id}" data-current-status="${status}" title="Click to toggle Scheduled / Completed" style="border: none; cursor: pointer;">${statusLabel}</button>
+            <span class="mentor-meet-mode ${isOnline ? 'online' : 'offline'}">
+              <i data-lucide="${isOnline ? 'video' : 'map-pin'}"></i>
+              ${isOnline ? 'Online' : 'Office 302'}
+            </span>
           </div>
-          <p style="margin: 2px 0 0;">${meeting.type} (${meeting.duration || '10 min'})</p>
+          <p style="margin: 2px 0 0;">${escapeHtml(meeting.type || 'Check-in')} · ${escapeHtml(meeting.duration || '10 min')}${meeting.date ? ` · ${escapeHtml(meeting.date)}` : ''}</p>
         </div>
-        <button class="meeting-cancel-btn" data-cancel-meeting="${meeting.id}" title="Cancel meeting" aria-label="Cancel meeting with ${meeting.name}">
+        <button type="button" class="meeting-cancel-btn" data-cancel-meeting="${meeting.id}" title="Cancel meeting" aria-label="Cancel meeting with ${escapeHtml(meeting.name)}">
           <i data-lucide="x"></i>
         </button>
       </div>
-    `
-    )
+    `;
+    })
     .join('');
+
+  container.querySelectorAll('[data-toggle-meeting-status]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const meetId = btn.getAttribute('data-toggle-meeting-status');
+      const cur = btn.getAttribute('data-current-status') || 'scheduled';
+      const nextStatus = cur === 'completed' ? 'scheduled' : 'completed';
+
+      let currentMeetings = getMeetings();
+      const target = currentMeetings.find((m) => m.id === meetId);
+      if (target) {
+        target.status = nextStatus;
+        saveMeetings(currentMeetings);
+        renderMeetings();
+      }
+
+      fetch(`/api/meetings/${encodeURIComponent(meetId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus })
+      }).catch(() => {});
+
+      if (typeof showMentyToast === 'function') {
+        showMentyToast(`Marked session as ${nextStatus === 'completed' ? 'Completed' : 'Scheduled'}`, 'success');
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-meeting-row]').forEach((row) => {
+    row.addEventListener('click', () => {
+      const mode = row.getAttribute('data-meeting-mode');
+      const sId = row.getAttribute('data-student-id');
+      const sName = row.getAttribute('data-student-name');
+      const students = getStudents();
+      const student = students.find((s) => s.id === sId || s.name === sName);
+
+      if (mode === 'online' && typeof openQuickSyncModal === 'function' && student) {
+        openQuickSyncModal(student);
+      } else if (student && typeof openStudentDrawer === 'function') {
+        openStudentDrawer(student);
+      } else if (typeof openMetricModal === 'function') {
+        openMetricModal('meetings-today');
+      }
+    });
+  });
 
   container.querySelectorAll('[data-cancel-meeting]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -2717,40 +3078,295 @@ function renderMeetings() {
   refreshIcons();
 }
 
+function renderMentorPriorities() {
+  const listEl = document.querySelector('#mentorPrioritiesList');
+  const totalBadge = document.querySelector('#mentorPriorityTotalBadge');
+  if (!listEl) return;
+
+  const students = getStudents();
+  const meetings = getMeetings();
+  const items = [];
+
+  meetings
+    .filter((m) => m.status === 'overdue' || m.status === 'missed')
+    .forEach((m) => {
+      items.push({
+        urgency: 'urgent',
+        badge: 'OVERDUE MEETING',
+        title: `${m.name} · ${m.type || 'Follow-up'}`,
+        meta: `Was scheduled ${m.date || ''} at ${m.time} ${m.period || ''}`.trim(),
+        actionLabel: 'Inspect',
+        studentId: m.studentId,
+        studentName: m.name
+      });
+    });
+
+  students
+    .filter((s) => s.status === 'needs_attention')
+    .sort((a, b) => {
+      const aa = a.attendanceHistory?.length ? a.attendanceHistory[a.attendanceHistory.length - 1].pct : 85;
+      const ba = b.attendanceHistory?.length ? b.attendanceHistory[b.attendanceHistory.length - 1].pct : 85;
+      return aa - ba;
+    })
+    .slice(0, 4)
+    .forEach((s) => {
+      const pct = s.attendanceHistory?.length ? s.attendanceHistory[s.attendanceHistory.length - 1].pct : 85;
+      items.push({
+        urgency: pct < 65 ? 'urgent' : 'due',
+        badge: pct < 65 ? 'CRITICAL <65%' : `${(s.tag || 'CHECK-IN').toUpperCase()}`,
+        title: `${s.name} (${s.rollNo})`,
+        meta: `${s.reason} · ${getStudentEvidenceSummary(s)}`,
+        actionLabel: 'Triage',
+        studentId: s.id,
+        studentName: s.name
+      });
+    });
+
+  meetings
+    .filter((m) => (m.status || 'scheduled') === 'scheduled')
+    .slice(0, 2)
+    .forEach((m) => {
+      items.push({
+        urgency: 'upcoming',
+        badge: 'UPCOMING',
+        title: `${m.name} · ${m.type || 'Mentorship Sync'}`,
+        meta: `${m.date || 'Today'} at ${m.time} ${m.period || ''} (${m.mode === 'online' ? 'Online Room' : 'Office'})`,
+        actionLabel: m.mode === 'online' ? 'Join Room' : 'Details',
+        meetingId: m.id,
+        studentId: m.studentId,
+        studentName: m.name
+      });
+    });
+
+  const topItems = items.slice(0, 6);
+  if (totalBadge) totalBadge.textContent = `${items.length} actionable`;
+
+  if (topItems.length === 0) {
+    listEl.innerHTML = `
+      <div class="mentor-empty-state" style="grid-column: 1 / -1; padding: 18px;">
+        <i data-lucide="check-circle-2"></i>
+        <strong>All caught up</strong>
+        <p>No overdue meetings or urgent student interventions pending.</p>
+      </div>
+    `;
+    refreshIcons();
+    return;
+  }
+
+  listEl.innerHTML = topItems
+    .map(
+      (item, idx) => `
+      <div class="mentor-priority-card ${item.urgency}">
+        <div class="mentor-priority-top">
+          <span class="mentor-priority-pill ${item.urgency}">${escapeHtml(item.badge)}</span>
+        </div>
+        <strong class="mentor-priority-title">${escapeHtml(item.title)}</strong>
+        <p class="mentor-priority-meta">${escapeHtml(item.meta)}</p>
+        <div class="mentor-priority-footer">
+          <button type="button" class="mentor-priority-action-btn" data-prio-idx="${idx}">
+            <span>${escapeHtml(item.actionLabel)}</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  listEl.querySelectorAll('[data-prio-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = topItems[Number(btn.getAttribute('data-prio-idx'))];
+      if (!item) return;
+      if (item.actionLabel === 'Join Room' && typeof openVirtualMeetingRoom === 'function') {
+        openVirtualMeetingRoom(item.meetingId, item.studentName);
+      } else if (item.studentId && typeof openStudentDrawer === 'function') {
+        openStudentDrawer(item.studentId);
+      } else {
+        const matched = getStudents().find((s) => s.name === item.studentName);
+        if (matched && typeof openStudentDrawer === 'function') {
+          openStudentDrawer(matched.id);
+        }
+      }
+    });
+  });
+}
+
+function renderMentorActivityFeed() {
+  const listEl = document.querySelector('#mentorActivityList');
+  if (!listEl) return;
+
+  const students = getStudents();
+  const meetings = getMeetings();
+  const events = [];
+
+  students.forEach((s) => {
+    (s.notes || []).forEach((n) => {
+      events.push({
+        iconType: n.type === 'quick_sync' ? 'meeting' : 'upload',
+        iconName: n.type === 'quick_sync' ? 'video' : 'file-text',
+        actor: s.name,
+        desc: n.type === 'quick_sync' ? 'completed a Quick Sync session' : `logged note: ${(n.text || '').slice(0, 64)}`,
+        time: n.date || 'Recent',
+        studentId: s.id
+      });
+    });
+  });
+
+  meetings.forEach((m) => {
+    events.push({
+      iconType: 'meeting',
+      iconName: 'calendar',
+      actor: m.name,
+      desc: `${m.status || 'scheduled'} ${m.type || 'mentorship session'} (${m.time} ${m.period || ''})`,
+      time: m.date || 'Today',
+      studentId: m.studentId
+    });
+  });
+
+  const visible = events.slice(0, 5);
+  if (visible.length === 0) {
+    listEl.innerHTML = `<div class="mentor-empty-state"><p>No recent mentee activity recorded yet.</p></div>`;
+    return;
+  }
+
+  listEl.innerHTML = visible
+    .map(
+      (ev) => `
+      <div class="mentor-activity-item" data-act-student="${ev.studentId || ''}" style="${ev.studentId ? 'cursor: pointer;' : ''}">
+        <span class="activity-icon ${ev.iconType}">
+          <i data-lucide="${ev.iconName}"></i>
+        </span>
+        <p><b>${escapeHtml(ev.actor)}</b> ${escapeHtml(ev.desc)}<small>${escapeHtml(ev.time)}</small></p>
+      </div>
+    `
+    )
+    .join('');
+
+  listEl.querySelectorAll('[data-act-student]').forEach((row) => {
+    const sid = row.getAttribute('data-act-student');
+    if (sid && typeof openStudentDrawer === 'function') {
+      row.addEventListener('click', () => openStudentDrawer(sid));
+    }
+  });
+
+  refreshIcons();
+}
+
 function updateMetrics() {
   const students = getStudents();
   const meetings = getMeetings();
 
-  // Active mentees
-  const activeCountEl = document.querySelector('.stat-grid .stat-card:nth-child(1) h2');
+  const greetingTitle = document.querySelector('#mentorGreetingTitle');
+  if (greetingTitle) {
+    const hour = new Date().getHours();
+    const salutation = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    greetingTitle.innerHTML = `${salutation}, Arjun <i data-lucide="sparkles" class="heading-sparkle"></i>`;
+  }
+
+  const onTrackCount = students.filter((s) => {
+    const h = s.attendanceHistory || [];
+    const latest = h.length ? h[h.length - 1].pct : 85;
+    return latest >= 85;
+  }).length;
+  const activeCountEl = document.querySelector('#kpiMentorActiveCount');
   if (activeCountEl) {
-    activeCountEl.innerHTML = `${students.length} <span class="positive">+2</span>`;
+    activeCountEl.innerHTML = `${students.length} <span class="positive">${onTrackCount} on track</span>`;
   }
 
-  // Need attention count
   const attentionCount = students.filter((s) => s.status === 'needs_attention').length;
-  const attentionCardEl = document.querySelector('.stat-grid .stat-card:nth-child(2) h2');
+  const attentionCardEl = document.querySelector('#kpiMentorAttentionCount');
   if (attentionCardEl) {
-    attentionCardEl.innerHTML = `${attentionCount} <span class="attention">View</span>`;
+    attentionCardEl.innerHTML = `${attentionCount} <span class="attention">Triage</span>`;
   }
 
-  // Meetings count
-  const meetingsCardEl = document.querySelector('.stat-grid .stat-card:nth-child(3) h2');
+  const scheduledMeetings = meetings.filter((m) => (m.status || 'scheduled') === 'scheduled').length;
+  const completedMeetings = meetings.filter((m) => m.status === 'completed').length;
+  const overdueMeetings = meetings.filter((m) => m.status === 'overdue' || m.status === 'missed').length;
+
+  const meetingsCardEl = document.querySelector('#kpiMentorMeetingsCount');
+  const meetingsSubEl = document.querySelector('#kpiMentorMeetingsSub');
   if (meetingsCardEl) {
-    meetingsCardEl.innerHTML = `${meetings.length} <span class="neutral">/ 6</span>`;
+    meetingsCardEl.innerHTML = `${scheduledMeetings} <span class="neutral">scheduled</span>`;
   }
+  if (meetingsSubEl) {
+    meetingsSubEl.textContent = `${completedMeetings} completed · ${overdueMeetings} overdue`;
+  }
+
+  let sumLatest = 0;
+  let sumPrev = 0;
+  let countLatest = 0;
+  let countPrev = 0;
+  students.forEach((s) => {
+    const h = s.attendanceHistory || [];
+    if (h.length >= 1) {
+      sumLatest += h[h.length - 1].pct;
+      countLatest++;
+    }
+    if (h.length >= 2) {
+      sumPrev += h[h.length - 2].pct;
+      countPrev++;
+    }
+  });
+  const avgLatest = countLatest ? Math.round(sumLatest / countLatest) : 0;
+  const avgPrev = countPrev ? Math.round(sumPrev / countPrev) : avgLatest;
+  const delta = avgLatest - avgPrev;
+  const deltaText = delta === 0 ? 'Steady vs prev wk' : `${delta > 0 ? '↑' : '↓'} ${Math.abs(delta)}% vs prev wk`;
+  const deltaClass = delta >= 0 ? 'positive' : 'attention';
+
+  const avgEl = document.querySelector('#kpiMentorAvgAttendance');
+  if (avgEl) {
+    avgEl.innerHTML = `${avgLatest}<span>%</span> <span class="${deltaClass}">${deltaText}</span>`;
+  }
+
+  const attentionStudents = students.filter((s) => s.status === 'needs_attention');
+  const attentionNames = attentionStudents
+    .slice(0, 2)
+    .map((s) => (s.name || '').trim().split(/\s+/)[0])
+    .filter(Boolean)
+    .join(', ');
+
+  const rawMentorName =
+    window.__mentyCurrentUser?.name ||
+    document.querySelector('#sidebarUserName, .user-profile .name, .profile-name')?.textContent ||
+    'Arjun';
+  const mentorFirstName = String(rawMentorName).replace(/^(prof\.?|dr\.?|mr\.?|ms\.?|mrs\.?)\s+/i, '').trim().split(/\s+/)[0] || 'Arjun';
+
+  window.__mentyMentorMetrics = {
+    mentorFirstName,
+    cohortCount: students.length,
+    onTrackCount,
+    avgAttendance: avgLatest,
+    delta,
+    attentionCount,
+    attentionNames,
+    scheduledMeetings,
+    completedMeetings,
+    overdueMeetings
+  };
+  window.dispatchEvent(new CustomEvent('menty:mentor-metrics', { detail: window.__mentyMentorMetrics }));
 
   updatePriorityFilterCounts(students);
+  renderMentorPriorities();
+  renderMentorActivityFeed();
   renderAcademicHealthCard();
 }
 
 function updatePriorityFilterCounts(studentsList) {
   const students = studentsList || getStudents();
-  const allCount = students.length;
-  const attnCount = students.filter((s) => s.tag && s.tag.toLowerCase() === 'attendance').length;
-  const acadCount = students.filter((s) => s.tag && s.tag.toLowerCase() === 'academics').length;
-  const engCount = students.filter((s) => s.tag && s.tag.toLowerCase() === 'engagement').length;
-  const followedCount = students.filter((s) => s.status === 'followed_up').length;
+  const attentionList = students.filter((s) => s.status === 'needs_attention');
+
+  const modeAttn = document.querySelector('#countNeedsAttentionMode');
+  const modeDir = document.querySelector('#countAllDirectoryMode');
+  if (modeAttn) modeAttn.textContent = attentionList.length;
+  if (modeDir) modeDir.textContent = students.length;
+
+  const baseList = currentMentorViewMode === 'attention' ? attentionList : students;
+
+  const allCount = baseList.length;
+  const attnCount = baseList.filter((s) => s.tag && s.tag.toLowerCase() === 'attendance').length;
+  const acadCount = baseList.filter((s) => s.tag && s.tag.toLowerCase() === 'academics').length;
+  const engCount = baseList.filter((s) => s.tag && s.tag.toLowerCase() === 'engagement').length;
+  const otherCount = baseList.filter((s) => s.tag && !['attendance', 'academics', 'engagement'].includes(s.tag.toLowerCase())).length;
 
   const countAll = document.querySelector('#countAll');
   if (countAll) countAll.textContent = allCount;
@@ -2764,14 +3380,15 @@ function updatePriorityFilterCounts(studentsList) {
   const countEng = document.querySelector('#countEngagement');
   if (countEng) countEng.textContent = engCount;
 
-  const countFollowed = document.querySelector('#countFollowedUp');
-  if (countFollowed) countFollowed.textContent = followedCount;
+  const countOther = document.querySelector('#countOther');
+  if (countOther) countOther.textContent = otherCount;
 }
 
 // ----------------------------------------------------------------------------
 // Academic Health Telemetry & Controller
 // ----------------------------------------------------------------------------
 function renderAcademicHealthCard() {
+  if (!document.querySelector('#academicHealthCard')) return;
   const students = getStudents();
   if (!students || students.length === 0) return;
 
@@ -2810,7 +3427,7 @@ function renderAcademicHealthCard() {
   if (donutEl) {
     const end1 = onTrackPct;
     const end2 = onTrackPct + watchPct;
-    donutEl.style.background = `conic-gradient(#6557dd 0% ${end1}%, #b7b2f3 ${end1}% ${end2}%, #ef766b ${end2}% 100%)`;
+    donutEl.style.background = `conic-gradient(var(--status-success) 0% ${end1}%, var(--status-warning) ${end1}% ${end2}%, var(--status-danger) ${end2}% 100%)`;
     donutEl.setAttribute('aria-label', `${onTrackPct} percent on track`);
   }
   if (centerPctEl) centerPctEl.textContent = `${onTrackPct}%`;
@@ -2864,7 +3481,7 @@ function renderAcademicHealthCard() {
       const avg = Math.round(course.sum / total);
       const isMint = avg >= 85;
       const isAmber = avg >= 75 && avg < 85;
-      const fillColor = isMint ? '#33a786' : isAmber ? '#e29e37' : '#ef766b';
+      const fillColor = isMint ? 'var(--status-success)' : isAmber ? 'var(--status-warning)' : 'var(--status-danger)';
       const statusText = isMint ? 'Healthy' : isAmber ? 'Watch deficit' : 'Critical deficit';
 
       return `
@@ -2920,6 +3537,18 @@ function renderAcademicHealthCard() {
 let currentDrawerStudentId = null;
 
 const drawerBackdrop = document.querySelector('#studentDrawerBackdrop');
+window.openStudentDrawer = openStudentDrawer;
+window.openScheduler = openScheduler;
+window.findStudentIdByName = (name) => {
+  const target = String(name || '').trim().toLowerCase();
+  if (!target) return null;
+  const students = typeof getStudents === 'function' ? getStudents() : [];
+  const exact = students.find((s) => String(s.name || '').trim().toLowerCase() === target);
+  if (exact) return exact.id;
+  const partial = students.find((s) => target.includes(String(s.name || '').trim().toLowerCase()) || String(s.name || '').trim().toLowerCase().includes(target));
+  return partial ? partial.id : null;
+};
+
 const closeDrawerBtn = document.querySelector('#closeStudentDrawer');
 
 function openStudentDrawer(studentId) {
@@ -2931,7 +3560,7 @@ function openStudentDrawer(studentId) {
 
   // Header info
   const avatarEl = document.querySelector('#drawerAvatar');
-  avatarEl.className = `avatar ${student.tone}`;
+  avatarEl.className = `avatar ${normalizeTone(student.tone)}`;
   avatarEl.textContent = student.initials;
 
   document.querySelector('#drawerStudentName').textContent = student.name;
@@ -2942,27 +3571,29 @@ function openStudentDrawer(studentId) {
     statusTagEl.className = 'status-tag positive';
     statusTagEl.textContent = 'Followed Up ✓';
   } else {
-    statusTagEl.className = `status-tag ${student.tone}`;
+    statusTagEl.className = `status-tag ${normalizeTone(student.tone)}`;
     statusTagEl.textContent = student.tag;
   }
 
   // Class Conflict Status Banner
   const bannerEl = document.querySelector('#drawerClassBanner');
-  if (student.currentClass.inSession) {
+  if (student.currentClass?.inSession) {
     bannerEl.className = 'class-status-banner in-class';
     bannerEl.innerHTML = `
       <div class="banner-icon-wrap"><i data-lucide="alert-octagon"></i></div>
       <div>
-        <strong>Currently in Lecture: ${student.currentClass.name} (${student.currentClass.time})</strong>
+        <strong>Currently in Lecture: ${student.currentClass.name || 'Lecture'} (${student.currentClass.time || 'Now'})</strong>
         Avoid calling in-person now to protect class attendance. Use an <strong>Online Quick Sync</strong> during their free slot instead.
       </div>
     `;
   } else {
+    const slotName = student.currentClass?.name || 'Available Now';
+    const slotTime = student.currentClass?.time ? ` (${student.currentClass.time})` : '';
     bannerEl.className = 'class-status-banner free-now';
     bannerEl.innerHTML = `
       <div class="banner-icon-wrap"><i data-lucide="check-circle-2"></i></div>
       <div>
-        <strong>Class-Free Window: ${student.currentClass.name} (${student.currentClass.time})</strong>
+        <strong>Class-Free Window: ${slotName}${slotTime}</strong>
         Student is available for an in-person or online check-in without attendance deduction.
       </div>
     `;
@@ -3179,19 +3810,30 @@ const closeSchedulerBtn = document.querySelector('#closeScheduler');
 const cancelSchedulerBtn = document.querySelector('#cancelScheduler');
 const schedulerForm = document.querySelector('#schedulerForm');
 
-function openScheduler(studentId) {
+function openScheduler(studentId, targetDate = null) {
   const students = getStudents();
   const student = students.find((s) => s.id === studentId);
   if (!student || !scheduleModal) return;
 
   currentSchedulerStudentId = studentId;
+  currentSchedulerDate = targetDate || getSelectedUiverseDateIso();
+  window.__mentySchedulerDate = currentSchedulerDate;
+  window.dispatchEvent(new CustomEvent('menty:sync-scheduler-date', { detail: { date: currentSchedulerDate } }));
 
   document.querySelector('#schedulerStudentName').textContent = student.name;
   document.querySelector('#schedulerStudentFirst').textContent = student.name.split(' ')[0];
 
+  const todaySchedule = Array.isArray(student.todaySchedule) && student.todaySchedule.length > 0
+    ? student.todaySchedule
+    : [
+        { time: '10:00 AM - 12:00 PM', title: 'Morning Lab / Lecture', type: 'class' },
+        { time: '12:00 PM - 01:00 PM', title: 'Lunch / Class-Free Window', type: 'free' },
+        { time: '02:30 PM - 04:00 PM', title: 'Afternoon Free Slot', type: 'free' }
+      ];
+
   // Render timetable
   const timetableEl = document.querySelector('#schedulerTimetable');
-  timetableEl.innerHTML = student.todaySchedule
+  timetableEl.innerHTML = todaySchedule
     .map((slot) => {
       const isClass = slot.type === 'class';
       const slotClass = isClass ? 'slot-class' : 'slot-free';
@@ -3211,7 +3853,7 @@ function openScheduler(studentId) {
 
   // Populate slot dropdown
   const slotPicker = document.querySelector('#meetingSlotPicker');
-  slotPicker.innerHTML = student.todaySchedule
+  slotPicker.innerHTML = todaySchedule
     .map((slot) => {
       const isClass = slot.type === 'class';
       const prefix = isClass ? '⚠️ [Class Conflict] ' : '✓ [Recommended Free] ';
@@ -3221,7 +3863,7 @@ function openScheduler(studentId) {
 
   // Default focus topic
   const topicInput = document.querySelector('#meetingTopic');
-  topicInput.value = `Quick sync on ${student.reason.toLowerCase()}`;
+  topicInput.value = `Quick sync on ${(student.reason || 'academic check-in').toLowerCase()}`;
 
   // Check alert on selection change
   checkSchedulerConflict();
@@ -3299,17 +3941,27 @@ function setupSchedulerListeners() {
         time: rawHour || '02:30',
         period: isPM ? 'PM' : 'AM',
         name: student.name,
+        studentId: student.id,
         initials: student.initials,
         type: topic,
-        color: student.tone === 'risk' ? 'blue' : 'purple',
+        color: student.tone === 'risk' ? 'tone-coral' : 'tone-accent',
         mode: isOnline ? 'online' : 'in-person',
-        duration: isOnline ? '10 min' : '15 min',
+        duration: '10 min',
+        date: window.__mentySchedulerDate || currentSchedulerDate || getSelectedUiverseDateIso(),
+        status: 'scheduled',
         conflictSafe: true
       };
 
       const meetings = getMeetings();
       meetings.unshift(newMeeting);
       saveMeetings(meetings);
+      window.dispatchEvent(new CustomEvent('menty:calendar-updated'));
+
+      fetch('/api/meetings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newMeeting)
+      }).catch(() => {});
 
       // Add a note to the student log as well
       if (!student.notes) student.notes = [];
@@ -3346,10 +3998,15 @@ let roomActionItems = [];
 
 let isMenteeCheckedIn = true;
 let isWhiteboardDrawing = false;
-let wbCurrentColor = '#4f46e5';
+let wbCurrentColor = '#1c1917';
 let wbCurrentWidth = 4;
 let wbLastX = 0;
 let wbLastY = 0;
+
+// Real-Time WebRTC + WebSocket Client State
+let activeRtcClient = null;
+let activeRtcRoomId = null;
+let activeRtcRole = 'mentor'; // 'mentor' | 'student'
 
 const virtualModal = document.querySelector('#virtualRoomModal');
 const endQuickSyncBtn = document.querySelector('#endQuickSyncBtn');
@@ -3381,7 +4038,7 @@ function setupWhiteboardCanvas() {
     dot.onclick = () => {
       document.querySelectorAll('.wb-color-dot').forEach((d) => d.classList.remove('active'));
       dot.classList.add('active');
-      wbCurrentColor = dot.getAttribute('data-wb-color') || '#4f46e5';
+      wbCurrentColor = dot.getAttribute('data-wb-color') || '#1c1917';
     };
   });
 
@@ -3505,6 +4162,251 @@ function playMeetingEndChime() {
   }
 }
 
+function updateRtcConnectionPill(state, label) {
+  const pill = document.querySelector('#rtcConnectionBadge');
+  const textEl = document.querySelector('#rtcConnectionText');
+  if (pill) {
+    pill.className = `rtc-status-pill state-${state || 'waiting'}`;
+  }
+  if (textEl) {
+    textEl.textContent = label || 'Connecting...';
+  }
+}
+
+function attachStreamToVideo(videoEl, placeholderEl, stream, camOff = false) {
+  if (!videoEl) return;
+  const hasLiveVideo = Boolean(stream && stream.getVideoTracks().some((t) => t.readyState === 'live' && t.enabled));
+  if (stream && videoEl.srcObject !== stream) {
+    videoEl.srcObject = stream;
+  }
+  if (!stream) {
+    videoEl.srcObject = null;
+  }
+  const showVideo = hasLiveVideo && !camOff;
+  videoEl.hidden = !showVideo;
+  if (placeholderEl) {
+    placeholderEl.hidden = showVideo;
+  }
+}
+
+async function createAndJoinMentorRoom(studentId) {
+  updateRtcConnectionPill('joining', 'Creating room...');
+  try {
+    const res = await fetch('/api/rtc/rooms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ studentId, durationMinutes: 10 })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.room) {
+      updateRtcConnectionPill('failed', data.message || 'Unable to create room');
+      showMentyToast(data.message || 'Unable to create live meeting room', 'error');
+      return;
+    }
+    await startLiveRtcSession(data.room.roomId, 'mentor');
+  } catch (err) {
+    updateRtcConnectionPill('failed', 'Signalling server unreachable');
+    showMentyToast('Unable to connect to meeting signalling server.', 'error');
+  }
+}
+
+async function startLiveRtcSession(roomId, role = 'mentor') {
+  if (activeRtcClient) {
+    activeRtcClient.cleanup();
+    activeRtcClient = null;
+  }
+  activeRtcRoomId = roomId;
+  activeRtcRole = role;
+
+  if (typeof window.MentyMeetingClient !== 'function') {
+    updateRtcConnectionPill('failed', 'WebRTC client unavailable');
+    return;
+  }
+
+  const localVideoEl = document.querySelector('#localVideoEl');
+  const localPlaceholder = document.querySelector('#localAvatarPlaceholder');
+  const remoteVideoEl = document.querySelector('#remoteVideoEl');
+  const remotePlaceholder = document.querySelector('#remoteAvatarPlaceholder');
+  const remoteMicBadge = document.querySelector('#remoteMicBadge');
+  const screenVideoEl = document.querySelector('#screenShareVideoEl');
+  const screenWatermark = document.querySelector('#screenShareWatermark');
+  const screenStage = document.querySelector('#screenShareStage');
+  const virtualStage = document.querySelector('#virtualStage');
+  const studentCard = document.querySelector('#studentVideoCard');
+  const mentorCard = document.querySelector('#mentorVideoCard');
+
+  activeRtcClient = new window.MentyMeetingClient({
+    roomId,
+    role,
+    callbacks: {
+      onConnectionState: ({ state, detail }) => {
+        updateRtcConnectionPill(state, detail);
+      },
+      onMediaError: ({ message }) => {
+        showMentyToast(message, 'error');
+      },
+      onLocalStream: ({ stream, micMuted, camOff }) => {
+        isMicMuted = micMuted;
+        isCamOff = camOff;
+        attachStreamToVideo(localVideoEl, localPlaceholder, stream, camOff);
+        const toggleMicBtn = document.querySelector('#toggleMicBtn');
+        const toggleCamBtn = document.querySelector('#toggleCamBtn');
+        const micIcon = document.querySelector('#micIcon');
+        const camIcon = document.querySelector('#camIcon');
+        const micBadge = document.querySelector('#mentorMicBadge');
+        if (toggleMicBtn) {
+          toggleMicBtn.classList.toggle('muted', micMuted);
+          toggleMicBtn.classList.toggle('active', !micMuted);
+        }
+        if (micIcon) micIcon.setAttribute('data-lucide', micMuted ? 'mic-off' : 'mic');
+        if (micBadge) {
+          micBadge.innerHTML = micMuted ? '<i data-lucide="mic-off"></i>' : '<i data-lucide="mic"></i>';
+          micBadge.className = micMuted ? 'mic-status muted' : 'mic-status';
+        }
+        if (toggleCamBtn) {
+          toggleCamBtn.classList.toggle('muted', camOff);
+          toggleCamBtn.classList.toggle('active', !camOff);
+        }
+        if (camIcon) camIcon.setAttribute('data-lucide', camOff ? 'video-off' : 'video');
+        refreshIcons();
+      },
+      onRemoteStream: ({ stream }) => {
+        attachStreamToVideo(remoteVideoEl, remotePlaceholder, stream, false);
+      },
+      onRemoteMediaState: ({ micMuted, camOff }) => {
+        if (remoteMicBadge) {
+          remoteMicBadge.hidden = !micMuted;
+          refreshIcons();
+        }
+        if (activeRtcClient && activeRtcClient.remoteStream) {
+          attachStreamToVideo(remoteVideoEl, remotePlaceholder, activeRtcClient.remoteStream, Boolean(camOff));
+        }
+      },
+      onScreenShareState: ({ active, stream }) => {
+        isScreenSharing = active;
+        if (virtualStage) virtualStage.classList.toggle('screen-sharing-active', active);
+        if (screenStage) {
+          if (active) screenStage.removeAttribute('hidden');
+          else screenStage.setAttribute('hidden', '');
+        }
+        if (screenVideoEl) {
+          screenVideoEl.srcObject = active ? stream : null;
+          screenVideoEl.hidden = !active;
+        }
+        if (screenWatermark) screenWatermark.hidden = active;
+        refreshIcons();
+      },
+      onRemoteScreenStream: ({ active, stream }) => {
+        if (virtualStage) virtualStage.classList.toggle('screen-sharing-active', active);
+        if (screenStage) {
+          if (active) screenStage.removeAttribute('hidden');
+          else screenStage.setAttribute('hidden', '');
+        }
+        if (screenVideoEl) {
+          screenVideoEl.srcObject = active ? stream : null;
+          screenVideoEl.hidden = !active;
+        }
+        if (screenWatermark) screenWatermark.hidden = active;
+        const stopBtn = document.querySelector('#stopScreenShareBtn');
+        if (stopBtn) stopBtn.hidden = active; // Only presenter stops their own share
+        refreshIcons();
+      },
+      onRemoteRaiseHand: ({ fromName, raised }) => {
+        let handBadge = studentCard ? studentCard.querySelector('.hand-raised-badge') : null;
+        if (raised) {
+          if (!handBadge && studentCard) {
+            handBadge = document.createElement('div');
+            handBadge.className = 'hand-raised-badge';
+            handBadge.innerHTML = '<i data-lucide="hand"></i> Hand Raised';
+            studentCard.appendChild(handBadge);
+            refreshIcons();
+          }
+          showMentyToast(`✋ ${fromName || 'Participant'} raised their hand`, 'info');
+        } else if (handBadge) {
+          handBadge.remove();
+        }
+      },
+      onRemoteReaction: ({ emoji }) => {
+        if (emoji) triggerFloatingReaction(emoji);
+      },
+      onActiveSpeaker: ({ localSpeaking, remoteSpeaking }) => {
+        if (mentorCard) mentorCard.classList.toggle('is-speaking', Boolean(localSpeaking));
+        if (studentCard) studentCard.classList.toggle('is-speaking', Boolean(remoteSpeaking));
+      },
+      onParticipantJoined: (participant) => {
+        showMentyToast(`${participant?.name || 'Participant'} joined the meeting.`, 'success');
+      },
+      onParticipantLeft: (msg) => {
+        showMentyToast(`${msg?.name || 'Participant'} left the meeting.`, 'info');
+        if (remoteVideoEl) {
+          remoteVideoEl.srcObject = null;
+          remoteVideoEl.hidden = true;
+        }
+        if (remotePlaceholder) remotePlaceholder.hidden = false;
+      },
+      onMeetingEnded: (msg) => {
+        showMentyToast(msg?.reason || 'Meeting ended by host.', 'info');
+        closeVirtualRoom();
+      },
+      onSignallingError: (msg) => {
+        showMentyToast(msg?.message || 'Signalling error', 'error');
+      }
+    }
+  });
+
+  await activeRtcClient.connect(roomId);
+}
+
+window.joinVirtualRoomAsStudent = async function joinVirtualRoomAsStudent(roomId) {
+  if (!virtualModal) return;
+  try {
+    const res = await fetch(`/api/rtc/rooms/${encodeURIComponent(roomId)}`, { credentials: 'include' });
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.room) {
+      showMentyToast(data.message || 'Meeting room not found or ended.', 'error');
+      return;
+    }
+
+    const room = data.room;
+    currentVirtualStudentId = room.studentId;
+    activeRtcRole = 'student';
+    elapsedMeetingSeconds = 0;
+    remainingSeconds = (room.durationMinutes || 10) * 60;
+
+    const roomStudentAvatar = document.querySelector('#roomStudentAvatar');
+    const roomStudentVideoLabel = document.querySelector('#roomStudentVideoLabel');
+    const localVideoLabel = document.querySelector('#localVideoLabel');
+    const mentorAvatarCircle = document.querySelector('#mentorAvatarCircle');
+    const prebriefOverlay = document.querySelector('#roomPrebriefOverlay');
+    const wrapupScreen = document.querySelector('#roomWrapupScreen');
+
+    if (roomStudentAvatar) roomStudentAvatar.textContent = 'AK';
+    if (roomStudentVideoLabel) roomStudentVideoLabel.textContent = room.mentorName || 'Prof. Arjun Kumar';
+    if (localVideoLabel) localVideoLabel.textContent = `${room.studentName || 'Student'} (You)`;
+    if (mentorAvatarCircle) {
+      const parts = (room.studentName || 'ST').split(' ');
+      mentorAvatarCircle.textContent = parts.map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+    }
+    if (prebriefOverlay) prebriefOverlay.hidden = true;
+    if (wrapupScreen) wrapupScreen.hidden = true;
+
+    const mainBodyEl = document.querySelector('#virtualRoomMainBody');
+    if (mainBodyEl) mainBodyEl.classList.add('rail-collapsed');
+    const bottomWorkspaceEl = document.querySelector('#roomBottomWorkspace');
+    if (bottomWorkspaceEl) bottomWorkspaceEl.classList.add('workspace-collapsed');
+
+    virtualModal.removeAttribute('hidden');
+    document.body.classList.add('modal-open');
+    startMeetingTimer();
+    refreshIcons();
+
+    await startLiveRtcSession(room.roomId, 'student');
+  } catch (err) {
+    showMentyToast('Unable to join live meeting.', 'error');
+  }
+};
+
 function launchVirtualRoom(studentId, showPrebrief = true) {
   const students = getStudents();
   const student = students.find((s) => s.id === studentId);
@@ -3518,6 +4420,24 @@ function launchVirtualRoom(studentId, showPrebrief = true) {
   isScreenSharing = false;
   currentNoteCategory = 'Academic';
 
+  // Reset stage & toolbar visual states cleanly
+  const virtualStage = document.querySelector('#virtualStage');
+  const screenStage = document.querySelector('#screenShareStage');
+  const shareTimerEl = document.querySelector('#screenShareTimer');
+  const mentorCard = document.querySelector('#mentorVideoCard');
+  const mentorCamOffTag = document.querySelector('#mentorCamOffTag');
+  const toggleMicBtn = document.querySelector('#toggleMicBtn');
+  const toggleCamBtn = document.querySelector('#toggleCamBtn');
+  const toggleScreenBtn = document.querySelector('#toggleScreenShareBtn');
+  if (virtualStage) virtualStage.classList.remove('screen-sharing-active');
+  if (screenStage) screenStage.setAttribute('hidden', '');
+  if (shareTimerEl) shareTimerEl.textContent = '00:00';
+  if (mentorCard) mentorCard.classList.remove('is-cam-off');
+  if (mentorCamOffTag) mentorCamOffTag.hidden = true;
+  if (toggleMicBtn) toggleMicBtn.classList.remove('muted');
+  if (toggleCamBtn) toggleCamBtn.classList.remove('muted');
+  if (toggleScreenBtn) toggleScreenBtn.classList.remove('active');
+
   // Seed default action items for this student
   roomActionItems = [
     { id: 'act-1', text: `Submit catch-up coursework for ${student.reason || 'coursework'}`, owner: 'Student', dueDate: '2026-10-06', completed: false },
@@ -3530,7 +4450,7 @@ function launchVirtualRoom(studentId, showPrebrief = true) {
   const roomStudentVideoLabel = document.querySelector('#roomStudentVideoLabel');
   if (roomStudentName) roomStudentName.textContent = student.name;
   if (roomStudentAvatar) roomStudentAvatar.textContent = student.initials;
-  if (roomStudentVideoLabel) roomStudentVideoLabel.textContent = `${student.name} (Student · ${student.course})`;
+  if (roomStudentVideoLabel) roomStudentVideoLabel.textContent = student.name;
 
   // Populate Dynamic Student Context Rail
   populateStudentContextRail(student);
@@ -3547,9 +4467,28 @@ function launchVirtualRoom(studentId, showPrebrief = true) {
   if (showPrebrief && prebriefOverlay) {
     populatePrebriefOverlay(student);
     prebriefOverlay.hidden = false;
+    updateRtcConnectionPill('waiting', 'Ready to connect');
   } else if (prebriefOverlay) {
     prebriefOverlay.hidden = true;
     startMeetingTimer();
+    createAndJoinMentorRoom(studentId);
+  }
+
+  // Start every live meeting with Context Panel & Bottom Workspace collapsed for a calm stage
+  const mainBodyEl = document.querySelector('#virtualRoomMainBody');
+  const toggleRailBtnEl = document.querySelector('#toggleParticipantRailBtn');
+  if (mainBodyEl) mainBodyEl.classList.add('rail-collapsed');
+  if (toggleRailBtnEl) {
+    toggleRailBtnEl.classList.remove('active');
+    toggleRailBtnEl.setAttribute('aria-expanded', 'false');
+  }
+
+  const bottomWorkspaceEl = document.querySelector('#roomBottomWorkspace');
+  const toggleWorkspaceBtnEl = document.querySelector('#toggleWorkspaceBtn');
+  if (bottomWorkspaceEl) bottomWorkspaceEl.classList.add('workspace-collapsed');
+  if (toggleWorkspaceBtnEl) {
+    toggleWorkspaceBtnEl.classList.remove('active');
+    toggleWorkspaceBtnEl.setAttribute('aria-expanded', 'false');
   }
 
   virtualModal.removeAttribute('hidden');
@@ -3609,7 +4548,7 @@ function populateStudentContextRail(student) {
   if (railCourse) railCourse.textContent = `${student.course} · ${student.rollNo || '22BCA041'}`;
   if (railAvatar) {
     railAvatar.textContent = student.initials;
-    railAvatar.className = `avatar ${student.tone || 'mint'}`;
+    railAvatar.className = `avatar ${normalizeTone(student.tone || 'mint')}`;
   }
 
   const latestAttn = student.attendanceHistory && student.attendanceHistory.length > 0
@@ -3676,52 +4615,87 @@ function updateTimerDisplay() {
   timerEl.textContent = formatted;
 
   if (remainingSeconds < 120 && remainingSeconds >= 0) {
-    timerEl.style.color = '#f59e0b'; // Amber warning
+    timerEl.style.color = '#D8AD60'; // Amber warning
     if (statusDot) statusDot.className = 'live-dot ending-soon';
     if (liveStatusText) liveStatusText.textContent = '● Ending Soon';
   } else if (remainingSeconds < 0) {
-    timerEl.style.color = '#ef4444'; // Red overtime
+    timerEl.style.color = '#D97962'; // Coral overtime
     if (statusDot) statusDot.className = 'live-dot ending-soon';
     if (liveStatusText) liveStatusText.textContent = '● Overtime';
   } else {
-    timerEl.style.color = '#4ade80'; // Emerald normal
+    timerEl.style.color = '#F1F0ED'; // Normal off-white ink on dark room header
     if (statusDot) statusDot.className = 'live-dot';
     if (liveStatusText) liveStatusText.textContent = '● Live Meeting';
   }
 }
 
+function inferStudentNoteCategory(student) {
+  const reason = (student?.reason || '').toLowerCase();
+  const latestAttn = student?.attendanceHistory?.length
+    ? student.attendanceHistory[student.attendanceHistory.length - 1].pct
+    : 100;
+  if (reason.includes('attendance') || reason.includes('cutoff') || latestAttn < 75) {
+    return 'Attendance';
+  }
+  if (reason.includes('lab') || reason.includes('practical') || reason.includes('file')) {
+    return 'Lab catch-up';
+  }
+  if (reason.includes('gpa') || reason.includes('exam') || reason.includes('academic')) {
+    return 'Academic';
+  }
+  return 'General';
+}
+
 function initLiveNotes(student) {
   const notesText = document.querySelector('#liveNotesText');
-  if (!notesText) return;
+  const focusTextEl = document.querySelector('#notesFocusText');
+  const summaryCard = document.querySelector('#aiSummaryCard');
+  const insertBtn = document.querySelector('#insertAiSummaryBtn');
 
-  // Restore saved session drafts if present
-  const sessionDraft = sessionStorage.getItem(`menty_live_notes_${student.id}`);
-  if (sessionDraft) {
-    notesText.value = sessionDraft;
-  } else {
-    notesText.value = `Focus: ${student.reason || 'Academic support & attendance check-in'}.\nStudent mentioned: `;
+  if (focusTextEl) {
+    focusTextEl.textContent = student.reason || 'Academic support & attendance check-in';
+  }
+  if (summaryCard) summaryCard.hidden = true;
+  if (insertBtn) {
+    insertBtn.disabled = false;
+    insertBtn.innerHTML = '<i data-lucide="plus"></i><span>Insert into Notes</span>';
   }
 
-  // Update autosave indicator
-  const autosaveText = document.querySelector('#autosaveStatusText');
-  if (autosaveText) autosaveText.textContent = 'Saved';
+  // Smartly infer note category from the student's existing issue/telemetry
+  currentNoteCategory = inferStudentNoteCategory(student);
+
+  if (!notesText) return;
+
+  try {
+    let sessionDraft = sessionStorage.getItem(`menty_live_notes_${student.id}`) || '';
+    // Clean up legacy boilerplate & nested AI summary duplicates from earlier sessions
+    if (sessionDraft.includes('[Menty AI Session Summary')) {
+      sessionDraft = sessionDraft.slice(0, sessionDraft.indexOf('[Menty AI Session Summary'));
+    }
+    sessionDraft = sessionDraft
+      .replace(/^Focus:.*?\n/i, '')
+      .replace(/^Student mentioned:\s*/i, '')
+      .trim();
+    notesText.value = sessionDraft;
+    sessionStorage.setItem(`menty_live_notes_${student.id}`, sessionDraft);
+  } catch (e) {
+    notesText.value = '';
+  }
 }
 
 function handleNotesAutosave() {
   const notesText = document.querySelector('#liveNotesText');
-  const autosaveIndicator = document.querySelector('#notesAutosaveIndicator');
-  const autosaveText = document.querySelector('#autosaveStatusText');
   if (!notesText || !currentVirtualStudentId) return;
-
-  if (autosaveIndicator) autosaveIndicator.style.opacity = '0.5';
-  if (autosaveText) autosaveText.textContent = 'Saving...';
 
   if (notesAutosaveTimeout) clearTimeout(notesAutosaveTimeout);
   notesAutosaveTimeout = setTimeout(() => {
-    sessionStorage.setItem(`menty_live_notes_${currentVirtualStudentId}`, notesText.value);
-    if (autosaveIndicator) autosaveIndicator.style.opacity = '1';
-    if (autosaveText) autosaveText.textContent = 'Saved just now';
-  }, 600);
+    try {
+      sessionStorage.setItem(`menty_live_notes_${currentVirtualStudentId}`, notesText.value);
+      sessionStorage.setItem(`menty_live_note_cat_${currentVirtualStudentId}`, currentNoteCategory);
+    } catch (err) {
+      // Non-blocking storage fallback
+    }
+  }, 550);
 }
 
 function renderRoomActionItems() {
@@ -3731,7 +4705,7 @@ function renderRoomActionItems() {
   if (!listEl) return;
 
   if (roomActionItems.length === 0) {
-    listEl.innerHTML = '<div style="padding: 10px; color: #64748b; font-size: 11px; text-align: center;">No action items recorded yet. Use the bar below to add one.</div>';
+    listEl.innerHTML = '<div style="padding: 10px; color: var(--text-tertiary); font-size: 11px; text-align: center;">No action items recorded yet. Use the bar below to add one.</div>';
     return;
   }
 
@@ -3779,13 +4753,20 @@ function generateAiMeetingSummary(student, notesText) {
     ? student.attendanceHistory[student.attendanceHistory.length - 1].pct
     : 72;
 
-  const notesClean = notesText.replace(/Focus:.*?\n/i, '').replace(/Student mentioned:\s*/i, '').trim();
-  
+  const notesWithoutAi = (notesText || '')
+    .replace(/\[Menty AI Session Summary[\s\S]*/g, '')
+    .replace(/Focus:.*?\n/i, '')
+    .replace(/Student mentioned:\s*/i, '')
+    .trim();
+
+  const nextSteps = roomActionItems.length > 0
+    ? roomActionItems.map((a) => `${a.text} (${a.owner})`).join('; ')
+    : 'Follow up next week.';
+
   return [
-    `• Conducted 10-minute Quick Sync with ${student.name} regarding academic trajectory and current ${latestAttn}% attendance.`,
-    `• Key Session Discussions: ${notesClean || 'Addressed lab catch-up schedule and confirmed resolution of morning lecture conflicts.'}`,
-    `• Action Plan: ${roomActionItems.length > 0 ? roomActionItems.map(a => `${a.text} (${a.owner})`).join('; ') : 'Continue monitoring via next weekly attendance review.'}`,
-    `• Timetable Protection: Meeting verified 100% lecture conflict-safe without infringing on class hours.`
+    `• Attendance: ${latestAttn}% (${latestAttn < 75 ? 'below 75% cutoff' : 'on track'})`,
+    `• Observation: ${notesWithoutAi || student.reason || 'Reviewed attendance and coursework plan.'}`,
+    `• Next Steps: ${nextSteps}`
   ].join('\n');
 }
 
@@ -3877,6 +4858,16 @@ function saveAndCloseSync() {
   saveStudents(students, student.id);
   sessionStorage.removeItem(`menty_live_notes_${student.id}`);
 
+  if (activeRtcClient && activeRtcRole === 'mentor') {
+    activeRtcClient.endMeetingForAll();
+  }
+  if (activeRtcRoomId && activeRtcRole === 'mentor') {
+    fetch(`/api/rtc/rooms/${encodeURIComponent(activeRtcRoomId)}/end`, {
+      method: 'POST',
+      credentials: 'include'
+    }).catch(() => {});
+  }
+
   closeVirtualRoom();
   renderStudents();
   updateMetrics();
@@ -3888,12 +4879,26 @@ function closeVirtualRoom() {
   if (!virtualModal) return;
   if (timerInterval) clearInterval(timerInterval);
   if (screenShareInterval) clearInterval(screenShareInterval);
+  if (activeRtcClient) {
+    activeRtcClient.cleanup();
+    activeRtcClient = null;
+  }
+  activeRtcRoomId = null;
+  const localVideoEl = document.querySelector('#localVideoEl');
+  const remoteVideoEl = document.querySelector('#remoteVideoEl');
+  const screenVideoEl = document.querySelector('#screenShareVideoEl');
+  if (localVideoEl) { localVideoEl.srcObject = null; localVideoEl.hidden = true; }
+  if (remoteVideoEl) { remoteVideoEl.srcObject = null; remoteVideoEl.hidden = true; }
+  if (screenVideoEl) { screenVideoEl.srcObject = null; screenVideoEl.hidden = true; }
   virtualModal.hidden = true;
   document.body.classList.remove('modal-open');
   currentVirtualStudentId = null;
 }
 
 function setupVirtualRoomListeners() {
+  if (virtualModal && virtualModal.dataset.listenersBound === 'true') return;
+  if (virtualModal) virtualModal.dataset.listenersBound = 'true';
+
   // Prebrief Start Button
   const startBtn = document.querySelector('#startSyncFromBriefBtn');
   if (startBtn) {
@@ -3901,6 +4906,9 @@ function setupVirtualRoomListeners() {
       const prebrief = document.querySelector('#roomPrebriefOverlay');
       if (prebrief) prebrief.hidden = true;
       startMeetingTimer();
+      if (currentVirtualStudentId) {
+        createAndJoinMentorRoom(currentVirtualStudentId);
+      }
     });
   }
 
@@ -3910,9 +4918,97 @@ function setupVirtualRoomListeners() {
     cancelBriefBtn.addEventListener('click', closeVirtualRoom);
   }
 
-  // End Call Button -> Opens Wrap-up screen
+  // End Call Button -> Mentor opens Wrap-up; Student leaves cleanly
   if (endQuickSyncBtn) {
-    endQuickSyncBtn.addEventListener('click', openWrapupFlow);
+    endQuickSyncBtn.addEventListener('click', () => {
+      if (activeRtcRole === 'student') {
+        closeVirtualRoom();
+        showMentyToast('You left the meeting.', 'info');
+      } else {
+        openWrapupFlow();
+      }
+    });
+  }
+  const toolbarEndBtn = document.querySelector('#toolbarEndSyncBtn');
+  if (toolbarEndBtn) {
+    toolbarEndBtn.addEventListener('click', openWrapupFlow);
+  }
+
+  // Collapsible Participant Context Panel
+  const mainBody = document.querySelector('#virtualRoomMainBody');
+  const toggleRailBtn = document.querySelector('#toggleParticipantRailBtn');
+  const closeRailBtn = document.querySelector('#closeParticipantRailBtn');
+  function setRailCollapsed(collapsed) {
+    if (!mainBody) return;
+    mainBody.classList.toggle('rail-collapsed', collapsed);
+    if (toggleRailBtn) {
+      toggleRailBtn.classList.toggle('active', !collapsed);
+      toggleRailBtn.setAttribute('aria-expanded', String(!collapsed));
+    }
+  }
+  if (toggleRailBtn) {
+    toggleRailBtn.addEventListener('click', () => {
+      const isCollapsed = mainBody?.classList.contains('rail-collapsed');
+      if (isCollapsed) setWorkspaceCollapsed(true);
+      setRailCollapsed(!isCollapsed);
+    });
+  }
+  if (closeRailBtn) {
+    closeRailBtn.addEventListener('click', () => setRailCollapsed(true));
+  }
+
+  // Collapsible Right-Side Workspace & More Options Menu
+  const bottomWorkspace = document.querySelector('#roomBottomWorkspace');
+  const toggleWorkspaceBtn = document.querySelector('#toggleWorkspaceBtn');
+  const moreOptionsPopover = document.querySelector('#moreOptionsPopover');
+  const collapseWorkspaceBtn = document.querySelector('#collapseWorkspaceBtn');
+  function setWorkspaceCollapsed(collapsed) {
+    if (!bottomWorkspace) return;
+    bottomWorkspace.classList.toggle('workspace-collapsed', collapsed);
+    if (toggleWorkspaceBtn) {
+      toggleWorkspaceBtn.classList.toggle('active', !collapsed);
+    }
+  }
+  if (toggleWorkspaceBtn && moreOptionsPopover) {
+    toggleWorkspaceBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = moreOptionsPopover.hasAttribute('hidden');
+      if (isHidden) {
+        moreOptionsPopover.removeAttribute('hidden');
+        toggleWorkspaceBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        moreOptionsPopover.setAttribute('hidden', '');
+        toggleWorkspaceBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!moreOptionsPopover.hasAttribute('hidden') && !moreOptionsPopover.contains(e.target) && e.target !== toggleWorkspaceBtn) {
+        moreOptionsPopover.setAttribute('hidden', '');
+        toggleWorkspaceBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    moreOptionsPopover.querySelectorAll('.more-option-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        const target = item.getAttribute('data-workspace-target');
+        moreOptionsPopover.setAttribute('hidden', '');
+        toggleWorkspaceBtn.setAttribute('aria-expanded', 'false');
+        if (target === 'attendance') activateRoomTab(tabAttendanceBtn, paneLiveAttendance);
+        else if (target === 'actions') {
+          activateRoomTab(tabActionsBtn, paneActionItems);
+          renderRoomActionItems();
+        } else {
+          activateRoomTab(tabNotesBtn, paneLiveNotes);
+        }
+      });
+    });
+  }
+  if (collapseWorkspaceBtn) {
+    collapseWorkspaceBtn.addEventListener('click', () => {
+      const isCollapsed = bottomWorkspace?.classList.contains('workspace-collapsed');
+      setWorkspaceCollapsed(!isCollapsed);
+    });
   }
 
   // Resume Meeting from Wrapup
@@ -3991,15 +5087,28 @@ function setupVirtualRoomListeners() {
   const paneLiveAttendance = document.querySelector('#paneLiveAttendance');
   const paneActionItems = document.querySelector('#paneActionItems');
 
+  const notesMetaBar = document.querySelector('#notesMetaBar');
+
   function activateRoomTab(tabBtn, pane) {
     [tabNotesBtn, tabWhiteboardBtn, tabAttendanceBtn, tabActionsBtn].forEach((btn) => {
-      if (btn) btn.classList.remove('active');
+      if (btn) {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+      }
     });
     [paneLiveNotes, paneWhiteboard, paneLiveAttendance, paneActionItems].forEach((p) => {
       if (p) p.setAttribute('hidden', '');
     });
-    if (tabBtn) tabBtn.classList.add('active');
+    if (tabBtn) {
+      tabBtn.classList.add('active');
+      tabBtn.setAttribute('aria-selected', 'true');
+    }
     if (pane) pane.removeAttribute('hidden');
+    if (notesMetaBar) {
+      notesMetaBar.hidden = pane !== paneLiveNotes;
+    }
+    setRailCollapsed(true);
+    setWorkspaceCollapsed(false);
     refreshIcons();
   }
 
@@ -4057,6 +5166,7 @@ function setupVirtualRoomListeners() {
     toggleHandBtn.addEventListener('click', () => {
       isHandRaised = !isHandRaised;
       toggleHandBtn.classList.toggle('active', isHandRaised);
+      toggleHandBtn.setAttribute('data-tooltip', isHandRaised ? 'Lower Hand' : 'Raise Hand');
       if (raiseHandLabel) raiseHandLabel.textContent = isHandRaised ? 'Lower Hand' : 'Raise Hand';
 
       let handBadge = studentCard ? studentCard.querySelector('.hand-raised-badge') : null;
@@ -4073,7 +5183,10 @@ function setupVirtualRoomListeners() {
         if (handBadge) handBadge.remove();
       }
 
-      // Notify SSE backend
+      // Notify WebRTC Signalling peer + SSE backend
+      if (activeRtcClient) {
+        activeRtcClient.sendRaiseHand(isHandRaised);
+      }
       fetch(`/api/meetings/${currentVirtualStudentId || 'bca-m-101'}/room-state`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -4082,11 +5195,39 @@ function setupVirtualRoomListeners() {
     });
   }
 
-  // Live Reaction Emojis
+  // Reaction Picker Popover Toggle + Live Reaction Emojis
+  const toggleReactionsBtn = document.querySelector('#toggleReactionsPickerBtn');
+  const reactionPopover = document.querySelector('#reactionPickerPopover');
+  if (toggleReactionsBtn && reactionPopover) {
+    toggleReactionsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = reactionPopover.hasAttribute('hidden');
+      if (isHidden) {
+        reactionPopover.removeAttribute('hidden');
+        toggleReactionsBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        reactionPopover.setAttribute('hidden', '');
+        toggleReactionsBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!reactionPopover.hasAttribute('hidden') && !reactionPopover.contains(e.target) && e.target !== toggleReactionsBtn) {
+        reactionPopover.setAttribute('hidden', '');
+        toggleReactionsBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   document.querySelectorAll('.reaction-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const emoji = btn.getAttribute('data-reaction') || '👍';
       triggerFloatingReaction(emoji);
+      if (activeRtcClient) {
+        activeRtcClient.sendReaction(emoji);
+      }
+      if (reactionPopover) reactionPopover.setAttribute('hidden', '');
+      if (toggleReactionsBtn) toggleReactionsBtn.setAttribute('aria-expanded', 'false');
 
       fetch(`/api/meetings/${currentVirtualStudentId || 'bca-m-101'}/room-state`, {
         method: 'POST',
@@ -4124,16 +5265,20 @@ function setupVirtualRoomListeners() {
   const toggleMicBtn = document.querySelector('#toggleMicBtn');
   const micBadge = document.querySelector('#mentorMicBadge');
   const micIcon = document.querySelector('#micIcon');
+  const mentorCardEl = document.querySelector('#mentorVideoCard');
   if (toggleMicBtn) {
     toggleMicBtn.addEventListener('click', () => {
-      isMicMuted = !isMicMuted;
+      isMicMuted = activeRtcClient ? activeRtcClient.toggleMic() : !isMicMuted;
       toggleMicBtn.classList.toggle('muted', isMicMuted);
+      toggleMicBtn.classList.toggle('active', !isMicMuted);
+      if (mentorCardEl && !activeRtcClient) mentorCardEl.classList.toggle('is-speaking', !isMicMuted);
       if (micIcon) micIcon.setAttribute('data-lucide', isMicMuted ? 'mic-off' : 'mic');
       if (micBadge) {
         micBadge.innerHTML = isMicMuted 
-          ? '<i data-lucide="mic-off"></i> Muted' 
-          : '<i data-lucide="mic"></i> Mic On';
+          ? '<i data-lucide="mic-off"></i>' 
+          : '<i data-lucide="mic"></i>';
         micBadge.className = isMicMuted ? 'mic-status muted' : 'mic-status';
+        micBadge.setAttribute('title', isMicMuted ? 'Microphone Muted' : 'Microphone On');
       }
       refreshIcons();
     });
@@ -4142,32 +5287,52 @@ function setupVirtualRoomListeners() {
   // Camera Toggle Button
   const toggleCamBtn = document.querySelector('#toggleCamBtn');
   const mentorCard = document.querySelector('#mentorVideoCard');
+  const mentorCamOffTag = document.querySelector('#mentorCamOffTag');
   const camIcon = document.querySelector('#camIcon');
   if (toggleCamBtn) {
     toggleCamBtn.addEventListener('click', () => {
-      isCamOff = !isCamOff;
+      isCamOff = activeRtcClient ? activeRtcClient.toggleCamera() : !isCamOff;
       toggleCamBtn.classList.toggle('muted', isCamOff);
+      toggleCamBtn.classList.toggle('active', !isCamOff);
       if (camIcon) camIcon.setAttribute('data-lucide', isCamOff ? 'video-off' : 'video');
       if (mentorCard) {
-        const avatar = mentorCard.querySelector('.video-avatar');
-        if (avatar) avatar.style.opacity = isCamOff ? '0.2' : '1';
+        mentorCard.classList.toggle('is-cam-off', isCamOff);
+      }
+      if (mentorCamOffTag) {
+        mentorCamOffTag.hidden = !isCamOff;
+      }
+      const localVideoEl = document.querySelector('#localVideoEl');
+      const localPlaceholder = document.querySelector('#localAvatarPlaceholder');
+      if (activeRtcClient) {
+        attachStreamToVideo(localVideoEl, localPlaceholder, activeRtcClient.localStream, isCamOff);
       }
       refreshIcons();
     });
   }
 
-  // Screen Share Toggle Button
+  // Screen Share Toggle Button (Genuine getDisplayMedia via activeRtcClient)
   const toggleScreenBtn = document.querySelector('#toggleScreenShareBtn');
+  const shareMenuLabel = document.querySelector('#shareScreenMenuLabel');
+  const virtualStage = document.querySelector('#virtualStage');
   const screenStage = document.querySelector('#screenShareStage');
   const stopShareBtn = document.querySelector('#stopScreenShareBtn');
   const shareTimerEl = document.querySelector('#screenShareTimer');
 
-  function startScreenShare() {
+  async function startScreenShare() {
+    if (activeRtcClient) {
+      const ok = await activeRtcClient.startScreenShare();
+      if (!ok) return;
+    } else {
+      if (virtualStage) virtualStage.classList.add('screen-sharing-active');
+      if (screenStage) screenStage.removeAttribute('hidden');
+    }
     isScreenSharing = true;
     screenShareSeconds = 0;
-    if (screenStage) screenStage.removeAttribute('hidden');
+    if (shareTimerEl) shareTimerEl.textContent = '00:00';
     if (toggleScreenBtn) toggleScreenBtn.classList.add('active');
+    if (shareMenuLabel) shareMenuLabel.textContent = 'Stop Sharing';
 
+    if (screenShareInterval) clearInterval(screenShareInterval);
     screenShareInterval = setInterval(() => {
       screenShareSeconds++;
       if (shareTimerEl) {
@@ -4179,15 +5344,24 @@ function setupVirtualRoomListeners() {
     refreshIcons();
   }
 
-  function stopScreenShare() {
+  async function stopScreenShare() {
     isScreenSharing = false;
     if (screenShareInterval) clearInterval(screenShareInterval);
-    if (screenStage) screenStage.setAttribute('hidden', '');
+    if (activeRtcClient) {
+      await activeRtcClient.stopScreenShare();
+    } else {
+      if (virtualStage) virtualStage.classList.remove('screen-sharing-active');
+      if (screenStage) screenStage.setAttribute('hidden', '');
+    }
     if (toggleScreenBtn) toggleScreenBtn.classList.remove('active');
+    if (shareMenuLabel) shareMenuLabel.textContent = 'Share Screen';
+    if (shareTimerEl) shareTimerEl.textContent = '00:00';
   }
 
   if (toggleScreenBtn) {
     toggleScreenBtn.addEventListener('click', () => {
+      if (moreOptionsPopover) moreOptionsPopover.setAttribute('hidden', '');
+      if (toggleWorkspaceBtn) toggleWorkspaceBtn.setAttribute('aria-expanded', 'false');
       if (isScreenSharing) stopScreenShare();
       else startScreenShare();
     });
@@ -4196,8 +5370,15 @@ function setupVirtualRoomListeners() {
     stopShareBtn.addEventListener('click', stopScreenShare);
   }
 
-  // In-Meeting AI Summarize Action
+  // In-Meeting AI Summarize Action (Populates dedicated AI Summary Card; explicit & idempotent insertion)
   const aiSummarizeBtn = document.querySelector('#triggerAiSummarizeInMeeting');
+  const aiSummaryCard = document.querySelector('#aiSummaryCard');
+  const aiSummaryEditor = document.querySelector('#aiSummaryEditor');
+  const aiSummaryTimestamp = document.querySelector('#aiSummaryTimestamp');
+  const insertAiSummaryBtn = document.querySelector('#insertAiSummaryBtn');
+  const copyAiSummaryBtn = document.querySelector('#copyAiSummaryBtn');
+  const dismissAiSummaryBtn = document.querySelector('#dismissAiSummaryBtn');
+
   if (aiSummarizeBtn) {
     aiSummarizeBtn.addEventListener('click', () => {
       const students = getStudents();
@@ -4206,9 +5387,50 @@ function setupVirtualRoomListeners() {
       if (!student || !notesEl) return;
 
       const summary = generateAiMeetingSummary(student, notesEl.value);
-      notesEl.value += `\n\n[Menty AI Session Summary · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}]\n${summary}`;
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      if (aiSummaryEditor) aiSummaryEditor.value = summary;
+      if (aiSummaryTimestamp) aiSummaryTimestamp.textContent = timeStr;
+      if (aiSummaryCard) aiSummaryCard.hidden = false;
+      if (insertAiSummaryBtn) {
+        insertAiSummaryBtn.disabled = false;
+        insertAiSummaryBtn.innerHTML = '<i data-lucide="plus"></i><span>Insert into Notes</span>';
+      }
+
+      activateRoomTab(tabNotesBtn, paneLiveNotes);
+      showMentyToast('✨ Menty AI generated a session summary.', 'success');
+    });
+  }
+
+  if (insertAiSummaryBtn && aiSummaryEditor) {
+    insertAiSummaryBtn.addEventListener('click', () => {
+      const notesEl = document.querySelector('#liveNotesText');
+      const summaryText = aiSummaryEditor.value.trim();
+      if (!notesEl || !summaryText || insertAiSummaryBtn.disabled) return;
+
+      const timeStr = aiSummaryTimestamp?.textContent || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const block = `[Menty AI Session Summary · ${timeStr}]\n${summaryText}`;
+      notesEl.value = notesEl.value.trim() ? `${notesEl.value.trim()}\n\n${block}` : block;
+
+      insertAiSummaryBtn.disabled = true;
+      insertAiSummaryBtn.innerHTML = '<i data-lucide="check"></i><span>Inserted</span>';
       handleNotesAutosave();
-      showMentyToast('✨ Menty AI summarized session notes.', 'success');
+      refreshIcons();
+      showMentyToast('Summary inserted into meeting notes.', 'info');
+    });
+  }
+
+  if (copyAiSummaryBtn && aiSummaryEditor) {
+    copyAiSummaryBtn.addEventListener('click', () => {
+      if (!aiSummaryEditor.value.trim()) return;
+      navigator.clipboard?.writeText(aiSummaryEditor.value).catch(() => {});
+      showMentyToast('AI summary copied to clipboard.', 'info');
+    });
+  }
+
+  if (dismissAiSummaryBtn && aiSummaryCard) {
+    dismissAiSummaryBtn.addEventListener('click', () => {
+      aiSummaryCard.hidden = true;
     });
   }
 }
@@ -4294,8 +5516,11 @@ function clearMentyConversation() {
   if (mentyChatStream) {
     mentyChatStream.innerHTML = `
       <div class="menty-empty-state" id="mentyEmptyState">
-        <div class="menty-empty-icon">
-          <i data-lucide="bot"></i>
+        <div class="menty-empty-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7.5 23V12.2C7.5 9.8 10.3 8.9 12.2 10.6L16 14.1L19.8 10.6C21.7 8.9 24.5 9.8 24.5 12.2V23" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16 14.1V23" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
         </div>
         <h3>How can I assist your mentoring today?</h3>
         <p>I analyze student timetables to prevent pulling students from active lectures, track attendance risks, and draft conflict-safe check-in emails.</p>
@@ -4340,16 +5565,53 @@ function clearMentyConversation() {
   }
 }
 
-function showTypingIndicator(statusText = 'Menty is analyzing records...') {
-  if (mentyTypingStatus) mentyTypingStatus.textContent = statusText;
-  if (mentyTypingWrap) mentyTypingWrap.hidden = false;
+let mentyThinkingStatusTimer = 0;
+
+function showTypingIndicator(statusText = 'Checking cohort records...') {
+  // Always keep the legacy bar above the composer hidden
+  if (mentyTypingWrap) mentyTypingWrap.hidden = true;
   if (assistantSendBtn) assistantSendBtn.disabled = true;
+
+  if (!mentyChatStream) return;
+  let thinkingRow = mentyChatStream.querySelector('.menty-thinking-row');
+  if (!thinkingRow) {
+    thinkingRow = document.createElement('div');
+    thinkingRow.className = 'menty-msg-row assistant menty-thinking-row';
+    thinkingRow.setAttribute('role', 'status');
+    thinkingRow.setAttribute('aria-live', 'polite');
+    thinkingRow.innerHTML = `
+      <div class="menty-ai-card">
+        <div class="mai-breathe-stack" aria-hidden="true">
+          <span class="mai-breathe-bar" style="width: 88%;"></span>
+          <span class="mai-breathe-bar" style="width: 70%;"></span>
+          <span class="mai-breathe-bar" style="width: 38%;"></span>
+        </div>
+        <span class="mai-breathe-status">${escapeHtml(statusText)}</span>
+      </div>
+    `;
+    mentyChatStream.appendChild(thinkingRow);
+  } else {
+    const statusEl = thinkingRow.querySelector('.mai-breathe-status');
+    if (statusEl) statusEl.textContent = statusText;
+    thinkingRow.classList.remove('is-status-visible');
+  }
+
+  window.clearTimeout(mentyThinkingStatusTimer);
+  mentyThinkingStatusTimer = window.setTimeout(() => {
+    const active = mentyChatStream?.querySelector('.menty-thinking-row');
+    if (active) active.classList.add('is-status-visible');
+  }, 1500);
+
   scrollToBottom();
 }
 
 function hideTypingIndicator() {
+  window.clearTimeout(mentyThinkingStatusTimer);
+  mentyThinkingStatusTimer = 0;
   if (mentyTypingWrap) mentyTypingWrap.hidden = true;
   if (assistantSendBtn) assistantSendBtn.disabled = false;
+  const thinkingRow = mentyChatStream?.querySelector('.menty-thinking-row');
+  if (thinkingRow) thinkingRow.remove();
 }
 
 // ----------------------------------------------------------------------------
@@ -4502,7 +5764,7 @@ function generateCopilotResponse(queryText) {
       return `
         <div class="menty-recovery-card">
           <div class="recovery-card-header">
-            <div class="avatar ${s.tone || 'coral'}">${s.initials}</div>
+            <div class="avatar ${normalizeTone(s.tone || 'coral')}">${s.initials}</div>
             <div>
               <strong>${escapeHtml(s.name)}</strong>
               <small>${escapeHtml(s.rollNo)} · ${escapeHtml(s.course)}</small>
@@ -4584,7 +5846,7 @@ function generateCopilotResponse(queryText) {
       id: 'note-' + Date.now(),
       author: 'Arjun Kumar (via Menty AI)',
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      text: isUnflagging ? 'Status updated to Needs Attention.' : 'Marked as Followed Up via Menty AI Co-Pilot.'
+      text: isUnflagging ? 'Status updated to Needs Attention.' : 'Marked as Followed Up via Menty Co-Pilot.'
     });
 
     saveStudents(students);
@@ -4676,7 +5938,7 @@ function generateCopilotResponse(queryText) {
         <div class="menty-action-success-content">
           <strong>Confidential Note Recorded</strong>
           <p>Saved to <strong>${s.name}</strong>'s private faculty log:</p>
-          <p style="margin-top: 5px; font-style: italic; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid #c8ede2;">"${finalNoteText}"</p>
+          <p style="margin-top: 5px; font-style: italic; background: var(--background-secondary); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-primary);">"${finalNoteText}"</p>
         </div>
       </div>
     `;
@@ -4708,7 +5970,7 @@ function generateCopilotResponse(queryText) {
       name: s.name,
       initials: s.initials,
       type: 'AI Scheduled Check-in',
-      color: s.tone === 'risk' ? 'blue' : 'purple',
+      color: s.tone === 'risk' ? 'tone-coral' : 'tone-accent',
       mode: 'online',
       duration: '10 min',
       conflictSafe: true
@@ -4789,7 +6051,7 @@ function generateCopilotResponse(queryText) {
       <p>Here is the live mentoring profile for <strong>${s.name}</strong> (Roll: ${s.rollNo || s.course}):</p>
       <div class="menty-student-peek">
         <div class="menty-peek-info">
-          <div class="avatar ${s.tone}" style="width: 32px; height: 32px; font-size: 11px;">${s.initials}</div>
+          <div class="avatar ${normalizeTone(s.tone)}" style="width: 32px; height: 32px; font-size: 11px;">${s.initials}</div>
           <div class="menty-peek-meta">
             <strong>${s.name}</strong>
             <span>${s.course} · ${s.tag}</span>
@@ -4834,7 +6096,7 @@ function generateCopilotResponse(queryText) {
       <div class="menty-schedule-list">
         ${listHtml}
       </div>
-      <p style="font-size: 11px; color: #505870;">
+      <p style="font-size: 11px; color: var(--text-secondary);">
         ${inClass 
           ? `⚠️ <strong>Timetable Protection:</strong> ${s.name.split(' ')[0]} is in class right now. Schedule meetings during green slots to protect lecture attendance.` 
           : `✨ Student is currently free. An Online Quick Sync can be safely conducted without disrupting lectures.`}
@@ -4900,14 +6162,14 @@ function generateCopilotResponse(queryText) {
       return `
         <div class="menty-student-peek">
           <div class="menty-peek-info">
-            <div class="avatar ${s.tone}" style="width: 28px; height: 28px; font-size: 10px;">${s.initials}</div>
+            <div class="avatar ${normalizeTone(s.tone)}" style="width: 28px; height: 28px; font-size: 10px;">${s.initials}</div>
             <div class="menty-peek-meta">
               <strong>${s.name}</strong>
               <span>Roll: ${s.rollNo} · ${s.course}</span>
             </div>
           </div>
           <button type="button" class="menty-tool-btn" data-action="open_drawer" data-target-id="${s.id}">
-            <strong style="color: #ba3d30;">${pct}%</strong> · View
+            <strong style="color: var(--status-danger);">${pct}%</strong> · View
           </button>
         </div>
       `;
@@ -4916,7 +6178,7 @@ function generateCopilotResponse(queryText) {
     const text = `
       <p>Found <strong>${lowStudents.length} mentees</strong> with attendance below <strong>${threshold}%</strong>:</p>
       ${itemsHtml}
-      <p style="font-size: 11px; color: #646c86; margin-top: 6px;">
+      <p style="font-size: 11px; color: var(--text-tertiary); margin-top: 6px;">
         💡 <em>Early Warning Indicator:</em> We recommend sending gentle check-in emails with free-period time slots before semester exam detentions.
       </p>
     `;
@@ -4978,7 +6240,7 @@ Faculty Mentor, Department of Computer Applications`;
 
 ${body}</div>
       </div>
-      <p style="font-size: 11px; color: #586077;">
+      <p style="font-size: 11px; color: var(--text-secondary);">
         ✦ <em>Timetable verified: Proposed meeting time (${slotTime}) is a conflict-free window.</em>
       </p>
     `;
@@ -5070,7 +6332,7 @@ ${newBody}</div>
         <li><strong>Coursework Recovery:</strong> ${missed ? `Address missed assignment <em>"${missed.title}"</em> and establish an agreed submission deadline.` : 'Acknowledge consistent assignment submissions and discuss exam prep.'}</li>
         <li><strong>Timetable Alignment:</strong> Emphasize completing coursework during identified free study slots (${(s.todaySchedule || []).filter(sl => sl.type === 'free').map(sl => sl.time).join(', ') || '12:00 PM'}) to avoid fatigue.</li>
       </ul>
-      <p style="font-size: 11px; color: #646c86;">💡 <em>Mentor Note: Keep the tone collaborative and record takeaways directly in the student notes drawer.</em></p>
+      <p style="font-size: 11px; color: var(--text-tertiary);">💡 <em>Mentor Note: Keep the tone collaborative and record takeaways directly in the student notes drawer.</em></p>
     `;
 
     return {
@@ -5118,7 +6380,6 @@ function renderUserMessage(text) {
   row.innerHTML = `
     <div class="menty-user-bubble">
       <div>${escapeHtml(text)}</div>
-      <span class="msg-time">${time}</span>
     </div>
   `;
 
@@ -5133,6 +6394,59 @@ function renderUserMessage(text) {
     type: 'text',
     text,
     timestamp: time
+  });
+}
+
+function buildMentyFooterActionsHtml() {
+  return `
+    <div class="menty-ai-actions">
+      <button type="button" class="menty-copy-btn" aria-label="Copy reply" title="Copy">
+        <svg class="menty-copy-icon menty-copy-icon--copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <svg class="menty-copy-icon menty-copy-icon--check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="menty-regen-btn" aria-label="Regenerate reply" title="Regenerate">
+        <svg class="menty-regen-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+          <path d="M21 3v5h-5"></path>
+        </svg>
+      </button>
+    </div>
+  `;
+}
+
+function wireMentyRegenButton(btn, getPrompt) {
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const prompt = String(getPrompt() || '').trim();
+    if (!prompt || typeof handleUserSubmit !== 'function') return;
+    btn.classList.add('is-spinning');
+    window.setTimeout(() => btn.classList.remove('is-spinning'), 420);
+    handleUserSubmit(prompt);
+  });
+}
+
+function wireMentyCopyButton(btn, getText) {
+  if (!btn) return;
+  let resetTimer = 0;
+  btn.addEventListener('click', () => {
+    const text = String(getText() || '').trim();
+    if (!text) return;
+    navigator.clipboard?.writeText(text).then(() => {
+      btn.classList.add('is-copied');
+      btn.setAttribute('aria-label', 'Copied');
+      btn.setAttribute('title', 'Copied');
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        btn.classList.remove('is-copied');
+        btn.setAttribute('aria-label', 'Copy reply');
+        btn.setAttribute('title', 'Copy');
+      }, 1500);
+    }).catch(() => {});
   });
 }
 
@@ -5163,18 +6477,15 @@ function renderAssistantResponse(responseObj) {
   }
 
   row.innerHTML = `
-    <div class="menty-msg-avatar">
-      <i data-lucide="sparkles"></i>
-    </div>
     <div class="menty-ai-card">
-      <div class="menty-ai-header">
-        <span class="menty-ai-badge"><i data-lucide="bot"></i> Menty Co-Pilot</span>
-        <span class="menty-ai-time">${time}</span>
-      </div>
       <div class="menty-ai-body" id="${msgId}-body">
       </div>
       <div class="menty-ai-chips-wrap" id="${msgId}-chips" style="display: none;">
         ${chipsHtml}
+      </div>
+      <div class="menty-ai-footer">
+        ${buildMentyFooterActionsHtml()}
+        <span class="menty-ai-time">${time}</span>
       </div>
     </div>
   `;
@@ -5189,6 +6500,16 @@ function renderAssistantResponse(responseObj) {
   const bodyEl = document.getElementById(`${msgId}-body`);
   const chipsEl = document.getElementById(`${msgId}-chips`);
   const fullHtml = responseObj.text;
+
+  wireMentyCopyButton(row.querySelector('.menty-copy-btn'), () => bodyEl?.innerText || '');
+  wireMentyRegenButton(row.querySelector('.menty-regen-btn'), () => {
+    for (let i = MentyState.history.length - 1; i >= 0; i -= 1) {
+      if (MentyState.history[i]?.role === 'user' && MentyState.history[i]?.text) {
+        return MentyState.history[i].text;
+      }
+    }
+    return '';
+  });
 
   // If HTML contains complex cards, reveal smoothly with a short typewriter transition
   if (bodyEl) {
@@ -5315,8 +6636,8 @@ function wireActionChips(container) {
         navigator.clipboard.writeText(textToCopy).then(() => {
           const originalText = copyBtn.innerHTML;
           copyBtn.innerHTML = `<i data-lucide="check"></i> Copied!`;
-          copyBtn.style.background = '#edf8f5';
-          copyBtn.style.color = '#1e8570';
+          copyBtn.style.background = 'var(--status-success-background)';
+          copyBtn.style.color = 'var(--status-success)';
           refreshIcons();
           setTimeout(() => {
             copyBtn.innerHTML = originalText;
@@ -5352,47 +6673,260 @@ function handleUserSubmit(userQuestion) {
 
   showTypingIndicator(statusText);
 
-  // Check if query is a RAG Policy Query to fetch live hybrid grounding
+  // Resolve student context before streaming directly through Gemini Co-Pilot
+  // (including policy/condonation/hall-ticket questions so replies stay natural & conversational)
   const students = getStudents();
   const resolvedStudent = resolveStudentEntity(cleaned, students);
-  const intent = detectIntent(cleaned, resolvedStudent);
 
-  if (intent === 'RAG_POLICY_QUERY') {
-    fetch('/api/rag/query', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        query: cleaned,
-        studentId: resolvedStudent ? resolvedStudent.id : (MentyState.activeStudentId || undefined),
-        topK: 3
-      })
-    })
-      .then((res) => res.json())
-      .then((ragData) => {
-        hideTypingIndicator();
-        if (ragData && ragData.success) {
-          const response = renderRagResponsePayload(ragData, cleaned);
-          renderAssistantResponse(response);
+  // Call Streaming Gemini Co-Pilot (/api/ai/chat/stream) for instant word-by-word replies
+  (async () => {
+    let streamRow = null;
+    let bodyEl = null;
+    let chipsEl = null;
+    let accumulatedText = '';
+    let streamFinished = false;
+
+    const formatAiMarkdown = (raw) => {
+      const lines = String(raw || '').split('\n');
+      const out = [];
+      let inUl = false;
+      let inOl = false;
+
+      const formatInline = (txt) => escapeHtml(txt)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code style="background:var(--background-secondary);padding:1px 5px;border-radius:4px;font-size:11px;">$1</code>');
+
+      const closeLists = () => {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (inOl) { out.push('</ol>'); inOl = false; }
+      };
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        const ulMatch = trimmed.match(/^(?:\*|-|•)\s+(.+)$/);
+        const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+
+        if (ulMatch) {
+          if (inOl) { out.push('</ol>'); inOl = false; }
+          if (!inUl) { out.push('<ul>'); inUl = true; }
+          out.push(`<li>${formatInline(ulMatch[1])}</li>`);
+        } else if (olMatch) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          if (!inOl) { out.push('<ol style="margin:6px 0;padding-left:18px;">'); inOl = true; }
+          out.push(`<li>${formatInline(olMatch[1])}</li>`);
+        } else if (!trimmed) {
+          closeLists();
         } else {
-          const fallback = generateCopilotResponse(cleaned);
-          renderAssistantResponse(fallback);
+          closeLists();
+          out.push(`<p>${formatInline(trimmed)}</p>`);
         }
-      })
-      .catch((err) => {
-        console.warn('[RAG] Fallback to local response:', err);
-        hideTypingIndicator();
-        const response = generateCopilotResponse(cleaned);
-        renderAssistantResponse(response);
-      });
-    return;
-  }
+      }
+      closeLists();
+      return out.join('') || '<p></p>';
+    };
 
-  // Standard conversational intent delay (450ms)
-  setTimeout(() => {
-    hideTypingIndicator();
-    const response = generateCopilotResponse(cleaned);
-    renderAssistantResponse(response);
-  }, 450);
+    const ensureStreamBubble = () => {
+      if (streamRow) return;
+      hideTypingIndicator();
+      const msgId = 'msg-ai-' + Date.now();
+      const time = formatMentyTimestamp();
+      streamRow = document.createElement('div');
+      streamRow.className = 'menty-msg-row assistant';
+      streamRow.id = msgId;
+      streamRow.innerHTML = `
+        <div class="menty-ai-card is-streaming">
+          <div class="menty-ai-body" id="${msgId}-body"></div>
+          <div class="menty-ai-chips-wrap" id="${msgId}-chips" style="display: none;"></div>
+          <div class="menty-ai-footer">
+            ${buildMentyFooterActionsHtml()}
+            <span class="menty-ai-time">${time}</span>
+          </div>
+        </div>
+      `;
+      wireMentyCopyButton(streamRow.querySelector('.menty-copy-btn'), () => accumulatedText || bodyEl?.innerText || '');
+      wireMentyRegenButton(streamRow.querySelector('.menty-regen-btn'), () => cleaned);
+      if (mentyChatStream) {
+        mentyChatStream.appendChild(streamRow);
+        refreshIcons();
+        scrollToBottom();
+      }
+      bodyEl = streamRow.querySelector('.menty-ai-body');
+      chipsEl = streamRow.querySelector('.menty-ai-chips-wrap');
+    };
+
+    try {
+      const res = await fetch('/api/ai/chat/stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: cleaned,
+          previousInteractionId: window.__mentyPreviousInteractionId || null,
+          activeStudentId: resolvedStudent ? resolvedStudent.id : null,
+          activeRoute: window.location.pathname
+        })
+      });
+
+      if (!res.ok || !res.body) {
+        throw new Error('Streaming unavailable');
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let displayedText = '';
+      let wordQueue = [];
+      let drainTimer = 0;
+      let pendingDonePayload = null;
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const renderStreamingHtml = (text, withCaret) => {
+        if (!bodyEl) return;
+        let html = formatAiMarkdown(text);
+        if (withCaret) {
+          const caret = '<span class="mai-stream-caret" aria-hidden="true"></span>';
+          if (/<\/(p|li|h[1-6])>\s*$/i.test(html)) {
+            html = html.replace(/<\/(p|li|h[1-6])>\s*$/i, `${caret}</$1>`);
+          } else {
+            html += caret;
+          }
+        }
+        bodyEl.innerHTML = html;
+        scrollToBottom();
+      };
+
+      const finalizeDone = (payload) => {
+        streamRow?.querySelector('.menty-ai-card')?.classList.remove('is-streaming');
+        if (payload.interactionId) {
+          window.__mentyPreviousInteractionId = payload.interactionId;
+        }
+        if (!accumulatedText && payload.reply) {
+          accumulatedText = payload.reply;
+        }
+        const executed = Array.isArray(payload.executedActions) ? payload.executedActions : [];
+        if (bodyEl) {
+          const executedHtml = executed.length > 0
+            ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${executed.map((act) => `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:var(--status-success-background);border:1px solid var(--border-primary);color:var(--status-success);font-size:11px;font-weight:600;">✓ ${escapeHtml(act.label)}</span>`).join('')}</div>`
+            : '';
+          bodyEl.innerHTML = formatAiMarkdown(accumulatedText) + executedHtml;
+        }
+        if (executed.length > 0) {
+          if (typeof fetchLiveInsights === 'function') fetchLiveInsights(true);
+          if (typeof loadLiveStudentsFromServer === 'function') loadLiveStudentsFromServer();
+          if (typeof loadLiveMeetingsFromServer === 'function') loadLiveMeetingsFromServer();
+        }
+
+        const actionStudentId = executed[0]?.studentId || (resolvedStudent ? resolvedStudent.id : null);
+        const actionStudentName = resolvedStudent ? resolvedStudent.name : 'Student';
+        if (actionStudentId && chipsEl) {
+          chipsEl.innerHTML = `
+            <div class="menty-action-chips">
+              <button type="button" class="menty-action-chip" data-action="open_drawer" data-target-id="" data-payload="${encodeURIComponent(actionStudentId)}">
+                <i data-lucide="user"></i>
+                <span>View ${escapeHtml(actionStudentName)}</span>
+              </button>
+            </div>
+          `;
+          chipsEl.style.display = 'block';
+          refreshIcons();
+        }
+        scrollToBottom();
+      };
+
+      const startWordDrain = () => {
+        if (drainTimer || prefersReduced) return;
+        const step = () => {
+          if (wordQueue.length === 0) {
+            drainTimer = 0;
+            if (pendingDonePayload) {
+              const p = pendingDonePayload;
+              pendingDonePayload = null;
+              finalizeDone(p);
+            }
+            return;
+          }
+          // Adaptive pace: 1 word normally; slightly faster on big buffered chunks
+          const take = wordQueue.length > 24 ? 3 : wordQueue.length > 12 ? 2 : 1;
+          displayedText += wordQueue.splice(0, take).join('');
+          renderStreamingHtml(displayedText, true);
+          drainTimer = window.setTimeout(step, 24);
+        };
+        drainTimer = window.setTimeout(step, 16);
+      };
+
+      const processSseBlock = (block) => {
+        const lines = block.split('\n');
+        let eventName = 'message';
+        let dataStr = '';
+        for (const line of lines) {
+          if (line.startsWith('event:')) eventName = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+        }
+        if (!dataStr) return;
+
+        let payload = {};
+        try {
+          payload = JSON.parse(dataStr);
+        } catch {
+          return;
+        }
+
+        if (eventName === 'delta' && payload.text) {
+          ensureStreamBubble();
+          accumulatedText += payload.text;
+          if (prefersReduced) {
+            displayedText = accumulatedText;
+            renderStreamingHtml(displayedText, false);
+          } else {
+            const tokens = payload.text.match(/\S+\s*|\s+/g) || [payload.text];
+            wordQueue.push(...tokens);
+            startWordDrain();
+          }
+        } else if (eventName === 'status' && payload.label) {
+          ensureStreamBubble();
+          if (bodyEl && !accumulatedText) {
+            bodyEl.innerHTML = `<p style="opacity:0.75;">${escapeHtml(payload.label)}</p>`;
+          }
+        } else if (eventName === 'done') {
+          streamFinished = true;
+          ensureStreamBubble();
+          if (prefersReduced || wordQueue.length === 0) {
+            if (drainTimer) { window.clearTimeout(drainTimer); drainTimer = 0; }
+            finalizeDone(payload);
+          } else {
+            pendingDonePayload = payload;
+            startWordDrain();
+          }
+        } else if (eventName === 'error') {
+          throw new Error(payload.message || 'Stream error');
+        }
+      };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split('\n\n');
+        buffer = parts.pop() || '';
+        for (const part of parts) {
+          if (part.trim()) processSseBlock(part);
+        }
+      }
+      if (buffer.trim()) processSseBlock(buffer);
+
+      if (!streamFinished && !accumulatedText) {
+        hideTypingIndicator();
+        renderAssistantResponse(generateCopilotResponse(cleaned));
+      }
+    } catch {
+      hideTypingIndicator();
+      if (!accumulatedText) {
+        renderAssistantResponse(generateCopilotResponse(cleaned));
+      }
+    }
+  })();
 }
 
 function setupStarterChips() {
@@ -5424,6 +6958,34 @@ function setupAssistantListeners() {
     clearMentyChatBtn.addEventListener('click', clearMentyConversation);
   }
 
+  const moreOptionsBtn = document.querySelector('#mentyMoreOptionsBtn');
+  const toolsModal = document.querySelector('#mentyToolsModal');
+  const closeToolsModalBtn = document.querySelector('#closeMentyToolsModal');
+  if (toolsModal) {
+    const closeToolsModal = () => {
+      toolsModal.hidden = true;
+    };
+    if (moreOptionsBtn) {
+      moreOptionsBtn.addEventListener('click', () => {
+        toolsModal.hidden = false;
+        refreshIcons();
+      });
+    }
+    if (closeToolsModalBtn) {
+      closeToolsModalBtn.addEventListener('click', closeToolsModal);
+    }
+    toolsModal.addEventListener('click', (e) => {
+      if (e.target === toolsModal || e.target.closest('.menty-tools-card, .menty-tools-chip')) {
+        closeToolsModal();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !toolsModal.hidden) {
+        closeToolsModal();
+      }
+    });
+  }
+
   if (exportMentyChatBtn) {
     exportMentyChatBtn.addEventListener('click', () => {
       if (!MentyState.history || MentyState.history.length === 0) {
@@ -5433,7 +6995,7 @@ function setupAssistantListeners() {
 
       const lines = [
         '====================================================================',
-        'MENTY AI CO-PILOT — CONVERSATION TRANSCRIPT',
+        'MENTY CO-PILOT — CONVERSATION TRANSCRIPT',
         `Date: ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
         'Faculty Mentor: Prof. Arjun Kumar (Department of Computer Applications)',
         '====================================================================\n'
@@ -5489,7 +7051,8 @@ const METRIC_MODAL_IDS = {
   'active-mentees': '#metricModalActiveMentees',
   'need-attention': '#metricModalNeedAttention',
   'meetings-today': '#metricModalMeetingsToday',
-  'average-attendance': '#metricModalAverageAttendance'
+  'average-attendance': '#metricModalAverageAttendance',
+  'subjects': '#metricModalSubjects'
 };
 
 let currentActiveFilter = 'all';
@@ -5535,6 +7098,9 @@ function openMetricModal(metricType) {
       tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
     renderActiveMenteesModal();
+    if (getStudents().length <= 1 && typeof syncWithServer === 'function') {
+      syncWithServer();
+    }
     // Position slider indicator after DOM render
     requestAnimationFrame(() => {
       updateCohortSliderIndicator('all');
@@ -5545,6 +7111,8 @@ function openMetricModal(metricType) {
     renderMeetingsTodayModal();
   } else if (metricType === 'average-attendance') {
     renderAverageAttendanceModal();
+  } else if (metricType === 'subjects') {
+    renderInsightsSubjectsModal();
   }
 
   modalEl.hidden = false;
@@ -5617,10 +7185,10 @@ function renderActiveMenteesModal(query = '', filter = 'all') {
 
   if (filtered.length === 0) {
     container.innerHTML = `
-      <div style="grid-column: 1 / -1; text-align: center; padding: 44px 20px; background: #fafafc; border-radius: 12px; border: 1px dashed #e2e5f0; margin-top: 4px;">
-        <i data-lucide="search-x" style="width: 32px; height: 32px; color: #a0a6b8; display: block; margin: 0 auto 10px;"></i>
-        <strong style="font-size: 14px; color: #1f2438;">No matching mentees found</strong>
-        <p style="margin: 4px 0 14px; font-size: 12px; color: #767d94;">We couldn't find any student matching "${escapeHtml(query)}".</p>
+      <div style="grid-column: 1 / -1; text-align: center; padding: 44px 20px; background: var(--background-primary); border-radius: 12px; border: 1px dashed var(--border-primary); margin-top: 4px;">
+        <i data-lucide="search-x" style="width: 32px; height: 32px; color: var(--text-tertiary); display: block; margin: 0 auto 10px;"></i>
+        <strong style="font-size: 14px; color: var(--text-primary);">No matching mentees found</strong>
+        <p style="margin: 4px 0 14px; font-size: 12px; color: var(--text-tertiary);">We couldn't find any student matching "${escapeHtml(query)}".</p>
         <button type="button" class="text-button" id="clearRosterSearchBtn" style="margin: 0 auto; font-size: 12px;">Clear search query</button>
       </div>
     `;
@@ -5695,10 +7263,21 @@ function renderActiveMenteesModal(query = '', filter = 'all') {
         ? student.attendanceHistory[student.attendanceHistory.length - 1].pct
         : 88;
 
-      const pctClass = latestPct < 75 ? 'critical' : latestPct < 85 ? 'warning' : 'good';
-      const cardStateClass = isNeedsAttention ? 'needs-attention' : isFollowedUp ? 'followed-up' : '';
-      const badgeText = isNeedsAttention ? (student.tag || 'Action Needed') : 'Followed Up ✓';
-      const badgeStyle = isNeedsAttention ? 'alert' : 'resolved';
+      const isBelowCutoff = latestPct < 75;
+      const pctClass = isBelowCutoff ? 'critical' : latestPct < 85 ? 'warning' : 'good';
+      const cardStateClass = isNeedsAttention
+        ? 'needs-attention'
+        : isBelowCutoff
+          ? 'needs-attention'
+          : isFollowedUp
+            ? 'followed-up'
+            : '';
+      const badgeText = isNeedsAttention
+        ? (student.tag || 'Action Needed')
+        : isBelowCutoff
+          ? 'Followed Up · <75%'
+          : 'Followed Up ✓';
+      const badgeStyle = isNeedsAttention ? 'alert' : isBelowCutoff ? 'warning' : 'resolved';
 
       const inClass = student.currentClass && student.currentClass.inSession;
       const classIndicator = inClass
@@ -5709,7 +7288,7 @@ function renderActiveMenteesModal(query = '', filter = 'all') {
         <div class="cohort-mentee-card ${cardStateClass}" data-student-card-id="${student.id}" title="Click to view full mentoring profile for ${escapeHtml(student.name)}">
           <!-- Card Header: Avatar, Name, Roll & Attendance Gauge -->
           <div class="card-top-section">
-            <div class="mentee-avatar ${student.tone}">${student.initials}</div>
+            <div class="mentee-avatar ${normalizeTone(student.tone)}">${student.initials}</div>
             <div class="mentee-meta">
               <h4>${escapeHtml(student.name)}</h4>
               <div class="mentee-roll">
@@ -5819,8 +7398,8 @@ function renderNeedAttentionModal() {
 
   if (needAttention.length === 0) {
     container.innerHTML = `
-      <div style="text-align: center; padding: 30px; color: var(--muted); font-size: 12px; background: #f8f8fb; border-radius: 12px;">
-        <i data-lucide="check-circle" style="width: 32px; height: 32px; color: #34ad95; display: block; margin: 0 auto 8px;"></i>
+      <div style="text-align: center; padding: 30px; color: var(--muted); font-size: 12px; background: var(--background-primary); border-radius: 12px;">
+        <i data-lucide="check-circle" style="width: 32px; height: 32px; color: var(--status-success); display: block; margin: 0 auto 8px;"></i>
         <strong style="color: var(--ink); font-size: 14px; display: block;">All caught up!</strong>
         <p style="margin-top: 4px;">Zero students currently require urgent intervention.</p>
       </div>
@@ -5833,19 +7412,19 @@ function renderNeedAttentionModal() {
     .map((student) => {
       const isClass = student.currentClass && student.currentClass.inSession;
       const classNotice = isClass
-        ? `<span style="color: #b74639; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;"><i data-lucide="lock" style="width: 11px; height: 11px;"></i> In Class: ${student.currentClass.name}</span>`
-        : `<span style="color: #228b70; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;"><i data-lucide="check-circle-2" style="width: 11px; height: 11px;"></i> Free Right Now</span>`;
+        ? `<span style="color: var(--status-danger); font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;"><i data-lucide="lock" style="width: 11px; height: 11px;"></i> In Class: ${student.currentClass.name}</span>`
+        : `<span style="color: var(--status-success); font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;"><i data-lucide="check-circle-2" style="width: 11px; height: 11px;"></i> Free Right Now</span>`;
 
       return `
         <div class="triage-card ${student.tone === 'warning' ? 'warning-card' : ''}">
           <div class="triage-card-info">
-            <div class="avatar ${student.tone}">${student.initials}</div>
+            <div class="avatar ${normalizeTone(student.tone)}">${student.initials}</div>
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
                 <strong style="font-size: 13px; color: var(--ink);">${student.name}</strong>
-                <span class="status-tag ${student.tone}">${student.tag}</span>
+                <span class="status-tag ${normalizeTone(student.tone)}">${student.tag}</span>
               </div>
-              <p style="font-size: 11px; color: #5a6176; margin: 3px 0 4px;"><strong>Reason:</strong> ${student.reason}</p>
+              <p style="font-size: 11px; color: var(--text-secondary); margin: 3px 0 4px;"><strong>Reason:</strong> ${student.reason}</p>
               <div>${classNotice}</div>
             </div>
           </div>
@@ -5897,15 +7476,15 @@ function renderMeetingsTodayModal() {
       return `
         <div class="timeline-card">
           <div style="display: flex; align-items: center; gap: 14px;">
-            <div class="timeline-time">${m.time} ${m.period}</div>
-            <div class="avatar ${m.color}">${m.initials}</div>
+            <div class="timeline-time">${escapeHtml(formatMeetingTime(m.time, m.period))}</div>
+            <div class="avatar ${normalizeTone(m.color)}">${m.initials}</div>
             <div>
               <strong style="font-size: 13px; color: var(--ink); display: block;">${m.name}</strong>
               <small style="color: var(--muted); font-size: 11px;">${m.type} · ${m.duration || '10 min'}</small>
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
-            <span class="timeline-status-badge ${isOnline ? 'mint' : 'indigo'}">
+            <span class="timeline-status-badge ${isOnline ? 'tone-sage' : 'tone-accent'}">
               <i data-lucide="${isOnline ? 'video' : 'map-pin'}" style="width: 11px; height: 11px; vertical-align: middle;"></i>
               ${isOnline ? 'Online Meet' : 'Office 302'}
             </span>
@@ -6001,7 +7580,7 @@ function renderAverageAttendanceModal() {
         <div class="subject-bar-item">
           <div class="subject-bar-header">
             <span>${course.name}</span>
-            <strong style="color: ${isMint ? '#228b70' : isAmber ? '#b45309' : '#ef766b'};">${avg}%</strong>
+            <strong style="color: ${isMint ? 'var(--status-success)' : isAmber ? 'var(--status-warning)' : 'var(--status-danger)'};">${avg}%</strong>
           </div>
           <div class="subject-bar-track">
             <div class="subject-bar-fill ${fillClass}" style="width: ${avg}%;"></div>
@@ -6080,7 +7659,7 @@ function renderModalTierStudentsList(tier = 'risk') {
   if (filtered.length === 0) {
     container.innerHTML = `
       <div style="text-align: center; padding: 20px; color: var(--muted); font-size: 11px;">
-        <i data-lucide="check-circle-2" style="width: 22px; height: 22px; color: #228b70; display: block; margin: 0 auto 6px;"></i>
+        <i data-lucide="check-circle-2" style="width: 22px; height: 22px; color: var(--status-success); display: block; margin: 0 auto 6px;"></i>
         No students currently in this tier.
       </div>
     `;
@@ -6091,15 +7670,15 @@ function renderModalTierStudentsList(tier = 'risk') {
   container.innerHTML = filtered.map(({ student: s, pct }) => {
     const isRisk = pct < 75;
     const isWatch = pct >= 75 && pct < 85;
-    const badgeColor = isRisk ? '#ba3d30' : isWatch ? '#b45309' : '#166534';
-    const badgeBg = isRisk ? '#ffebe8' : isWatch ? '#fef3c7' : '#e6f7f2';
+    const badgeColor = isRisk ? 'var(--status-danger)' : isWatch ? 'var(--status-warning)' : 'var(--status-success)';
+    const badgeBg = isRisk ? 'var(--status-danger-background)' : isWatch ? 'var(--status-warning-background)' : 'var(--status-success-background)';
 
     return `
       <div class="modal-tier-student-card">
         <div class="student-card-left">
-          <div class="avatar ${s.tone}" style="width: 32px; height: 32px; font-size: 11px;">${s.initials}</div>
+          <div class="avatar ${normalizeTone(s.tone)}" style="width: 32px; height: 32px; font-size: 11px;">${s.initials}</div>
           <div class="student-card-meta">
-            <h5>${s.name} ${s.rollNo ? `<small style="font-weight: 500; color: #767d94;">(${s.rollNo})</small>` : ''}</h5>
+            <h5>${s.name} ${s.rollNo ? `<small style="font-weight: 500; color: var(--text-tertiary);">(${s.rollNo})</small>` : ''}</h5>
             <p>${s.course} · <strong>${s.reason}</strong></p>
           </div>
         </div>
@@ -6160,21 +7739,20 @@ function renderModalTierStudentsList(tier = 'risk') {
 }
 
 function setupMetricModalListeners() {
-  // Stat card click and keyboard triggers
-  document.querySelectorAll('.stat-card[data-metric-modal]').forEach((card) => {
-    const metricType = card.getAttribute('data-metric-modal');
+  // Delegated stat card / orbital metric well click and keyboard triggers
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-metric-modal]');
+    if (!trigger) return;
+    e.preventDefault();
+    openMetricModal(trigger.getAttribute('data-metric-modal'));
+  });
 
-    card.addEventListener('click', (e) => {
-      e.preventDefault();
-      openMetricModal(metricType);
-    });
-
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openMetricModal(metricType);
-      }
-    });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const trigger = e.target.closest('[data-metric-modal]');
+    if (!trigger) return;
+    e.preventDefault();
+    openMetricModal(trigger.getAttribute('data-metric-modal'));
   });
 
   // Close buttons with [data-close-metric-modal]
@@ -6401,18 +7979,29 @@ function toggleSidebarState(forceState = null) {
   const shell = document.querySelector('.app-shell');
   const sidebar = document.querySelector('#sidebar');
   const toggleBtn = document.querySelector('#sidebarToggleBtn');
+  const menuButton = document.querySelector('#menuButton');
+  const backdrop = document.querySelector('#mobileSidebarBackdrop');
 
   if (window.innerWidth <= 720) {
     if (sidebar) {
       const willOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
       sidebar.classList.toggle('open', willOpen);
+      if (backdrop) backdrop.classList.toggle('is-open', willOpen);
+      if (menuButton) menuButton.setAttribute('aria-expanded', String(willOpen));
+      if (!willOpen && menuButton && sidebar.contains(document.activeElement)) {
+        menuButton.focus();
+      }
     }
   } else {
+    if (backdrop) backdrop.classList.remove('is-open');
     const isCurrentlyCollapsed = shell ? shell.classList.contains('sidebar-collapsed') : false;
     const shouldCollapse = typeof forceState === 'boolean' ? forceState : !isCurrentlyCollapsed;
 
     if (shell) shell.classList.toggle('sidebar-collapsed', shouldCollapse);
-    if (sidebar) sidebar.classList.toggle('collapsed', shouldCollapse);
+    if (sidebar) {
+      sidebar.classList.toggle('collapsed', shouldCollapse);
+      sidebar.classList.toggle('is-dock-expanded', shouldCollapse);
+    }
 
     try {
       localStorage.setItem('menty_sidebar_collapsed', shouldCollapse ? '1' : '0');
@@ -6429,6 +8018,8 @@ function toggleSidebarState(forceState = null) {
 function setupGlobalNavigation() {
   const menuButton = document.querySelector('#menuButton');
   const sidebarToggleBtn = document.querySelector('#sidebarToggleBtn');
+  const sidebarMobileCloseBtn = document.querySelector('#sidebarMobileCloseBtn');
+  const mobileSidebarBackdrop = document.querySelector('#mobileSidebarBackdrop');
   const sidebar = document.querySelector('#sidebar');
 
   // Desktop + Mobile Workspace Bar Toggle
@@ -6446,6 +8037,32 @@ function setupGlobalNavigation() {
     });
   }
 
+  if (sidebarMobileCloseBtn) {
+    sidebarMobileCloseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSidebarState(false);
+    });
+  }
+
+  if (mobileSidebarBackdrop) {
+    mobileSidebarBackdrop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSidebarState(false);
+    });
+  }
+
+  // Close mobile drawer on Escape
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key === 'Escape' &&
+      window.innerWidth <= 720 &&
+      sidebar &&
+      sidebar.classList.contains('open')
+    ) {
+      toggleSidebarState(false);
+    }
+  });
+
   // Close mobile drawer on outside click
   document.addEventListener('click', (event) => {
     if (
@@ -6456,7 +8073,7 @@ function setupGlobalNavigation() {
       menuButton &&
       !menuButton.contains(event.target)
     ) {
-      sidebar.classList.remove('open');
+      toggleSidebarState(false);
     }
   });
 
@@ -6467,7 +8084,7 @@ function setupGlobalNavigation() {
 
       // Auto-close drawer on mobile so requested section is immediately visible
       if (window.innerWidth <= 720 && sidebar && sidebar.classList.contains('open')) {
-        sidebar.classList.remove('open');
+        toggleSidebarState(false);
       }
 
       if (href === '#students') {
@@ -6481,6 +8098,10 @@ function setupGlobalNavigation() {
       } else if (href === '#insights') {
         e.preventDefault();
         switchToInsightsView(true);
+        return;
+      } else if (href === '#calendar') {
+        e.preventDefault();
+        switchToCalendarView(true);
         return;
       } else if (href === '#messages') {
         e.preventDefault();
@@ -6594,7 +8215,7 @@ function setupNotificationDropdown() {
 
       if (atRiskStudents.length === 0) {
         list.innerHTML = `
-          <div style="text-align: center; padding: 24px; color: #64748b; font-size: 12px;">
+          <div style="text-align: center; padding: 24px; color: var(--text-tertiary); font-size: 12px;">
             <p>✓ All mentees are currently statutory compliant.</p>
           </div>
         `;
@@ -6605,7 +8226,7 @@ function setupNotificationDropdown() {
 
       if (notifDot) {
         notifDot.style.display = 'block';
-        notifDot.style.background = '#ef4444';
+        notifDot.style.background = 'var(--status-danger)';
       }
       if (sub) {
         sub.textContent = `${atRiskStudents.length} active regulatory alerts`;
@@ -6626,11 +8247,11 @@ function setupNotificationDropdown() {
             <div class="notification-content" style="flex: 1;">
               <p>
                 <strong>${escapeHtml(s.name)}</strong> (${escapeHtml(s.attendance)}% Attn)
-                — <span style="font-weight: 600; color: ${isDebarred ? '#dc2626' : '#d97706'};">${escapeHtml(primaryViolation.title || s.regulatoryStatus)}</span>
+                — <span style="font-weight: 600; color: ${isDebarred ? 'var(--status-danger)' : 'var(--status-warning)'};">${escapeHtml(primaryViolation.title || s.regulatoryStatus)}</span>
               </p>
               <small style="display: flex; justify-content: space-between; align-items: center; margin-top: 3px;">
                 <span>${escapeHtml(primaryViolation.code || 'Bylaw Ordinance')} · ${escapeHtml(s.course)}</span>
-                ${isCondonation ? '<span style="color: #0f766e; font-weight: 700; text-decoration: underline;">Form 4B Eligible →</span>' : ''}
+                ${isCondonation ? '<span style="color: var(--status-success); font-weight: 700; text-decoration: underline;">Form 4B Eligible →</span>' : ''}
               </small>
             </div>
           </div>
@@ -6674,6 +8295,13 @@ function setupDashboardSearchAndFilters() {
         searchClear.hidden = !currentPrioritySearch;
       }
       renderStudents(currentPrioritySearch, currentPriorityFilter);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) {
+        e.preventDefault();
+        searchInput.focus();
+      }
     });
   }
 
@@ -6945,12 +8573,52 @@ function setupAuthentication() {
 // ----------------------------------------------------------------------------
 let isSecurityModalOpen = false;
 
+function syncSettingsModalState() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark' || document.documentElement.classList.contains('dark');
+  document.querySelectorAll('[data-settings-theme]').forEach((btn) => {
+    const val = btn.getAttribute('data-settings-theme');
+    const active = (val === 'dark' && isDark) || (val === 'light' && !isDark);
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  const sidebar = document.getElementById('sidebar');
+  const isExpanded = Boolean(sidebar?.classList.contains('is-dock-expanded'));
+  document.querySelectorAll('[data-settings-sidebar]').forEach((btn) => {
+    const val = btn.getAttribute('data-settings-sidebar');
+    const active = (val === 'expanded' && isExpanded) || (val === 'dock' && !isExpanded);
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  const nameEl = document.getElementById('settingsProfileName');
+  const roleEl = document.getElementById('settingsProfileRole');
+  const avatarEl = document.getElementById('settingsProfileAvatar');
+  const sbName = document.getElementById('sidebarUserName')?.textContent?.trim();
+  const sbRole = document.getElementById('sidebarUserRole')?.textContent?.trim();
+  const sbInitials = document.getElementById('sidebarUserAvatar')?.textContent?.trim();
+  if (nameEl && sbName) nameEl.textContent = sbName;
+  if (roleEl && sbRole) roleEl.textContent = sbRole;
+  if (avatarEl && sbInitials) avatarEl.textContent = sbInitials;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('menty_notif_prefs_v1') || '{}');
+    document.querySelectorAll('[data-notif-pref]').forEach((input) => {
+      const key = input.getAttribute('data-notif-pref');
+      if (key && typeof saved[key] === 'boolean') {
+        input.checked = saved[key];
+      }
+    });
+  } catch (e) {}
+}
+
 function openSecurityModal() {
   const modal = document.querySelector('#securityGovernanceModal');
   if (!modal) return;
   modal.hidden = false;
   isSecurityModalOpen = true;
   document.body.style.overflow = 'hidden';
+  syncSettingsModalState();
   loadSecuritySessions();
   loadSecurityAuditLogs();
   refreshIcons();
@@ -7035,7 +8703,7 @@ async function loadSecurityAuditLogs() {
     if (counterEl) counterEl.textContent = data.totalEvents || '0';
 
     if (!data.events || data.events.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #888;">No security events recorded yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-tertiary);">No security events recorded yet.</td></tr>';
       return;
     }
 
@@ -7102,8 +8770,11 @@ function setupSecurityModalListeners() {
   document.querySelectorAll('.sec-tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetTab = btn.getAttribute('data-sec-tab');
-      document.querySelectorAll('.sec-tab-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('.sec-tab-btn').forEach((b) => {
+        const isTarget = b === btn;
+        b.classList.toggle('active', isTarget);
+        b.setAttribute('aria-selected', String(isTarget));
+      });
 
       document.querySelectorAll('.sec-tab-panel').forEach((panel) => {
         panel.classList.remove('active');
@@ -7115,7 +8786,61 @@ function setupSecurityModalListeners() {
         activePanel.classList.add('active');
         activePanel.hidden = false;
       }
+      syncSettingsModalState();
       refreshIcons();
+    });
+  });
+
+  // Appearance: Theme buttons (originate radial reveal from topbar Sun/Moon slider)
+  document.querySelectorAll('[data-settings-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextTheme = btn.getAttribute('data-settings-theme') === 'light' ? 'light' : 'dark';
+      const sliderEl = document.querySelector('.uiverse-theme-switch') || btn;
+      if (typeof window.__mentyRunThemeTransition === 'function') {
+        window.__mentyRunThemeTransition(nextTheme, sliderEl, () => syncSettingsModalState());
+      } else {
+        transitionMentyTheme(nextTheme, sliderEl);
+        syncSettingsModalState();
+      }
+    });
+  });
+
+  // Appearance: Sidebar layout buttons
+  document.querySelectorAll('[data-settings-sidebar]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wantExpanded = btn.getAttribute('data-settings-sidebar') === 'expanded';
+      toggleSidebarState(wantExpanded);
+      syncSettingsModalState();
+    });
+  });
+
+  // Profile: Edit Profile & Avatar + Sign Out
+  const openProfileBtn = document.getElementById('settingsOpenProfileModalBtn');
+  if (openProfileBtn) {
+    openProfileBtn.addEventListener('click', () => {
+      closeSecurityModal();
+      window.dispatchEvent(new CustomEvent('menty:open-profile-modal'));
+    });
+  }
+
+  const settingsSignOutBtn = document.getElementById('settingsSignOutBtn');
+  if (settingsSignOutBtn) {
+    settingsSignOutBtn.addEventListener('click', () => {
+      closeSecurityModal();
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.click();
+    });
+  }
+
+  // Notifications: persist toggles
+  document.querySelectorAll('[data-notif-pref]').forEach((input) => {
+    input.addEventListener('change', () => {
+      try {
+        const current = JSON.parse(localStorage.getItem('menty_notif_prefs_v1') || '{}');
+        const key = input.getAttribute('data-notif-pref');
+        if (key) current[key] = Boolean(input.checked);
+        localStorage.setItem('menty_notif_prefs_v1', JSON.stringify(current));
+      } catch (e) {}
     });
   });
 
@@ -7247,6 +8972,7 @@ function handleIncomingRealtimeEvent(event) {
       break;
 
     case 'TYPING_INDICATOR':
+      window.dispatchEvent(new CustomEvent('menty:realtime-typing', { detail: event.payload }));
       handleIncomingTypingIndicator(event.payload);
       break;
 
@@ -7254,8 +8980,37 @@ function handleIncomingRealtimeEvent(event) {
       handleIncomingRealtimeMessage(event.payload);
       break;
 
+    case 'NEW_MEETING_BOOKED':
+    case 'MEETING_UPDATED':
+      if (typeof syncWithServer === 'function') {
+        syncWithServer();
+      }
+      if (typeof loadStudentMeetingsData === 'function' && typeof currentActiveStudentId === 'string') {
+        loadStudentMeetingsData(currentActiveStudentId);
+      }
+      if (event.payload && event.payload.message && typeof showMentyToast === 'function') {
+        showMentyToast(event.payload.message, 'info');
+      }
+      break;
+
     case 'LIVE_MEETING_UPDATE':
       handleIncomingMeetingState(event.payload);
+      break;
+
+    case 'ATTENDANCE_UPDATED':
+      fetchLiveInsights(true);
+      if (typeof window.__refreshStudentPortal === 'function') {
+        window.__refreshStudentPortal();
+      }
+      if (event.payload && event.payload.courseTitle && typeof showMentyToast === 'function') {
+        showMentyToast(`Live attendance synced: ${event.payload.courseTitle}`, 'info');
+      }
+      break;
+
+    case 'CONDONATION_UPDATED':
+      if (typeof window.__refreshStudentPortal === 'function') {
+        window.__refreshStudentPortal();
+      }
       break;
 
     default:
@@ -7332,6 +9087,31 @@ function handleIncomingTypingIndicator(data) {
 function handleIncomingRealtimeMessage(payload) {
   if (!payload) return;
 
+  window.dispatchEvent(new CustomEvent('menty:realtime-message', { detail: payload }));
+
+  if (payload.conversation) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.MESSAGES);
+      const list = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(list)) {
+        const idx = list.findIndex((c) => c.id === payload.conversation.id);
+        if (idx >= 0) {
+          list[idx] = payload.conversation;
+        } else {
+          list.unshift(payload.conversation);
+        }
+        localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(list));
+      }
+    } catch (e) {}
+  }
+
+  if (typeof updateMessagesBadge === 'function') {
+    updateMessagesBadge();
+  }
+  if (typeof window.__renderMentorMessagesModule === 'function') {
+    window.__renderMentorMessagesModule();
+  }
+
   // Refresh conversation list in background
   if (typeof renderMessagesWorkspace === 'function') {
     renderMessagesWorkspace();
@@ -7356,7 +9136,7 @@ function handleIncomingMeetingState(data) {
       ctx.beginPath();
       ctx.moveTo(data.stroke.fromX, data.stroke.fromY);
       ctx.lineTo(data.stroke.toX, data.stroke.toY);
-      ctx.strokeStyle = data.stroke.color || '#4f46e5';
+      ctx.strokeStyle = data.stroke.color || '#1c1917';
       ctx.lineWidth = data.stroke.width || 4;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -7475,6 +9255,8 @@ async function loadCohortRiskRadar() {
     if (!res.ok) throw new Error('Failed to fetch risk radar');
     const data = await res.json();
     cachedRadarData = data;
+    window.__mentyRadarData = cachedRadarData;
+    window.dispatchEvent(new CustomEvent('menty:radar-updated', { detail: cachedRadarData }));
 
     if (criticalCountEl) criticalCountEl.textContent = data.summary.criticalCount;
     if (warningCountEl) warningCountEl.textContent = data.summary.warningCount;
@@ -7517,6 +9299,8 @@ async function loadCohortRiskRadar() {
       },
       students: simulated.sort((a, b) => b.compositeScore - a.compositeScore)
     };
+    window.__mentyRadarData = cachedRadarData;
+    window.dispatchEvent(new CustomEvent('menty:radar-updated', { detail: cachedRadarData }));
 
     if (criticalCountEl) criticalCountEl.textContent = cachedRadarData.summary.criticalCount;
     if (warningCountEl) warningCountEl.textContent = cachedRadarData.summary.warningCount;
@@ -7550,7 +9334,7 @@ function renderRiskRadarTable() {
   }
 
   if (students.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #888; padding: 24px;">No mentees match this risk filter.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-tertiary); padding: 24px;">No mentees match this risk filter.</td></tr>';
     return;
   }
 
@@ -7577,10 +9361,10 @@ function renderRiskRadarTable() {
       <tr>
         <td>
           <strong style="color: var(--ink); font-size: 13px;">${escapeHtml(s.name)}</strong>
-          <small style="display: block; color: #64748b; font-size: 10.5px;">${escapeHtml(s.rollNo)} · ${escapeHtml(s.course)}</small>
+          <small style="display: block; color: var(--text-tertiary); font-size: 10.5px;">${escapeHtml(s.rollNo)} · ${escapeHtml(s.course)}</small>
         </td>
         <td>
-          <span style="font-weight: 700; color: ${s.attendance < 75 ? '#dc2626' : '#059669'};">
+          <span style="font-weight: 700; color: ${s.attendance < 75 ? 'var(--status-danger)' : 'var(--status-success)'};">
             ${s.attendance}%
           </span>
         </td>
@@ -7591,12 +9375,12 @@ function renderRiskRadarTable() {
           </span>
         </td>
         <td>
-          <span style="font-weight: 600; color: ${s.missedCourseworkCount > 0 ? '#d97706' : '#64748b'};">
+          <span style="font-weight: 600; color: ${s.missedCourseworkCount > 0 ? 'var(--status-warning)' : 'var(--text-tertiary)'};">
             ${s.missedCourseworkCount} missed
           </span>
         </td>
         <td>
-          <span style="color: #64748b;">${s.daysSinceContact}d ago</span>
+          <span style="color: var(--text-tertiary);">${s.daysSinceContact}d ago</span>
         </td>
         <td>
           <span class="radar-score-pill ${scoreBadgeClass}">
@@ -7802,7 +9586,7 @@ Mentor: "Understood. Let's create an emergency recovery roadmap. Submit the pend
       const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="pulse-dot" style="background:#fff"></span> Analyzing with NLP...';
+        submitBtn.innerHTML = '<span class="pulse-dot" style="background:var(--background-secondary)"></span> Analyzing with NLP...';
       }
 
       try {
@@ -7934,7 +9718,7 @@ function renderRagResponsePayload(ragData, queryText) {
                   <span class="menty-citation-ref">${escapeHtml(c.referenceCode)} · ${escapeHtml(c.title)}</span>
                   <div style="display: flex; gap: 6px; align-items: center;">
                     <span class="status-pill-mini ${statusClass}">${(c.status || 'ACTIVE').toUpperCase()}</span>
-                    <span style="font-size: 10px; color: #64748b; font-family: monospace;">Eff: ${c.effectiveDate || '2026-07-01'}</span>
+                    <span style="font-size: 10px; color: var(--text-tertiary); font-family: monospace;">Eff: ${c.effectiveDate || '2026-07-01'}</span>
                   </div>
                 </div>
                 <div class="menty-citation-heading">${escapeHtml(c.clauseHeading)}</div>
@@ -7954,7 +9738,7 @@ function renderRagResponsePayload(ragData, queryText) {
 
   let studentSnippet = '';
   if (sCtx) {
-    const statusColor = sCtx.attendance < 65 ? '#ef4444' : sCtx.attendance < 75 ? '#f59e0b' : '#10b981';
+    const statusColor = sCtx.attendance < 65 ? 'var(--status-danger)' : sCtx.attendance < 75 ? 'var(--status-warning)' : 'var(--status-success)';
     const eligibilityLabel = sCtx.overallEligibility === 'NOT_ELIGIBLE' 
       ? 'NOT ELIGIBLE (STATUTORY CUTOFF)' 
       : sCtx.overallEligibility === 'POTENTIALLY_ELIGIBLE_PENDING_REVIEW' 
@@ -7962,16 +9746,16 @@ function renderRagResponsePayload(ragData, queryText) {
       : 'ELIGIBLE (STATUTORY)';
 
     studentSnippet = `
-      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 11.5px;">
+      <div style="background: var(--background-secondary); border: 1px solid var(--border-primary); border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 11.5px;">
         <div style="display: flex; align-items: center; justify-content: space-between;">
           <div>
             <strong>${escapeHtml(sCtx.name)}</strong> (${escapeHtml(sCtx.rollNo)} · ${escapeHtml(sCtx.course)})
-            <div style="color: #64748b; font-size: 11px; margin-top: 2px;">
+            <div style="color: var(--text-tertiary); font-size: 11px; margin-top: 2px;">
               Shortfall: <strong>${sCtx.statutoryShortfall}%</strong> | Backlog Labs: <strong>${sCtx.missedPracticalCount}</strong>
             </div>
           </div>
           <div style="text-align: right;">
-            <span style="font-weight: 800; font-size: 13px; color: ${statusColor}; background: rgba(0,0,0,0.03); padding: 3px 8px; border-radius: 6px;">
+            <span style="font-weight: 800; font-size: 13px; color: ${statusColor}; background: var(--background-primary); padding: 3px 8px; border-radius: 6px;">
               ${sCtx.attendance}% Attendance
             </span>
             <div style="font-size: 9.5px; font-weight: 700; color: ${statusColor}; margin-top: 3px;">${eligibilityLabel}</div>
@@ -8093,7 +9877,7 @@ function setupKnowledgeVaultListeners() {
 
     if (filtered.length === 0) {
       docsContainer.innerHTML = `
-        <div style="text-align: center; padding: 30px; color: #64748b;">
+        <div style="text-align: center; padding: 30px; color: var(--text-tertiary);">
           <p>No university regulations matched "<em>${escapeHtml(filterTerm)}</em>"</p>
         </div>
       `;
@@ -8104,10 +9888,10 @@ function setupKnowledgeVaultListeners() {
       const isSup = doc.status === 'superseded';
       const isDraft = doc.status === 'draft';
       const badgeStyle = isSup 
-        ? 'background: #fef3c7; color: #92400e; border: 1px solid #fde68a;' 
+        ? 'background: var(--status-warning-background); color: var(--status-warning); border: 1px solid var(--border-primary);' 
         : isDraft 
-        ? 'background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0;' 
-        : 'background: #f0fdfa; color: #0d9488; border: 1px solid #ccfbf1;';
+        ? 'background: var(--background-secondary); color: var(--text-secondary); border: 1px solid var(--border-primary);' 
+        : 'background: var(--status-success-background); color: var(--status-success); border: 1px solid var(--border-primary);';
 
       return `
         <div class="vault-doc-card ${isSup ? 'doc-superseded' : ''}">
@@ -8118,13 +9902,13 @@ function setupKnowledgeVaultListeners() {
             </div>
             <div style="display: flex; gap: 8px; align-items: center;">
               <span class="vault-doc-ref">${escapeHtml(doc.referenceCode)}</span>
-              <span style="font-size: 10.5px; font-family: monospace; color: #64748b;">${escapeHtml(doc.version)}</span>
+              <span style="font-size: 10.5px; font-family: monospace; color: var(--text-tertiary);">${escapeHtml(doc.version)}</span>
             </div>
           </div>
           <p class="vault-doc-summary">${escapeHtml(doc.summary)}</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; margin-top: 6px; padding-top: 6px; border-top: 1px solid #f1f5f9;">
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-tertiary); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--background-tertiary);">
             <span>Authority: <strong>${escapeHtml(doc.sourceAuthority)}</strong> · Eff: <strong>${escapeHtml(doc.effectiveDate)}</strong></span>
-            <button type="button" class="text-button" style="color: #0d9488; font-weight: 700;" onclick="handleUserSubmit('What are the university regulations for ${encodeURIComponent(doc.title)}?')">
+            <button type="button" class="text-button" style="color: var(--status-success); font-weight: 700;" onclick="handleUserSubmit('What are the university regulations for ${encodeURIComponent(doc.title)}?')">
               Query Policy in Menty AI →
             </button>
           </div>
@@ -8330,13 +10114,53 @@ function syncRouteHash(hash) {
   }
 }
 
+function switchToCalendarView(shouldSyncHash = true) {
+  const dashboard = document.querySelector('#dashboard');
+  const messagesView = document.querySelector('#messagesView');
+  const insightsView = document.querySelector('#insightsView');
+  const calendarView = document.querySelector('#calendarView');
+  const studentPortal = document.querySelector('#student-portal');
+  const deanConsole = document.querySelector('#dean-console');
+  const crumb = document.querySelector('.crumb');
+
+  [dashboard, messagesView, insightsView, studentPortal, deanConsole].forEach((el) => {
+    if (el) {
+      el.hidden = true;
+      el.style.display = 'none';
+    }
+  });
+  if (calendarView) {
+    calendarView.hidden = false;
+    calendarView.style.display = 'block';
+  }
+  if (crumb) {
+    crumb.innerHTML = '<strong>Calendar &amp; Reminders</strong>';
+  }
+  document.querySelectorAll('.main-nav .nav-item').forEach((item) => {
+    item.classList.remove('active');
+    if (item.getAttribute('href') === '#calendar') item.classList.add('active');
+  });
+  if (shouldSyncHash) {
+    syncRouteHash('#calendar');
+  }
+  window.dispatchEvent(new CustomEvent('menty:calendar-updated'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  refreshIcons();
+}
+
 function switchToMessagesView(targetConvId = null, shouldSyncHash = true) {
   const dashboard = document.querySelector('#dashboard');
   const messagesView = document.querySelector('#messagesView');
   const insightsView = document.querySelector('#insightsView');
+  const calendarView = document.querySelector('#calendarView');
   const studentPortal = document.querySelector('#student-portal');
   const deanConsole = document.querySelector('#dean-console');
   const crumb = document.querySelector('.crumb');
+
+  if (calendarView) {
+    calendarView.hidden = true;
+    calendarView.style.display = 'none';
+  }
 
   if (dashboard) {
     dashboard.hidden = true;
@@ -8360,8 +10184,7 @@ function switchToMessagesView(targetConvId = null, shouldSyncHash = true) {
   }
 
   if (crumb) {
-    const rolePrefix = currentUserRole === 'student' ? 'Student portal' : currentUserRole === 'dean' ? 'Dean console' : 'Mentor workspace';
-    crumb.innerHTML = `<span>${rolePrefix}</span><span class="crumb-separator">/</span><strong>Messages</strong>`;
+    crumb.innerHTML = '<strong>Messages</strong>';
   }
 
   document.querySelectorAll('.main-nav .nav-item').forEach((item) => {
@@ -8402,9 +10225,15 @@ function switchToDashboardView(shouldSyncHash = true) {
   const dashboard = document.querySelector('#dashboard');
   const messagesView = document.querySelector('#messagesView');
   const insightsView = document.querySelector('#insightsView');
+  const calendarView = document.querySelector('#calendarView');
   const studentPortal = document.querySelector('#student-portal');
   const deanConsole = document.querySelector('#dean-console');
   const crumb = document.querySelector('.crumb');
+
+  if (calendarView) {
+    calendarView.hidden = true;
+    calendarView.style.display = 'none';
+  }
 
   if (messagesView) {
     messagesView.hidden = true;
@@ -8429,7 +10258,7 @@ function switchToDashboardView(shouldSyncHash = true) {
       studentPortal.style.display = 'block';
     }
     if (crumb) {
-      crumb.innerHTML = '<span>Apex SaaS Tenant</span><span class="crumb-separator">/</span><strong>Student</strong>';
+      crumb.innerHTML = '<strong>Student</strong>';
     }
   } else if (currentUserRole === 'dean') {
     if (dashboard) {
@@ -8445,7 +10274,7 @@ function switchToDashboardView(shouldSyncHash = true) {
       deanConsole.style.display = 'block';
     }
     if (crumb) {
-      crumb.innerHTML = '<span>Apex SaaS Tenant</span><span class="crumb-separator">/</span><strong>Dean of Academic Affairs</strong>';
+      crumb.innerHTML = '<strong>Dean\'s Dashboard</strong>';
     }
   } else {
     if (studentPortal) {
@@ -8461,7 +10290,7 @@ function switchToDashboardView(shouldSyncHash = true) {
       dashboard.style.display = 'block';
     }
     if (crumb) {
-      crumb.innerHTML = '<span>Apex SaaS Tenant</span><span class="crumb-separator">/</span><strong>Faculty Mentor</strong>';
+      crumb.innerHTML = '<strong>Dashboard</strong>';
     }
   }
 
@@ -8482,9 +10311,15 @@ function switchToInsightsView(shouldSyncHash = true) {
   const dashboard = document.querySelector('#dashboard');
   const messagesView = document.querySelector('#messagesView');
   const insightsView = document.querySelector('#insightsView');
+  const calendarView = document.querySelector('#calendarView');
   const studentPortal = document.querySelector('#student-portal');
   const deanConsole = document.querySelector('#dean-console');
   const crumb = document.querySelector('.crumb');
+
+  if (calendarView) {
+    calendarView.hidden = true;
+    calendarView.style.display = 'none';
+  }
 
   if (dashboard) {
     dashboard.hidden = true;
@@ -8508,7 +10343,7 @@ function switchToInsightsView(shouldSyncHash = true) {
   }
 
   if (crumb) {
-    crumb.innerHTML = '<span>Mentor workspace</span><span class="crumb-separator">/</span><strong>Insights</strong>';
+    crumb.innerHTML = '<strong>Insights</strong>';
   }
 
   document.querySelectorAll('.main-nav .nav-item').forEach((item) => {
@@ -8529,6 +10364,8 @@ function handleHashNavigation() {
   const hash = window.location.hash || '#dashboard';
   if (hash === '#messages') {
     switchToMessagesView(null, false);
+  } else if (hash === '#calendar') {
+    switchToCalendarView(false);
   } else if (hash === '#insights') {
     switchToInsightsView(false);
   } else if (hash === '#dashboard' || hash === '' || hash === '#') {
@@ -8667,7 +10504,7 @@ function renderMessagesWorkspace() {
     threadListContainer.innerHTML = drafts.map((draft) => `
       <div class="thread-item" data-draft-id="${draft.id}">
         <div class="thread-item-avatar-wrap">
-          <div class="avatar avatar-purple">DR</div>
+          <div class="avatar tone-accent">DR</div>
         </div>
         <div class="thread-item-content">
           <div class="thread-item-top">
@@ -8677,7 +10514,7 @@ function renderMessagesWorkspace() {
           <div class="thread-item-subject">${escapeHtml(draft.subject || '(No subject)')}</div>
           <div class="thread-item-bottom">
             <span class="thread-item-snippet">${escapeHtml(draft.body || '(No content)')}</span>
-            <button type="button" class="text-button btn-discard-draft" data-delete-draft="${draft.id}" style="color: #ef766b; font-size: 10.5px; padding: 0 4px; font-weight: 600;">Delete</button>
+            <button type="button" class="text-button btn-discard-draft" data-delete-draft="${draft.id}" style="color: var(--status-danger); font-size: 10.5px; padding: 0 4px; font-weight: 600;">Delete</button>
           </div>
         </div>
       </div>
@@ -8730,7 +10567,7 @@ function renderMessagesWorkspace() {
     const isActive = conv.id === activeConversationId;
     const isUnread = conv.unread;
     const isStarred = conv.starred;
-    const avatarColor = conv.sender?.avatarColor || 'purple';
+    const avatarColor = normalizeTone(conv.sender?.avatarColor || 'tone-accent');
     const avatarInitials = conv.sender?.avatarInitials || 'UM';
     const roleText = conv.category === 'students' ? 'Student' : conv.category === 'faculty' ? 'Faculty' : 'Admin';
     const isUrgent = conv.priority === 'important';
@@ -8738,7 +10575,7 @@ function renderMessagesWorkspace() {
     return `
       <div class="thread-item ${isActive ? 'active' : ''} ${isUnread ? 'unread' : ''}" data-thread-id="${conv.id}" role="option" aria-selected="${isActive}">
         <div class="thread-item-avatar-wrap">
-          <div class="avatar avatar-${avatarColor}">${avatarInitials}</div>
+          <div class="avatar ${avatarColor}">${avatarInitials}</div>
         </div>
         <div class="thread-item-content">
           <div class="thread-item-top">
@@ -8752,7 +10589,6 @@ function renderMessagesWorkspace() {
           <div class="thread-item-bottom">
             <span class="thread-item-snippet">${escapeHtml(conv.snippet || '')}</span>
             <div class="thread-item-tags">
-              <span class="thread-role-label ${conv.category}">${roleText}</span>
               ${isUrgent ? '<span class="thread-urgent-tag">Urgent</span>' : ''}
             </div>
             <button type="button" class="thread-star-toggle ${isStarred ? 'starred' : ''}" data-thread-star="${conv.id}" title="${isStarred ? 'Unstar' : 'Star'}" aria-label="Star conversation">
@@ -8850,7 +10686,7 @@ function selectConversation(convId) {
 
   if (senderAvatar) {
     senderAvatar.textContent = conv.sender?.avatarInitials || 'UM';
-    senderAvatar.className = `avatar avatar-${conv.sender?.avatarColor || 'purple'}`;
+    senderAvatar.className = `avatar ${normalizeTone(conv.sender?.avatarColor || 'tone-accent')}`;
   }
   if (senderName) senderName.textContent = conv.sender?.name || 'Unknown';
   if (senderRole) {
@@ -8949,24 +10785,24 @@ function renderThreadStream(conv) {
         authorName = `${currentActiveStudentName} (You)`;
         authorRole = 'BCA Sem 4 · Student';
         avatarInitials = currentActiveStudentName.split(' ').map(n => n[0]).join('').substring(0, 2);
-        avatarColor = 'coral';
+        avatarColor = 'tone-coral';
       } else {
         authorName = m.senderName || 'Dr. Arjun Kumar';
         authorRole = m.senderRole || 'Faculty Mentor';
         avatarInitials = 'AK';
-        avatarColor = 'purple';
+        avatarColor = 'tone-accent';
       }
     } else {
       if (isOutgoing) {
         authorName = 'Dr. Arjun Kumar (You)';
         authorRole = 'Faculty Mentor';
         avatarInitials = 'AK';
-        avatarColor = 'purple';
+        avatarColor = 'tone-accent';
       } else {
         authorName = m.senderName || conv.sender?.name || 'Sender';
         authorRole = m.senderRole || conv.sender?.role || 'University Member';
         avatarInitials = conv.sender?.avatarInitials || 'UM';
-        avatarColor = conv.sender?.avatarColor || 'coral';
+        avatarColor = normalizeTone(conv.sender?.avatarColor || 'tone-coral');
       }
     }
 
@@ -8974,7 +10810,7 @@ function renderThreadStream(conv) {
       <div class="message-bubble-card ${isOutgoing ? 'from-mentor' : 'from-external'}" id="${m.id}">
         <header class="message-bubble-header">
           <div class="message-author-group">
-            <div class="avatar avatar-${avatarColor}" style="width: 30px; height: 30px; font-size: 11px;">${avatarInitials}</div>
+            <div class="avatar ${avatarColor}" style="width: 30px; height: 30px; font-size: 11px;">${avatarInitials}</div>
             <div class="message-author-info">
               <strong>${authorName}</strong>
               <span class="message-author-role">${authorRole}</span>
@@ -9301,7 +11137,7 @@ async function handleSendMessageSubmit(e) {
       role: recRole.value || (category === 'students' ? 'Student Mentee' : category === 'faculty' ? 'Faculty Member' : 'University Staff'),
       email: recEmail.value || (category === 'students' ? 'student@university.edu' : 'colleague@university.edu'),
       avatarInitials: initials || 'UM',
-      avatarColor: category === 'faculty' ? 'purple' : category === 'administration' ? 'mint' : 'coral'
+      avatarColor: category === 'faculty' ? 'tone-accent' : category === 'administration' ? 'tone-sage' : 'tone-coral'
     },
     snippet: 'You: ' + body.substring(0, 75).replace(/\n/g, ' ') + (body.length > 75 ? '...' : ''),
     lastUpdated: 'Just now',
@@ -9435,7 +11271,7 @@ function setupRecipientAutocomplete() {
 
     menu.innerHTML = matches.slice(0, 8).map((item) => `
       <div class="autocomplete-item" data-item-id="${item.id}">
-        <div class="avatar avatar-purple" style="width: 26px; height: 26px; font-size: 10px;">
+        <div class="avatar tone-accent" style="width: 26px; height: 26px; font-size: 10px;">
           ${item.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
         </div>
         <div class="autocomplete-item-info">
@@ -9563,6 +11399,15 @@ function setupMessagesListeners() {
   const replyTextarea = document.querySelector('#replyBodyInput');
   let mentorTypingTimeout = null;
 
+  function autoResizeReplyInput(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    const maxH = 160;
+    const nextH = Math.min(el.scrollHeight, maxH);
+    el.style.height = `${Math.max(44, nextH)}px`;
+    el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
+  }
+
   if (replyForm) {
     replyForm.addEventListener('submit', (e) => {
       // Clear typing indicator on send
@@ -9574,11 +11419,16 @@ function setupMessagesListeners() {
         }).catch(() => {});
       }
       handleSendReply(e);
+      if (replyTextarea) {
+        replyTextarea.style.height = '44px';
+        replyTextarea.style.overflowY = 'hidden';
+      }
     });
   }
 
   if (replyTextarea) {
     replyTextarea.addEventListener('input', () => {
+      autoResizeReplyInput(replyTextarea);
       if (!activeConversationId) return;
 
       // Broadcast typing indicator
@@ -9785,11 +11635,196 @@ const INSIGHTS_PREDICTIVE_ROSTER = [
   }
 ];
 
+let liveInsightsRoster = null;
+let liveInsightsLoadedFor = null;
+
+function applyInsightsKpisAndChips(kpis, roster) {
+  if (kpis) {
+    const avgEl = document.querySelector('#insightsKpiAvgAttn');
+    const avgSubEl = document.querySelector('#insightsKpiAvgSub');
+    const riskPillEl = document.querySelector('#insightsKpiRiskPill');
+    const riskCountEl = document.querySelector('#insightsKpiRiskCount');
+    const riskSubEl = document.querySelector('#insightsKpiRiskSub');
+    const recEl = document.querySelector('#insightsKpiRecovered');
+
+    if (avgEl) avgEl.textContent = `${kpis.averageAttendance}%`;
+    if (avgSubEl) avgSubEl.textContent = `${kpis.aboveTargetCount} of ${kpis.totalStudents} students above 75%`;
+    if (riskPillEl) riskPillEl.textContent = `${kpis.below75Count} below 75%`;
+    if (riskCountEl) riskCountEl.textContent = `${kpis.needsCheckInCount} ${kpis.needsCheckInCount === 1 ? 'Student' : 'Students'}`;
+    if (riskSubEl) riskSubEl.textContent = `${kpis.activeFollowUpsCount} active follow-ups · ${kpis.improvingCount} improving`;
+    if (recEl) recEl.textContent = `${kpis.resolvedCount} of ${kpis.totalStudents}`;
+  }
+
+  const allBtn = document.querySelector('#insightsRosterFilterGroup [data-roster-filter="all"]');
+  const recBtn = document.querySelector('#insightsRosterFilterGroup [data-roster-filter="recovering"]');
+  if (allBtn && Array.isArray(roster)) {
+    allBtn.textContent = `All (${roster.length})`;
+  }
+  if (recBtn && Array.isArray(roster)) {
+    const recCount = roster.filter((r) => r.riskLevel === 'recovering').length;
+    recBtn.textContent = `Improving (${recCount})`;
+  }
+}
+
+let liveInsightsSubjects = [];
+let liveInsightsSubjectsSemester = 'all';
+
+function getOrderedInsightsSubjects(subjects) {
+  return [...(subjects || [])].sort((a, b) => {
+    const aIsOs = /operating systems/i.test(a.title || '') ? 0 : 1;
+    const bIsOs = /operating systems/i.test(b.title || '') ? 0 : 1;
+    return aIsOs - bIsOs;
+  });
+}
+
+function buildInsightsSubjectRowHtml(subj) {
+  const pct = Number(subj.attendancePct || 0);
+  const isWarning = pct < 80 || subj.below65Count > 0;
+  const toneClass = pct >= 85 ? 'mint' : pct >= 80 ? 'accent' : 'amber';
+  const statusNote = pct >= 90
+    ? 'Stable attendance'
+    : pct >= 80
+      ? 'Normal attendance'
+      : 'Needs attention';
+
+  const footerHtml = subj.below65Count > 0
+    ? `
+      <div class="course-warning-footer">
+        <span class="course-note alert">${subj.below65Count} student${subj.below65Count === 1 ? '' : 's'} below 65% in ${escapeHtml(subj.subtitle || subj.title)}</span>
+        <button type="button" class="btn-micro" data-action="inspect-critical">Inspect ${subj.below65Count} Student${subj.below65Count === 1 ? '' : 's'} →</button>
+      </div>
+    `
+    : `<div class="course-note">${escapeHtml(subj.subtitle || subj.code)} · ${statusNote}</div>`;
+
+  return `
+    <div class="course-stat-row${isWarning ? ' warning-row' : ''}" data-course-id="${escapeHtml(subj.id)}">
+      <div class="course-stat-meta">
+        <span class="course-name">${escapeHtml(subj.title)}</span>
+        <strong class="course-pct text-${toneClass}">${pct}%</strong>
+      </div>
+      <div class="course-bar-track">
+        <div class="course-bar-fill fill-${toneClass}" style="width: ${Math.max(0, Math.min(100, pct))}%;"></div>
+      </div>
+      ${footerHtml}
+    </div>
+  `;
+}
+
+function renderInsightsSubjectsModal() {
+  const modalListEl = document.querySelector('#insightsSubjectsModalList');
+  const modalSubEl = document.querySelector('#subjectsModalSub');
+  if (!modalListEl) return;
+
+  if (modalSubEl) {
+    modalSubEl.textContent = liveInsightsSubjectsSemester && liveInsightsSubjectsSemester !== 'all'
+      ? `Semester ${liveInsightsSubjectsSemester} live breakdown from class attendance logs`
+      : 'All semesters live breakdown from class attendance logs';
+  }
+
+  const ordered = getOrderedInsightsSubjects(liveInsightsSubjects);
+  if (ordered.length === 0) {
+    modalListEl.innerHTML = '<div class="course-note">No subject attendance logs recorded yet.</div>';
+    return;
+  }
+
+  modalListEl.innerHTML = ordered.map(buildInsightsSubjectRowHtml).join('');
+}
+
+function renderInsightsSubjects(subjects, semester) {
+  const listEl = document.querySelector('#insightsSubjectsList');
+  const subtitleEl = document.querySelector('#insightsSubjectsSubtitle');
+  const footerEl = document.querySelector('#insightsSubjectsExpandFooter');
+  const footerInfo = document.querySelector('#insightsSubjectsFooterInfo');
+  const toggleBtn = document.querySelector('#insightsSubjectsExpandToggleBtn');
+  const toggleText = document.querySelector('#insightsSubjectsExpandToggleText');
+  if (!listEl) return;
+
+  liveInsightsSubjects = Array.isArray(subjects) ? subjects : [];
+  liveInsightsSubjectsSemester = semester || 'all';
+
+  if (subtitleEl) {
+    subtitleEl.textContent = semester && semester !== 'all'
+      ? `Semester ${semester} live breakdown from class attendance logs`
+      : 'All semesters live breakdown from class attendance logs';
+  }
+
+  if (liveInsightsSubjects.length === 0) {
+    listEl.innerHTML = '<div class="course-note">No subject attendance logs recorded yet.</div>';
+    if (footerEl) footerEl.style.display = 'none';
+    return;
+  }
+
+  const orderedSubjects = getOrderedInsightsSubjects(liveInsightsSubjects);
+  const totalCount = orderedSubjects.length;
+  const visibleSubjects = orderedSubjects.slice(0, 1);
+
+  if (footerEl && toggleBtn && toggleText) {
+    if (totalCount > 1) {
+      footerEl.style.display = 'flex';
+      const remainingCount = totalCount - 1;
+      if (footerInfo) {
+        footerInfo.textContent = `Showing 1 of ${totalCount} subjects`;
+      }
+      toggleText.textContent = `Show ${remainingCount} more subject${remainingCount === 1 ? '' : 's'} (${totalCount} total)`;
+      toggleBtn.classList.remove('is-expanded');
+    } else {
+      footerEl.style.display = 'none';
+    }
+  }
+
+  listEl.innerHTML = visibleSubjects.map(buildInsightsSubjectRowHtml).join('');
+
+  // Keep open modal in sync if live SSE updates arrive while modal is open
+  const modalEl = document.querySelector('#metricModalSubjects');
+  if (modalEl && !modalEl.hidden) {
+    renderInsightsSubjectsModal();
+  }
+}
+
+function fetchLiveInsights(forceRefresh = false) {
+  const cohortSelect = document.querySelector('#insightsCohortSelect');
+  const sem = cohortSelect ? cohortSelect.value : 'all';
+  if (!forceRefresh && liveInsightsLoadedFor === sem && Array.isArray(liveInsightsRoster)) {
+    return;
+  }
+  liveInsightsLoadedFor = sem;
+  Promise.all([
+    fetch(`/api/insights?semester=${encodeURIComponent(sem)}`).then((res) => res.json()),
+    fetch(`/api/insights/subjects?semester=${encodeURIComponent(sem)}`).then((res) => res.json()).catch(() => null),
+    fetch(`/api/insights/milestone-note?semester=${encodeURIComponent(sem)}`).then((res) => res.json()).catch(() => null)
+  ])
+    .then(([data, subjectsData, milestoneData]) => {
+      if (data && data.success && Array.isArray(data.roster)) {
+        liveInsightsRoster = data.roster;
+        applyInsightsKpisAndChips(data.kpis, data.roster);
+        renderInsightsWorkspace();
+      }
+      if (subjectsData && subjectsData.success && Array.isArray(subjectsData.subjects)) {
+        renderInsightsSubjects(subjectsData.subjects, sem);
+      }
+      if (milestoneData && milestoneData.success) {
+        const sumEl = document.querySelector('#insightsMilestoneSummary');
+        const bodyEl = document.querySelector('#insightsMilestoneBody');
+        if (sumEl) {
+          sumEl.innerHTML = `<i data-lucide="sparkles"></i><strong>AI Milestone Note:</strong> ${escapeHtml(milestoneData.summary)}`;
+          refreshIcons();
+        }
+        if (bodyEl) {
+          bodyEl.textContent = milestoneData.detail || '';
+        }
+      }
+    })
+    .catch(() => {});
+}
+
 function renderInsightsWorkspace() {
   const tbody = document.querySelector('#insightsPredictiveTableBody');
   if (!tbody) return;
 
-  const filtered = INSIGHTS_PREDICTIVE_ROSTER.filter((item) => {
+  fetchLiveInsights(false);
+  const sourceRoster = Array.isArray(liveInsightsRoster) ? liveInsightsRoster : INSIGHTS_PREDICTIVE_ROSTER;
+
+  const filtered = sourceRoster.filter((item) => {
     if (currentInsightsRosterFilter === 'all') return true;
     if (currentInsightsRosterFilter === 'critical') return item.riskLevel === 'critical';
     if (currentInsightsRosterFilter === 'recovering') return item.riskLevel === 'recovering';
@@ -9798,19 +11833,19 @@ function renderInsightsWorkspace() {
 
   tbody.innerHTML = filtered.map((item) => {
     const isNegative = item.velocity < 0;
-    const velocityIcon = isNegative ? 'trending-down' : 'trending-up';
     const velocityClass = isNegative ? 'negative' : 'positive';
     const velocitySign = isNegative ? '' : '+';
     const riskLabel = item.riskLevel.charAt(0).toUpperCase() + item.riskLevel.slice(1);
+    const shortCourse = String(item.course || '').replace(/\s*·\s*Semester\s+/i, ' Sem ');
 
     return `
       <tr data-student-id="${item.id}" class="risk-row-${item.riskLevel}">
         <td>
           <div class="mentee-cell">
-            <div class="avatar avatar-sm ${item.tone}">${item.initials}</div>
+            <div class="avatar avatar-sm rp-avatar-mount ${normalizeTone(item.tone)}" data-student-id="${item.id}" data-student-name="${escapeHtml(item.name)}">${item.initials}</div>
             <div class="mentee-name-wrap">
               <strong>${item.name}</strong>
-              <small>Roll: ${item.rollNo} · ${item.course}</small>
+              <small>${item.rollNo} · ${shortCourse}</small>
             </div>
           </div>
         </td>
@@ -9818,7 +11853,6 @@ function renderInsightsWorkspace() {
           <div class="attendance-trend-cell">
             <strong class="attendance-pct-val">${item.currentPct}%</strong>
             <span class="velocity-badge ${velocityClass}">
-              <i data-lucide="${velocityIcon}"></i>
               <span>${velocitySign}${item.velocity}%</span>
             </span>
           </div>
@@ -9901,16 +11935,18 @@ function showMentyToast(message, type = 'info') {
 
   const toast = document.createElement('div');
   const icon = type === 'success' ? 'check-circle' : 'info';
-  const bgColor = type === 'success' ? '#166534' : '#232044';
+  const bgColor = type === 'success' ? 'var(--status-success)' : 'var(--accent-primary)';
+  const fgColor = 'var(--accent-foreground)';
 
   toast.style.cssText = `
     background: ${bgColor};
-    color: #ffffff;
+    color: ${fgColor};
     padding: 12px 18px;
     border-radius: 10px;
     font-size: 13px;
     font-weight: 600;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-md);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -9960,7 +11996,8 @@ function setupInsightsListeners() {
   const cohortSelect = document.querySelector('#insightsCohortSelect');
   if (cohortSelect) {
     cohortSelect.addEventListener('change', () => {
-      showMentyToast(`Loaded telemetry data for ${cohortSelect.options[cohortSelect.selectedIndex].text}`, 'info');
+      fetchLiveInsights(true);
+      showMentyToast(`Loaded progress for ${cohortSelect.options[cohortSelect.selectedIndex].text}`, 'info');
     });
   }
 
@@ -10065,10 +12102,12 @@ function setupInsightsListeners() {
     });
   }
 
-  // Lab Triage Button
-  const labTriageBtn = document.querySelector('#openLabTriageBtn');
-  if (labTriageBtn) {
-    labTriageBtn.addEventListener('click', () => {
+  // Lab Triage Button (delegated for live subject cards)
+  const subjectsListEl = document.querySelector('#insightsSubjectsList');
+  if (subjectsListEl) {
+    subjectsListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="inspect-critical"], #openLabTriageBtn');
+      if (!btn) return;
       if (filterGroup) {
         filterGroup.querySelectorAll('.roster-chip').forEach((c) => {
           c.classList.toggle('active', c.getAttribute('data-roster-filter') === 'critical');
@@ -10080,7 +12119,35 @@ function setupInsightsListeners() {
       if (rosterPanel) {
         rosterPanel.scrollIntoView({ behavior: 'smooth' });
       }
-      showMentyToast('Filtered matrix to critical conflict students.', 'info');
+      showMentyToast('Filtered check-in list to students below 65%.', 'info');
+    });
+  }
+
+  const subjectsExpandToggleBtn = document.querySelector('#insightsSubjectsExpandToggleBtn');
+  if (subjectsExpandToggleBtn) {
+    subjectsExpandToggleBtn.addEventListener('click', () => {
+      openMetricModal('subjects');
+    });
+  }
+
+  const subjectsModalListEl = document.querySelector('#insightsSubjectsModalList');
+  if (subjectsModalListEl) {
+    subjectsModalListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="inspect-critical"]');
+      if (!btn) return;
+      closeAllMetricModals();
+      if (filterGroup) {
+        filterGroup.querySelectorAll('.roster-chip').forEach((c) => {
+          c.classList.toggle('active', c.getAttribute('data-roster-filter') === 'critical');
+        });
+      }
+      currentInsightsRosterFilter = 'critical';
+      renderInsightsWorkspace();
+      const rosterPanel = document.querySelector('.predictive-roster-panel');
+      if (rosterPanel) {
+        rosterPanel.scrollIntoView({ behavior: 'smooth' });
+      }
+      showMentyToast('Filtered check-in list to students below 65%.', 'info');
     });
   }
 }
@@ -10104,23 +12171,19 @@ function setupSaaSPersonaAndRoleViews() {
   function applyRoleViewLocally(role, studentId = 'student-1') {
     const isDean = role === 'Dean of Academic Affairs' || role === 'DEAN';
     const isStudent = role === 'Student' || role === 'STUDENT';
-    const roleTitle = isDean ? 'Dean of Academic Affairs' : isStudent ? 'Student' : 'Faculty Mentor';
+    const roleTitle = isDean ? "Dean's Dashboard" : isStudent ? 'Student' : 'Dashboard';
 
     // Update global state
     currentUserRole = isDean ? 'dean' : isStudent ? 'student' : 'mentor';
-    currentActiveStudentId = studentId;
-    currentActiveStudentName = studentId === 'student-3' ? 'Ananya Sharma' : 'Meera Nair';
+    currentActiveStudentId = 'student-1';
+    currentActiveStudentName = 'Meera Nair';
     const messagesNav = document.querySelector('#navMessages');
     if (messagesNav) {
       messagesNav.dataset.route = isStudent ? '/student/messages' : '/mentor/messages';
     }
 
     if (topCrumb) {
-      topCrumb.innerHTML = `
-        <span>Apex SaaS Tenant</span>
-        <span class="crumb-separator">/</span>
-        <strong>${escapeHtml(roleTitle)}</strong>
-      `;
+      topCrumb.innerHTML = `<strong>${escapeHtml(roleTitle)}</strong>`;
     }
 
     // Update Sidebar User Profile Card
@@ -10132,12 +12195,14 @@ function setupSaaSPersonaAndRoleViews() {
     if (isStudent) {
       const mentorNav = document.querySelector('.mentor-main-nav');
       const studentNav = document.querySelector('.student-main-nav');
+      const deanNav = document.querySelector('.dean-main-nav');
       if (mentorNav) mentorNav.style.display = 'none';
       if (studentNav) studentNav.style.display = 'grid';
+      if (deanNav) deanNav.style.display = 'none';
       if (sidebar) sidebar.setAttribute('aria-label', 'Student workspace navigation');
       if (sbAvatar) {
         sbAvatar.textContent = studentId === 'student-3' ? 'AS' : 'MN';
-        sbAvatar.className = 'avatar avatar-coral';
+        sbAvatar.className = 'avatar tone-coral';
       }
       if (sbName) sbName.textContent = currentActiveStudentName;
       if (sbRole) sbRole.textContent = 'Enrolled Student · BCA Sem 4';
@@ -10145,12 +12210,14 @@ function setupSaaSPersonaAndRoleViews() {
     } else if (isDean) {
       const mentorNav = document.querySelector('.mentor-main-nav');
       const studentNav = document.querySelector('.student-main-nav');
-      if (mentorNav) mentorNav.style.display = 'grid';
+      const deanNav = document.querySelector('.dean-main-nav');
+      if (mentorNav) mentorNav.style.display = 'none';
       if (studentNav) studentNav.style.display = 'none';
+      if (deanNav) deanNav.style.display = 'grid';
       if (sidebar) sidebar.setAttribute('aria-label', 'Dean workspace navigation');
       if (sbAvatar) {
         sbAvatar.textContent = 'SJ';
-        sbAvatar.className = 'avatar avatar-mint';
+        sbAvatar.className = 'avatar tone-sage';
       }
       if (sbName) sbName.textContent = 'Dr. Sarah Jenkins';
       if (sbRole) sbRole.textContent = 'Dean of Academic Affairs';
@@ -10158,12 +12225,14 @@ function setupSaaSPersonaAndRoleViews() {
     } else {
       const mentorNav = document.querySelector('.mentor-main-nav');
       const studentNav = document.querySelector('.student-main-nav');
+      const deanNav = document.querySelector('.dean-main-nav');
       if (mentorNav) mentorNav.style.display = 'grid';
       if (studentNav) studentNav.style.display = 'none';
+      if (deanNav) deanNav.style.display = 'none';
       if (sidebar) sidebar.setAttribute('aria-label', 'Mentor workspace navigation');
       if (sbAvatar) {
         sbAvatar.textContent = 'AK';
-        sbAvatar.className = 'avatar avatar-purple';
+        sbAvatar.className = 'avatar tone-accent';
       }
       if (sbName) sbName.textContent = 'Prof. Arjun Kumar';
       if (sbRole) sbRole.textContent = 'Faculty Mentor';
@@ -10220,25 +12289,25 @@ function setupSaaSPersonaAndRoleViews() {
     const scrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     window.scrollTo({ top: 0, behavior: scrollBehavior });
   }
+  window.__mentySwitchStudentTab = switchStudentHubTab;
 
   async function switchWorkspaceView(personaEmail) {
     const isDean = personaEmail.includes('dean');
     const isStudent = personaEmail.includes('student');
-    const sId = personaEmail.includes('ananya') ? 'student-3' : 'student-1';
+    const sId = 'student-1';
     const fallbackRole = isDean ? 'Dean of Academic Affairs' : isStudent ? 'Student' : 'Faculty Mentor';
 
-    // 1. Instantly switch UI without waiting for network response
+    // 1. Instantly update local UI so the switcher feels responsive
     applyRoleViewLocally(fallbackRole, sId);
-    window.dispatchEvent(new CustomEvent('menty:persona-changed', {
-      detail: { role: fallbackRole, email: personaEmail }
-    }));
     showMentyToast(`Active workspace switched to ${fallbackRole}`, 'success');
 
-    // 2. Synchronize session state with backend
+    // 2. Synchronize session cookie with backend BEFORE dispatching route change
+    //    (prevents DashboardLayout reload from aborting the in-flight cookie switch)
     try {
       const res = await fetch(`${apiBase}/api/auth/switch-persona`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ identifier: personaEmail })
       });
       const data = await res.json();
@@ -10247,81 +12316,1013 @@ function setupSaaSPersonaAndRoleViews() {
         window.dispatchEvent(new CustomEvent('menty:persona-changed', {
           detail: data.user
         }));
+        if (data.user.role !== 'Student' && typeof syncWithServer === 'function') {
+          syncWithServer();
+        }
+        return;
       }
     } catch (err) {
       console.warn('[SaaS Switcher] Backend session sync offline, UI updated locally:', err);
     }
+
+    // Fallback dispatch if offline / non-JSON response
+    window.dispatchEvent(new CustomEvent('menty:persona-changed', {
+      detail: { role: fallbackRole, email: personaEmail }
+    }));
   }
 
-  // Dean Console Loader
-  async function loadDeanConsoleData() {
+  // ==========================================================================
+  // DEAN'S DASHBOARD — ASTRIX WORKSPACE & MULTI-LEVEL MODULAR CONTROLLER
+  // ==========================================================================
+  let currentDeanData = null;
+  let currentInterventionFilter = 'all';
+  let currentDeptSearch = '';
+  let currentDeptSort = 'name';
+  let currentChartRange = 'semester';
+  let currentFeedFilter = 'all';
+  let activeDeanPage = 'home'; // 'home' | 'overview' | 'analytics' | 'departments' | 'interventions' | 'activity'
+  let deanPipelineZoom = 1;
+
+  const DEAN_MODULES_META = {
+    calendar: { id: 'calendar', domId: 'deanModCalendar', title: 'Calendar & Reminders', icon: 'calendar' },
+    analytics: { id: 'analytics', domId: 'deanModAnalytics', title: 'Performance Analytics', icon: 'line-chart' },
+    departments: { id: 'departments', domId: 'deanModDepartments', title: 'Department Management', icon: 'building-2' },
+    interventions: { id: 'interventions', domId: 'deanModInterventions', title: 'Student Intervention Centre', icon: 'shield-alert' },
+    activity: { id: 'activity', domId: 'deanModActivity', title: 'Activity Feed & Form 4B Seals', icon: 'stamp' }
+  };
+
+  function getPinnedDeanModules() {
     try {
-      const res = await fetch(`${apiBase}/api/dean/overview`);
-      const data = await res.json();
-      if (!data.success) return;
-
-      const m = data.metrics || {};
-      const enrolledEl = document.querySelector('#deanTotalEnrolled');
-      const compEl = document.querySelector('#deanComplianceRate');
-      const debarEl = document.querySelector('#deanDebarmentLiability');
-      const revEl = document.querySelector('#deanFeePipeline');
-
-      if (enrolledEl) enrolledEl.textContent = m.totalEnrolled || '333';
-      if (compEl) compEl.textContent = m.statutoryComplianceRate || '87%';
-      if (debarEl) debarEl.textContent = m.debarmentLiabilityCount || '0';
-      if (revEl) revEl.textContent = `INR ${(m.totalPendingRevenueINR || 0).toLocaleString()}`;
-
-      // Populate Departments Heatmap Table
-      const tableBody = document.querySelector('#deanDeptTableBody');
-      if (tableBody && data.departmentsSummary) {
-        tableBody.innerHTML = data.departmentsSummary.map(d => `
-          <tr style="border-bottom: 1px solid #f1f5f9;">
-            <td style="padding: 10px 12px;"><strong>${d.name}</strong> <small style="color: #64748b;">(${d.code})</small></td>
-            <td style="padding: 10px 12px; color: #475569;">${d.facultyCount} Faculty</td>
-            <td style="padding: 10px 12px; font-weight: 600; color: #0f766e;">${d.averageAttendance}</td>
-            <td style="padding: 10px 12px;">
-              <span class="badge ${parseInt(d.complianceRate) >= 80 ? 'badge-ok' : 'badge-warn'}">${d.complianceRate}</span>
-            </td>
-            <td style="padding: 10px 12px;">
-              <span style="color: #ef4444; font-weight: 600;">${d.riskCount} Students</span>
-            </td>
-          </tr>
-        `).join('');
-      }
-
-      // Populate Endorsement Queue
-      const queueWrap = document.querySelector('#deanApprovalQueueWrap');
-      if (queueWrap) {
-        const queue = data.deanApprovalQueue || [];
-        if (queue.length === 0) {
-          queueWrap.innerHTML = `<p class="subtle" style="font-size: 13px; text-align: center; padding: 20px;">Zero pending Form 4B condonations in the queue.</p>`;
-        } else {
-          queueWrap.innerHTML = queue.map(q => `
-            <div class="dean-approval-card">
-              <div class="dean-approval-meta">
-                <strong>${escapeHtml(q.name)} <span style="font-size: 11px; font-weight: 400; color: #64748b;">(${q.rollNo})</span></strong>
-                <p>Attendance: <strong style="color: #ea580c;">${q.attendance}</strong> · Shortfall: <strong>${q.shortfall}</strong> · Lab Deficits: <strong>${q.missedLabs}</strong></p>
-                <small style="color: #0f766e; font-size: 11px;">Fee: ${q.form4bFee} · Status: ${q.condonationStatus}</small>
-              </div>
-              <button class="dean-sign-btn" data-sign-student="${q.studentId}">
-                <i data-lucide="stamp" style="width: 14px; height: 14px;"></i>
-                <span>Seal & Approve</span>
-              </button>
-            </div>
-          `).join('');
-
-          queueWrap.querySelectorAll('[data-sign-student]').forEach(btn => {
-            btn.addEventListener('click', async () => {
-              const sId = btn.getAttribute('data-sign-student');
-              await approveCondonationBulk([sId]);
-            });
-          });
+      const raw = localStorage.getItem('menty_dean_pinned_modules');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((id) => Boolean(DEAN_MODULES_META[id]));
         }
       }
+    } catch (e) {}
+    return [];
+  }
 
-      refreshIcons();
+  function savePinnedDeanModules(list) {
+    try {
+      localStorage.setItem('menty_dean_pinned_modules', JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  let pinnedDeanModules = getPinnedDeanModules();
+
+  function setDeanActivePage(page) {
+    if (page !== 'home' && !DEAN_MODULES_META[page]) page = 'home';
+    activeDeanPage = page;
+
+    // Ensure #dean-console is visible and sibling views (Calendar, Messages, Insights, Mentor, Student) are hidden
+    ['#calendar-view', '#messages-view', '#insights-view', '#dashboard', '#student-portal'].forEach((sel) => {
+      const node = document.querySelector(sel);
+      if (node) {
+        node.style.display = 'none';
+        node.hidden = true;
+      }
+    });
+    const deanConsole = document.querySelector('#dean-console');
+    if (deanConsole) {
+      deanConsole.hidden = false;
+      deanConsole.style.display = 'block';
+    }
+
+    // Close security settings modal if open and sync URL back to /dean
+    const secModal = document.querySelector('#securityGovernanceModal');
+    if (secModal && !secModal.hidden) {
+      secModal.hidden = true;
+    }
+    if (window.location.pathname !== '/dean') {
+      window.history.replaceState({}, '', '/dean');
+    }
+
+    // Update topbar crumb text for MentyBreadcrumb
+    const crumbEl = document.querySelector('.topbar-left > .crumb');
+    if (crumbEl) {
+      crumbEl.textContent = page === 'home' ? "Dean's Dashboard" : (DEAN_MODULES_META[page]?.title || "Dean's Dashboard");
+    }
+
+    // Update sidebar active state
+    document.querySelectorAll('.dean-main-nav .nav-item').forEach((item) => {
+      item.classList.toggle('active', item.getAttribute('data-dean-page') === page);
+    });
+
+    renderDeanWorkspaceLayout();
+  }
+
+  function pinDeanModule(moduleId, switchToHome = true) {
+    if (!DEAN_MODULES_META[moduleId]) return;
+    if (!pinnedDeanModules.includes(moduleId)) {
+      pinnedDeanModules.push(moduleId);
+      savePinnedDeanModules(pinnedDeanModules);
+      showMentyToast(`Added "${DEAN_MODULES_META[moduleId].title}" to Multi-Level Dashboard`, 'success');
+    } else {
+      showMentyToast(`"${DEAN_MODULES_META[moduleId].title}" is already on your Dashboard`, 'info');
+    }
+    if (switchToHome) {
+      setDeanActivePage('home');
+    } else {
+      renderDeanWorkspaceLayout();
+    }
+  }
+
+  function unpinDeanModule(moduleId) {
+    pinnedDeanModules = pinnedDeanModules.filter((id) => id !== moduleId);
+    savePinnedDeanModules(pinnedDeanModules);
+    renderDeanWorkspaceLayout();
+  }
+
+  function reorderDeanPinnedModule(fromId, toId) {
+    if (!fromId || !toId || fromId === toId) return;
+    const fromIdx = pinnedDeanModules.indexOf(fromId);
+    const toIdx = pinnedDeanModules.indexOf(toId);
+    if (fromIdx === -1 || toIdx === -1) return;
+    const next = [...pinnedDeanModules];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    pinnedDeanModules = next;
+    savePinnedDeanModules(pinnedDeanModules);
+    renderDeanWorkspaceLayout();
+  }
+
+  function updateDeanSidebarBadges() {
+    const countBadge = document.querySelector('#deanCanvasCountBadge');
+    if (countBadge) {
+      countBadge.textContent = String(pinnedDeanModules.length);
+      countBadge.style.display = pinnedDeanModules.length > 0 ? 'inline-flex' : 'none';
+    }
+    document.querySelectorAll('.dean-nav-pin-btn').forEach((btn) => {
+      const mId = btn.getAttribute('data-pin-module');
+      const isPinned = pinnedDeanModules.includes(mId);
+      btn.classList.toggle('pinned', isPinned);
+      btn.setAttribute('title', isPinned ? 'Pinned on Dashboard (click to remove)' : 'Pin to Dashboard Canvas');
+      btn.innerHTML = `<i data-lucide="${isPinned ? 'check' : 'plus'}"></i>`;
+    });
+  }
+
+  function renderDeanWorkspaceLayout() {
+    const homeEl = document.querySelector('#deanAstrixHome');
+    const singleHost = document.querySelector('#deanSinglePageHost');
+    const singleMount = document.querySelector('#deanSinglePageMount');
+    const singleTitle = document.querySelector('#deanSinglePageTitle');
+    const singlePinBtn = document.querySelector('#deanSinglePagePinBtn');
+    const canvasDropzone = document.querySelector('#deanCanvasDropzone');
+    const canvasStack = document.querySelector('#deanCanvasStack');
+    const vault = document.querySelector('#deanModuleVault');
+
+    if (!homeEl || !singleHost || !vault) return;
+
+    // 1. Park all modules safely in vault before remounting (preserves DOM + event listeners)
+    Object.values(DEAN_MODULES_META).forEach((meta) => {
+      const el = document.getElementById(meta.domId);
+      if (el && el.parentElement !== vault) {
+        vault.appendChild(el);
+      }
+    });
+
+    if (activeDeanPage === 'home') {
+      homeEl.hidden = false;
+      homeEl.style.display = 'flex';
+      singleHost.hidden = true;
+      singleHost.style.display = 'none';
+
+      if (canvasStack) canvasStack.innerHTML = '';
+      if (canvasDropzone) {
+        canvasDropzone.style.display = pinnedDeanModules.length > 0 ? 'flex' : 'none';
+      }
+
+      // Mount each pinned module into its own Multi-Level Stack Card
+      pinnedDeanModules.forEach((modId, idx) => {
+        const meta = DEAN_MODULES_META[modId];
+        const modEl = meta ? document.getElementById(meta.domId) : null;
+        if (!meta || !modEl || !canvasStack) return;
+
+        const levelCard = document.createElement('section');
+        levelCard.className = 'dean-stacked-level';
+        levelCard.setAttribute('data-stacked-module', modId);
+        levelCard.setAttribute('draggable', 'true');
+
+        levelCard.innerHTML = `
+          <div class="dean-stacked-header">
+            <div class="dean-stacked-title-group">
+              <span class="dean-drag-handle" title="Drag to reorder level"><i data-lucide="grip-vertical"></i></span>
+              <span class="dean-level-num">LEVEL ${idx + 1}</span>
+              <i data-lucide="${meta.icon}" class="dean-level-icon"></i>
+              <h3 class="dean-stacked-title">${escapeHtml(meta.title)}</h3>
+            </div>
+            <div class="dean-stacked-controls">
+              <button type="button" class="dean-level-btn" data-level-open="${modId}" title="Open dedicated page">
+                <i data-lucide="maximize-2"></i>
+                <span>Full Page</span>
+              </button>
+              <button type="button" class="dean-level-btn" data-level-collapse="${modId}" title="Collapse or expand">
+                <i data-lucide="chevron-up"></i>
+              </button>
+              <button type="button" class="dean-level-btn danger" data-level-remove="${modId}" title="Remove from Dashboard">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+          </div>
+          <div class="dean-stacked-body"></div>
+        `;
+
+        levelCard.querySelector('.dean-stacked-body').appendChild(modEl);
+        canvasStack.appendChild(levelCard);
+
+        // Bind card controls
+        levelCard.querySelector(`[data-level-open="${modId}"]`).addEventListener('click', () => {
+          setDeanActivePage(modId);
+        });
+        levelCard.querySelector(`[data-level-collapse="${modId}"]`).addEventListener('click', (e) => {
+          const isCollapsed = levelCard.classList.toggle('is-collapsed');
+          const icon = e.currentTarget.querySelector('i');
+          if (icon) icon.setAttribute('data-lucide', isCollapsed ? 'chevron-down' : 'chevron-up');
+          refreshIcons();
+        });
+        levelCard.querySelector(`[data-level-remove="${modId}"]`).addEventListener('click', () => {
+          unpinDeanModule(modId);
+        });
+
+        // Reorder drag handlers
+        levelCard.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/dean-reorder', modId);
+          levelCard.classList.add('is-reordering');
+        });
+        levelCard.addEventListener('dragend', () => {
+          levelCard.classList.remove('is-reordering');
+        });
+        levelCard.addEventListener('dragover', (e) => {
+          if (e.dataTransfer.types.includes('text/dean-reorder')) {
+            e.preventDefault();
+            levelCard.classList.add('drag-over');
+          }
+        });
+        levelCard.addEventListener('dragleave', () => {
+          levelCard.classList.remove('drag-over');
+        });
+        levelCard.addEventListener('drop', (e) => {
+          const fromId = e.dataTransfer.getData('text/dean-reorder');
+          levelCard.classList.remove('drag-over');
+          if (fromId) {
+            e.preventDefault();
+            e.stopPropagation();
+            reorderDeanPinnedModule(fromId, modId);
+          }
+        });
+      });
+    } else {
+      const meta = DEAN_MODULES_META[activeDeanPage];
+      const modEl = meta ? document.getElementById(meta.domId) : null;
+      homeEl.hidden = true;
+      homeEl.style.display = 'none';
+      singleHost.hidden = false;
+      singleHost.style.display = 'flex';
+
+      if (singleTitle && meta) singleTitle.textContent = meta.title;
+      if (singleMount && modEl) {
+        singleMount.innerHTML = '';
+        singleMount.appendChild(modEl);
+      }
+      if (singlePinBtn && meta) {
+        const isPinned = pinnedDeanModules.includes(meta.id);
+        singlePinBtn.innerHTML = isPinned
+          ? `<i data-lucide="check"></i><span>Pinned on Dashboard</span>`
+          : `<i data-lucide="pin"></i><span>Pin to Dashboard</span>`;
+        singlePinBtn.classList.toggle('is-pinned', isPinned);
+      }
+    }
+
+    updateDeanSidebarBadges();
+    refreshIcons();
+  }
+
+  function renderDeanAstrixHome(data) {
+    const ov = data.overview || {};
+    const analytics = data.analytics || {};
+    const ma = analytics.mentorshipActivity || {};
+    const interventions = data.interventions || [];
+    const queue = data.deanApprovalQueue || [];
+
+    const totalStudents = ov.totalStudents?.value ?? 32;
+    const engagementRate = ov.mentorshipEngagementRate?.value ?? '75%';
+    const attentionCount = ov.studentsRequiringAttention?.value ?? interventions.length;
+    const sealsCount = queue.length;
+
+    const elStudents = document.querySelector('#astrixMetricStudents');
+    const elEngagement = document.querySelector('#astrixMetricEngagement');
+    const elAttention = document.querySelector('#astrixMetricAttention');
+    const elSeals = document.querySelector('#astrixMetricSeals');
+
+    if (elStudents) elStudents.textContent = totalStudents;
+    if (elEngagement) elEngagement.textContent = engagementRate;
+    if (elAttention) elAttention.textContent = attentionCount;
+    if (elSeals) elSeals.textContent = sealsCount;
+
+    // Populate Astrix Pipeline Stage Nodes
+    const elCohort = document.querySelector('#pipeNodeCohort');
+    const elFlagged = document.querySelector('#pipeNodeFlagged');
+    const elMeetings = document.querySelector('#pipeNodeMeetings');
+    const elQueue = document.querySelector('#pipeNodeQueue');
+    const elCompliant = document.querySelector('#pipeNodeCompliant');
+
+    const compliantCount = Math.max(0, Number(totalStudents) - Number(attentionCount));
+    if (elCohort) elCohort.textContent = `${totalStudents} students`;
+    if (elFlagged) elFlagged.textContent = `${attentionCount} cases`;
+    if (elMeetings) elMeetings.textContent = `${ma.total || 0} sessions`;
+    if (elQueue) elQueue.textContent = `${sealsCount} pending`;
+    if (elCompliant) elCompliant.textContent = `${compliantCount} cleared`;
+
+    // Populate Live Compliance Stream (Top 5 active cases in Astrix table style)
+    const streamBody = document.querySelector('#deanAstrixStreamBody');
+    if (streamBody) {
+      const topRows = interventions.slice(0, 5);
+      if (topRows.length === 0) {
+        streamBody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 28px; color: var(--text-tertiary);">
+              All monitored students are currently compliant with statutory requirements.
+            </td>
+          </tr>
+        `;
+      } else {
+        streamBody.innerHTML = topRows.map((row) => {
+          const statusKey = row.followUpStatus === 'resolved'
+            ? 'approved'
+            : 'needs-review';
+          const statusLabel = statusKey === 'approved'
+            ? 'Resolved'
+            : 'Needs Review';
+          const statusIcon = statusKey === 'approved'
+            ? 'check-circle-2'
+            : 'alert-circle';
+
+          return `
+            <tr class="astrix-stream-row" data-open-student="${row.id}">
+              <td>
+                <div class="astrix-cell-primary">
+                  <strong>${escapeHtml(row.name)}</strong>
+                  <span>${escapeHtml(row.reason)}</span>
+                </div>
+              </td>
+              <td class="astrix-mono">${escapeHtml(row.rollNo)}</td>
+              <td class="astrix-tabular"><strong>${escapeHtml(row.attendance)}</strong></td>
+              <td>
+                <span class="astrix-status-pill ${statusKey}">
+                  <i data-lucide="${statusIcon}"></i>
+                  <span>${statusLabel}</span>
+                </span>
+              </td>
+              <td class="astrix-muted">${escapeHtml(row.department)} · ${escapeHtml(row.assignedMentor)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        streamBody.querySelectorAll('[data-open-student]').forEach((tr) => {
+          tr.addEventListener('click', () => {
+            navigateToStudentProfile(tr.getAttribute('data-open-student'));
+          });
+        });
+      }
+    }
+  }
+
+  async function loadDeanConsoleData() {
+    try {
+      const refreshBtn = document.querySelector('#deanRefreshBtn');
+      if (refreshBtn) refreshBtn.classList.add('loading');
+
+      const res = await fetch(`${apiBase}/api/dean/overview`);
+      const data = await res.json();
+      if (refreshBtn) refreshBtn.classList.remove('loading');
+      if (!data || !data.success) return;
+
+      currentDeanData = data;
+
+      // Update Header & Sync Badge
+      const syncEl = document.querySelector('#deanLastSyncTime');
+      if (syncEl) syncEl.textContent = `Telemetry Live · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+      // 0. Render Astrix Default Dashboard Home
+      renderDeanAstrixHome(data);
+
+      // 1. Render Institutional Overview KPI Cards
+      renderDeanOverviewKPIs(data.overview || {});
+
+      // 2. Render Institutional Performance Analytics
+      renderDeanAnalytics(data.analytics || {});
+
+      // 3. Render Department Management Table
+      renderDeanDepartmentsTable(data.departments || []);
+
+      // 4. Render Student Intervention Centre
+      renderDeanInterventionsTable(data.interventions || []);
+
+      // 5. Render Institutional Activity Feed & Condonation Queue
+      renderDeanActivityFeed(data.activityFeed || []);
+      renderDeanCondonationQueue(data.deanApprovalQueue || []);
+
+      // 6. Mount active page or multi-level canvas
+      renderDeanWorkspaceLayout();
     } catch (err) {
       console.warn('[Dean Console] Failed to load data:', err);
+      showMentyToast('Could not synchronize Dean telemetry. Retrying...', 'error');
+    }
+  }
+
+  // 1. Render Institutional Overview KPIs
+  function renderDeanOverviewKPIs(overview) {
+    const kpis = [
+      { id: 'TotalStudents', data: overview.totalStudents },
+      { id: 'ActiveMentors', data: overview.activeMentors },
+      { id: 'TotalDepartments', data: overview.totalDepartments },
+      { id: 'StudentsAttention', data: overview.studentsRequiringAttention },
+      { id: 'CompletedFollowUps', data: overview.completedFollowUps },
+      { id: 'EngagementRate', data: overview.mentorshipEngagementRate }
+    ];
+
+    kpis.forEach(({ id, data }) => {
+      if (!data) return;
+      const valEl = document.querySelector(`#kpi${id}`);
+      const indEl = document.querySelector(`#kpi${id}Indicator`);
+      const lblEl = document.querySelector(`#kpi${id}Label`);
+
+      if (valEl) valEl.textContent = data.value !== undefined ? data.value : '--';
+      if (indEl && data.comparison) {
+        indEl.textContent = data.comparison;
+        indEl.className = `dean-indicator ${data.indicator || 'neutral'}`;
+      }
+      if (lblEl && data.label) {
+        lblEl.textContent = data.label;
+      }
+    });
+  }
+
+  // 2. Render Institutional Performance Analytics
+  function renderDeanAnalytics(analytics) {
+    // A. Student Engagement Trend Line Chart (SVG)
+    const trendWrap = document.querySelector('#deanEngagementTrendChart');
+    if (trendWrap && analytics.engagementTrend) {
+      const points = currentChartRange === 'recent' 
+        ? analytics.engagementTrend.slice(-3) 
+        : analytics.engagementTrend;
+
+      if (!points.length) {
+        trendWrap.innerHTML = '<div class="dean-empty-state">No engagement trend telemetry recorded yet.</div>';
+      } else {
+        const width = 480;
+        const height = 180;
+        const padding = { top: 20, right: 30, bottom: 35, left: 40 };
+        const chartW = width - padding.left - padding.right;
+        const chartH = height - padding.top - padding.bottom;
+
+        const maxVal = 100;
+        const minVal = 50;
+
+        const getX = (i) => padding.left + (i / Math.max(1, points.length - 1)) * chartW;
+        const getY = (v) => padding.top + chartH - ((v - minVal) / (maxVal - minVal)) * chartH;
+
+        // Path for line
+        const pathCoords = points.map((p, i) => `${getX(i)},${getY(p.rate)}`).join(' L ');
+        const areaCoords = `${getX(0)},${getY(minVal)} L ${pathCoords} L ${getX(points.length - 1)},${getY(minVal)} Z`;
+
+        // Y-axis 75% cutoff threshold line
+        const cutoffY = getY(75);
+
+        trendWrap.innerHTML = `
+          <svg viewBox="0 0 ${width} ${height}" class="dean-svg-chart" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--text-primary)" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="var(--text-primary)" stop-opacity="0.0"/>
+              </linearGradient>
+            </defs>
+            <!-- 75% Cutoff Reference Line -->
+            <line x1="${padding.left}" y1="${cutoffY}" x2="${width - padding.right}" y2="${cutoffY}" stroke="var(--border-primary)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <text x="${width - padding.right}" y="${cutoffY - 5}" text-anchor="end" fill="var(--text-tertiary)" font-size="10">75% Cutoff</text>
+            
+            <!-- Shaded Area -->
+            <path d="M ${areaCoords}" fill="url(#trendGrad)" />
+            <!-- Line Path -->
+            <path d="M ${pathCoords}" fill="none" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            
+            <!-- Nodes & Points -->
+            ${points.map((p, i) => `
+              <g class="dean-chart-point" tabindex="0">
+                <circle cx="${getX(i)}" cy="${getY(p.rate)}" r="4.5" fill="var(--card-background)" stroke="var(--text-primary)" stroke-width="2.2" />
+                <title>${p.label}: ${p.rate}% attendance (${p.studentCount} students)</title>
+                <text x="${getX(i)}" y="${height - 10}" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-weight="500">${p.period}</text>
+                <text x="${getX(i)}" y="${getY(p.rate) - 8}" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="600">${p.rate}%</text>
+              </g>
+            `).join('')}
+          </svg>
+        `;
+      }
+    }
+
+    // B. Department Performance Comparison (Horizontal Bars)
+    const deptCompWrap = document.querySelector('#deanDeptCompBars');
+    if (deptCompWrap && analytics.departmentPerformance) {
+      deptCompWrap.innerHTML = analytics.departmentPerformance.map(d => `
+        <div class="dean-comp-row">
+          <div class="dean-comp-meta">
+            <span class="dean-comp-dept">${escapeHtml(d.code)}</span>
+            <span class="dean-comp-vals">
+              <strong style="color: var(--text-primary);">${d.averageAttendance}%</strong> attn · 
+              <strong style="color: var(--text-secondary);">${d.followUpCompletionRate}%</strong> follow-up
+            </span>
+          </div>
+          <div class="dean-double-bar-track">
+            <div class="dean-bar-fill tone-accent" style="width: ${d.averageAttendance}%;" title="Average Attendance: ${d.averageAttendance}%"></div>
+            <div class="dean-bar-fill tone-sage" style="width: ${d.followUpCompletionRate}%;" title="Follow-up Completion: ${d.followUpCompletionRate}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // C. Mentorship Activity (Metrics & Ratio visualization)
+    const mentorActWrap = document.querySelector('#deanMentorshipMetrics');
+    const totalCountEl = document.querySelector('#deanMeetingsTotalCount');
+    if (mentorActWrap && analytics.mentorshipActivity) {
+      const ma = analytics.mentorshipActivity;
+      if (totalCountEl) totalCountEl.textContent = `${ma.total} Total Sessions`;
+
+      const compPct = ma.total ? Math.round((ma.completed / ma.total) * 100) : 0;
+      const schedPct = ma.total ? Math.round((ma.scheduled / ma.total) * 100) : 0;
+      const overPct = ma.total ? Math.round((ma.overdue / ma.total) * 100) : 0;
+
+      mentorActWrap.innerHTML = `
+        <div class="dean-activity-bar-stack">
+          <div class="dean-bar-seg tone-sage" style="width: ${compPct}%;" title="Completed: ${ma.completed} (${compPct}%)"></div>
+          <div class="dean-bar-seg tone-amber" style="width: ${schedPct}%;" title="Scheduled: ${ma.scheduled} (${schedPct}%)"></div>
+          <div class="dean-bar-seg tone-coral" style="width: ${overPct}%;" title="Overdue: ${ma.overdue} (${overPct}%)"></div>
+        </div>
+        <div class="dean-stat-callouts">
+          <div class="dean-callout-card">
+            <span class="dean-callout-dot tone-sage"></span>
+            <div>
+              <strong>${ma.completed}</strong>
+              <small>Completed (${compPct}%)</small>
+            </div>
+          </div>
+          <div class="dean-callout-card">
+            <span class="dean-callout-dot tone-amber"></span>
+            <div>
+              <strong>${ma.scheduled}</strong>
+              <small>Scheduled (${schedPct}%)</small>
+            </div>
+          </div>
+          <div class="dean-callout-card">
+            <span class="dean-callout-dot tone-coral"></span>
+            <div>
+              <strong>${ma.overdue}</strong>
+              <small>Overdue (${overPct}%)</small>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // D. Student Intervention Distribution
+    const distWrap = document.querySelector('#deanInterventionBars');
+    if (distWrap && analytics.interventionDistribution) {
+      let dist = analytics.interventionDistribution.map((x) => ({ ...x }));
+      const totalDist = dist.reduce((sum, x) => sum + Number(x.count || 0), 0);
+      const liveInterventions = currentDeanData?.interventions || [];
+      if (totalDist === 0 && liveInterventions.length > 0) {
+        const countsByDept = {};
+        liveInterventions.forEach((row) => {
+          const dept = String(row.department || '').trim();
+          if (dept) countsByDept[dept] = (countsByDept[dept] || 0) + 1;
+        });
+        dist = dist.map((item) => ({
+          ...item,
+          count: countsByDept[item.department] || 0
+        }));
+      }
+      const maxCount = Math.max(1, ...dist.map(x => x.count));
+
+      distWrap.innerHTML = dist.map(item => `
+        <div class="dean-dist-row">
+          <div class="dean-dist-meta">
+            <span class="dean-dist-label">${escapeHtml(item.department)}</span>
+            <span class="dean-dist-val">${item.count} ${item.count === 1 ? 'student' : 'students'}</span>
+          </div>
+          <div class="dean-dist-track">
+            <div class="dean-dist-fill" style="width: ${(item.count / maxCount) * 100}%;"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // 3. Render Department Management Overview Table
+  function renderDeanDepartmentsTable(departments) {
+    const tbody = document.querySelector('#deanDepartmentsTableBody');
+    if (!tbody) return;
+
+    let list = [...departments];
+
+    // Filter by search
+    if (currentDeptSearch.trim()) {
+      const q = currentDeptSearch.trim().toLowerCase();
+      list = list.filter(d => 
+        d.name.toLowerCase().includes(q) || 
+        d.code.toLowerCase().includes(q) || 
+        (d.leadMentor && d.leadMentor.toLowerCase().includes(q))
+      );
+    }
+
+    // Sort
+    list.sort((a, b) => {
+      if (currentDeptSort === 'name') return a.name.localeCompare(b.name);
+      if (currentDeptSort === 'attendance') return b.averageAttendance - a.averageAttendance;
+      if (currentDeptSort === 'risk') return b.studentsRequiringAttention - a.studentsRequiringAttention;
+      if (currentDeptSort === 'completion') return b.followUpCompletionRate - a.followUpCompletionRate;
+      return 0;
+    });
+
+    if (list.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="dean-table-empty">
+            <i data-lucide="search-x"></i>
+            <p>No departments matched your search query "${escapeHtml(currentDeptSearch)}".</p>
+          </td>
+        </tr>
+      `;
+      refreshIcons();
+      return;
+    }
+
+    // Cross-check live interventions so At-Risk count stays consistent with Intervention Centre
+    const liveInterventions = currentDeanData?.interventions || [];
+    const liveRiskByDept = {};
+    liveInterventions.forEach((row) => {
+      if (row.followUpStatus === 'resolved') return;
+      const key = String(row.department || '').trim().toLowerCase();
+      if (key) liveRiskByDept[key] = (liveRiskByDept[key] || 0) + 1;
+    });
+
+    tbody.innerHTML = list.map(d => {
+      const liveRisk = liveRiskByDept[String(d.name || '').trim().toLowerCase()] || 0;
+      const atRiskCount = Math.max(Number(d.studentsRequiringAttention || 0), liveRisk);
+      return `
+        <tr class="dean-clickable-row" data-dept-code="${d.code}">
+          <td>
+            <div class="dean-dept-cell">
+              <strong>${escapeHtml(d.name)}</strong>
+              <span class="dean-sub-tag">${escapeHtml(d.code)} · ${escapeHtml(d.leadMentor)}</span>
+            </div>
+          </td>
+          <td>
+            <div class="dean-dept-stat-pair">
+              <strong>${d.totalStudents} enrolled</strong>
+              <small>${d.activeMentorships} active</small>
+            </div>
+          </td>
+          <td><span class="dean-dept-num">${d.facultyCount} faculty</span></td>
+          <td>
+            <span class="dean-risk-badge ${atRiskCount > 0 ? 'alert' : 'clean'}">
+              <span class="dean-prio-dot" aria-hidden="true"></span>
+              <span>${atRiskCount} at-risk</span>
+            </span>
+          </td>
+          <td>
+            <div class="dean-progress-stack">
+              <div class="dean-progress-cell">
+                <span>${d.followUpCompletionRate}%</span>
+                <div class="dean-mini-track">
+                  <div class="dean-mini-fill" style="width: ${d.followUpCompletionRate}%;"></div>
+                </div>
+              </div>
+              <small class="dean-dept-last">${escapeHtml(d.lastActivity)}</small>
+            </div>
+          </td>
+          <td style="text-align: right;">
+            <button type="button" class="dean-view-btn" data-open-dept="${d.code}">
+              <span>View Dossier</span>
+              <i data-lucide="arrow-up-right"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // Attach row click listeners for detailed department view
+    tbody.querySelectorAll('[data-open-dept]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const code = btn.getAttribute('data-open-dept');
+        openDepartmentDetailModal(code);
+      });
+    });
+
+    tbody.querySelectorAll('tr[data-dept-code]').forEach(row => {
+      row.addEventListener('click', () => {
+        const code = row.getAttribute('data-dept-code');
+        openDepartmentDetailModal(code);
+      });
+    });
+
+    refreshIcons();
+  }
+
+  // 4. Render Student Intervention Centre Table
+  function renderDeanInterventionsTable(interventions) {
+    const tbody = document.querySelector('#deanInterventionsTableBody');
+    if (!tbody) return;
+
+    // Update filter counts
+    const countAll = interventions.length;
+    const countHigh = interventions.filter(i => i.priority === 'high').length;
+    const countPending = interventions.filter(i => i.followUpStatus === 'pending').length;
+    const countOverdue = interventions.filter(i => i.meetingStatus === 'overdue').length;
+    const countResolved = interventions.filter(i => i.followUpStatus === 'resolved').length;
+
+    const elAll = document.querySelector('#countAllInterventions');
+    const elHigh = document.querySelector('#countHighInterventions');
+    const elPending = document.querySelector('#countPendingInterventions');
+    const elOverdue = document.querySelector('#countOverdueInterventions');
+    const elResolved = document.querySelector('#countResolvedInterventions');
+
+    if (elAll) elAll.textContent = countAll;
+    if (elHigh) elHigh.textContent = countHigh;
+    if (elPending) elPending.textContent = countPending;
+    if (elOverdue) elOverdue.textContent = countOverdue;
+    if (elResolved) elResolved.textContent = countResolved;
+
+    let filtered = [...interventions];
+    if (currentInterventionFilter === 'high') {
+      filtered = filtered.filter(i => i.priority === 'high');
+    } else if (currentInterventionFilter === 'pending') {
+      filtered = filtered.filter(i => i.followUpStatus === 'pending');
+    } else if (currentInterventionFilter === 'overdue') {
+      filtered = filtered.filter(i => i.meetingStatus === 'overdue');
+    } else if (currentInterventionFilter === 'resolved') {
+      filtered = filtered.filter(i => i.followUpStatus === 'resolved');
+    }
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="dean-table-empty">
+            <i data-lucide="check-check"></i>
+            <p>No student cases currently match the "${currentInterventionFilter}" filter.</p>
+          </td>
+        </tr>
+      `;
+      refreshIcons();
+      return;
+    }
+
+    const formatFollowUp = (raw) => {
+      const s = String(raw || '').replace(/_/g, ' ').trim().toLowerCase();
+      return s ? s.replace(/\b\w/g, (c) => c.toUpperCase()) : 'Needs Review';
+    };
+
+    const formatTag = (raw) => {
+      const s = String(raw || '').trim().toLowerCase();
+      return s ? s.replace(/\b\w/g, (c) => c.toUpperCase()) : 'General';
+    };
+
+    tbody.innerHTML = filtered.map(item => {
+      const attNum = parseInt(item.attendance, 10);
+      const attColor = attNum < 65 ? 'var(--status-danger)' : attNum < 75 ? 'var(--status-warning)' : 'var(--text-primary)';
+      const prioLabel = item.priority === 'high' ? 'High' : item.priority === 'medium' ? 'Medium' : 'Normal';
+      return `
+      <tr class="dean-clickable-row" data-open-student="${item.id}">
+        <td>
+          <div class="dean-student-cell">
+            <div class="dean-iv-avatar" aria-hidden="true">${escapeHtml(item.initials)}</div>
+            <div class="dean-iv-student-meta">
+              <strong>${escapeHtml(item.name)}</strong>
+              <small>${escapeHtml(item.rollNo)} · ${escapeHtml(item.department)}</small>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="dean-iv-mentor-meta">
+            <strong>${escapeHtml(item.assignedMentor)}</strong>
+            <small>${escapeHtml(item.lastMeetingDate)}</small>
+          </div>
+        </td>
+        <td>
+          <div class="dean-reason-cell">
+            <span class="dean-tag-pill ${escapeHtml(String(item.tag || '').toLowerCase())}">${escapeHtml(formatTag(item.tag))}</span>
+            <span class="dean-reason-text">${escapeHtml(item.reason)}</span>
+          </div>
+        </td>
+        <td>
+          <strong class="dean-iv-attendance" style="color: ${attColor};">${escapeHtml(item.attendance)}</strong>
+        </td>
+        <td>
+          <div class="dean-iv-status-stack">
+            <span class="dean-priority-badge ${escapeHtml(item.priority)}">
+              <span class="dean-prio-dot" aria-hidden="true"></span>
+              <span>${prioLabel}</span>
+            </span>
+            <span class="dean-status-text">${escapeHtml(formatFollowUp(item.followUpStatus))}</span>
+          </div>
+        </td>
+        <td style="text-align: right;">
+          <button type="button" class="dean-view-btn" data-student-id="${item.id}">
+            <span>Inspect</span>
+            <i data-lucide="arrow-up-right"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-open-student]').forEach(row => {
+      row.addEventListener('click', (e) => {
+        const studentId = row.getAttribute('data-open-student');
+        navigateToStudentProfile(studentId);
+      });
+    });
+
+    tbody.querySelectorAll('[data-student-id]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const studentId = btn.getAttribute('data-student-id');
+        navigateToStudentProfile(studentId);
+      });
+    });
+
+    refreshIcons();
+  }
+
+  // 5. Render Institutional Activity Feed
+  function renderDeanActivityFeed(feed) {
+    const listWrap = document.querySelector('#deanActivityFeedList');
+    if (!listWrap) return;
+
+    let items = [...feed];
+    if (currentFeedFilter !== 'all') {
+      items = items.filter(i => i.type === currentFeedFilter);
+    }
+
+    if (items.length === 0) {
+      listWrap.innerHTML = `
+        <div class="dean-empty-state">
+          <i data-lucide="clock"></i>
+          <p>No activity logs recorded for "${currentFeedFilter}".</p>
+        </div>
+      `;
+      refreshIcons();
+      return;
+    }
+
+    listWrap.innerHTML = items.map(act => `
+      <div class="dean-feed-item">
+        <div class="dean-feed-icon ${normalizeTone(act.badgeTone || 'tone-accent')}">
+          <i data-lucide="${act.type === 'meeting' ? 'video' : act.type === 'communication' ? 'mail' : 'shield-alert'}"></i>
+        </div>
+        <div class="dean-feed-content">
+          <div class="dean-feed-top">
+            <strong>${escapeHtml(act.title)}</strong>
+            <span class="dean-feed-time">${escapeHtml(act.timestamp)}</span>
+          </div>
+          <p class="dean-feed-desc">${escapeHtml(act.description)}</p>
+          <div class="dean-feed-tags">
+            <span class="dean-mini-tag">${escapeHtml(act.actor)}</span>
+            <span class="dean-mini-tag">Dept: ${escapeHtml(act.department)}</span>
+            <span class="dean-status-mini ${act.status}">${escapeHtml(act.status)}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    refreshIcons();
+  }
+
+  // 6. Render Condonation Approval Queue
+  function renderDeanCondonationQueue(queue) {
+    const queueWrap = document.querySelector('#deanApprovalQueueWrap');
+    if (!queueWrap) return;
+
+    if (!queue || queue.length === 0) {
+      queueWrap.innerHTML = `
+        <div class="dean-empty-state" style="padding: 24px 12px;">
+          <i data-lucide="check-check" style="width: 28px; height: 28px; color: var(--status-success); margin: 0 auto 8px;"></i>
+          <p style="font-weight: 600; color: var(--text-primary);">All Form 4B Applications Cleared</p>
+          <span class="subtle" style="font-size: 12px;">Zero pending medical condonations awaiting Dean's seal.</span>
+        </div>
+      `;
+      refreshIcons();
+      return;
+    }
+
+    const formatCondonationStatus = (raw) => {
+      const s = String(raw || '').toUpperCase();
+      if (s === 'SUBMITTED_PENDING_REVIEW' || s === 'PENDING_REVIEW') return 'Pending Dean Seal';
+      if (s === 'APPROVED' || s === 'SEALED') return 'Approved';
+      if (s === 'REJECTED') return 'Declined';
+      return raw ? String(raw).replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : 'Pending';
+    };
+
+    queueWrap.innerHTML = queue.map(q => `
+      <div class="dean-approval-card">
+        <div class="dean-approval-meta">
+          <strong>${escapeHtml(q.name)} <span style="font-size: 12px; font-weight: 400; color: var(--text-tertiary);">(${escapeHtml(q.rollNo)})</span></strong>
+          <p>Attendance: <strong style="color: var(--status-danger);">${escapeHtml(q.attendance)}</strong> · Shortfall: <strong>${escapeHtml(q.shortfall)}</strong> · Lab Deficits: <strong>${escapeHtml(q.missedLabs)}</strong></p>
+          <small style="color: var(--text-secondary); font-size: 12px;">Fee: ${escapeHtml(q.form4bFee)} · ${escapeHtml(formatCondonationStatus(q.condonationStatus))}</small>
+        </div>
+        <button type="button" class="dean-sign-btn" data-sign-student="${q.studentId}">
+          <i data-lucide="stamp" style="width: 14px; height: 14px;"></i>
+          <span>Seal &amp; Approve</span>
+        </button>
+      </div>
+    `).join('');
+
+    queueWrap.querySelectorAll('[data-sign-student]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const sId = btn.getAttribute('data-sign-student');
+        await approveCondonationBulk([sId]);
+      });
+    });
+
+    refreshIcons();
+  }
+
+  // Detailed Department Dossier Modal
+  function openDepartmentDetailModal(deptCode) {
+    if (!currentDeanData || !currentDeanData.departments) return;
+    const dept = currentDeanData.departments.find(d => d.code === deptCode);
+    if (!dept) return;
+
+    const modal = document.querySelector('#deanDeptDetailModal');
+    const title = document.querySelector('#deanDeptModalTitle');
+    const badge = document.querySelector('#deanDeptModalBadge');
+    const body = document.querySelector('#deanDeptModalBody');
+
+    if (!modal || !body) return;
+
+    if (title) title.textContent = `${dept.name} (${dept.code})`;
+    if (badge) badge.textContent = `FACULTY: ${dept.facultyCount} | MONITORED: ${dept.totalStudents}`;
+
+    body.innerHTML = `
+      <div class="dean-dept-modal-grid">
+        <div class="dean-dept-modal-stat">
+          <span class="subtle">Total Enrolled</span>
+          <strong>${dept.totalStudents} Students</strong>
+        </div>
+        <div class="dean-dept-modal-stat">
+          <span class="subtle">Average Attendance</span>
+          <strong style="color: var(--status-success);">${dept.averageAttendance}%</strong>
+        </div>
+        <div class="dean-dept-modal-stat">
+          <span class="subtle">Follow-Up Completion</span>
+          <strong style="color: var(--text-primary);">${dept.followUpCompletionRate}%</strong>
+        </div>
+        <div class="dean-dept-modal-stat">
+          <span class="subtle">At-Risk Cases</span>
+          <strong style="color: var(--status-danger);">${dept.studentsRequiringAttention} Cases</strong>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <h4 style="font-size: 13.5px; font-weight: 600; margin-bottom: 8px;">Designated Lead Program Coordinator</h4>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--background-primary); border: 1px solid var(--border-primary); border-radius: 8px;">
+          <div class="avatar tone-accent" style="width: 36px; height: 36px; font-size: 13px;">FM</div>
+          <div>
+            <strong>${escapeHtml(dept.leadMentor)}</strong>
+            <p class="subtle" style="font-size: 12px; margin: 0;">Academic Mentorship Lead · ${escapeHtml(dept.name)}</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <h4 style="font-size: 13.5px; font-weight: 600; margin-bottom: 8px;">Institutional Directive</h4>
+        <p class="subtle" style="font-size: 12.5px; line-height: 1.5;">
+          Department health status conforms to University Ordinance ORD-2026-§4.1. Mentorship follow-ups must be concluded within 7 business days of flagged attendance velocity shortfall.
+        </p>
+      </div>
+    `;
+
+    modal.removeAttribute('hidden');
+    refreshIcons();
+  }
+
+  function closeDepartmentDetailModal() {
+    const modal = document.querySelector('#deanDeptDetailModal');
+    if (modal) modal.setAttribute('hidden', '');
+  }
+
+  // Navigate directly to student profile
+  function navigateToStudentProfile(studentId) {
+    if (!studentId) return;
+    showMentyToast(`Inspecting student dossier for ${studentId}...`, 'info');
+    
+    // Switch to student view or mentor inspection modal
+    if (typeof openStudentDossierModal === 'function') {
+      openStudentDossierModal(studentId);
+    } else {
+      // Fallback: switch to student view locally or alert
+      applyRoleViewLocally('Student', studentId);
     }
   }
 
@@ -10345,6 +13346,278 @@ function setupSaaSPersonaAndRoleViews() {
     }
   }
 
+  // Bind Dean Dashboard Interactive Controls
+  function setupDeanDashboardEvents() {
+    // 1. Refresh button
+    const refreshBtn = document.querySelector('#deanRefreshBtn');
+    if (refreshBtn) refreshBtn.addEventListener('click', loadDeanConsoleData);
+
+    // 2. Department Search input
+    const deptSearchInput = document.querySelector('#deanDeptSearchInput');
+    if (deptSearchInput) {
+      deptSearchInput.addEventListener('input', (e) => {
+        currentDeptSearch = e.target.value;
+        if (currentDeanData && currentDeanData.departments) {
+          renderDeanDepartmentsTable(currentDeanData.departments);
+        }
+      });
+    }
+
+    // 3. Department Sort dropdown
+    const deptSortSelect = document.querySelector('#deanDeptSortSelect');
+    if (deptSortSelect) {
+      deptSortSelect.addEventListener('change', (e) => {
+        currentDeptSort = e.target.value;
+        if (currentDeanData && currentDeanData.departments) {
+          renderDeanDepartmentsTable(currentDeanData.departments);
+        }
+      });
+    }
+
+    // 4. Department Table Header sorting
+    document.querySelectorAll('#deanDepartmentsTable th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const sortKey = th.getAttribute('data-sort');
+        currentDeptSort = sortKey;
+        if (deptSortSelect) deptSortSelect.value = sortKey;
+        if (currentDeanData && currentDeanData.departments) {
+          renderDeanDepartmentsTable(currentDeanData.departments);
+        }
+      });
+    });
+
+    // 5. Intervention Filter Pills
+    document.querySelectorAll('#deanInterventionFilters .dean-filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#deanInterventionFilters .dean-filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentInterventionFilter = btn.getAttribute('data-filter') || 'all';
+        if (currentDeanData && currentDeanData.interventions) {
+          renderDeanInterventionsTable(currentDeanData.interventions);
+        }
+      });
+    });
+
+    // 6. Analytics Date Range Toggle
+    document.querySelectorAll('.dean-range-toggle .dean-pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dean-range-toggle .dean-pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentChartRange = btn.getAttribute('data-chart-range') || 'semester';
+        if (currentDeanData && currentDeanData.analytics) {
+          renderDeanAnalytics(currentDeanData.analytics);
+        }
+      });
+    });
+
+    // 7. Activity Feed Filter
+    const feedTypeSelect = document.querySelector('#deanFeedTypeSelect');
+    if (feedTypeSelect) {
+      feedTypeSelect.addEventListener('change', (e) => {
+        currentFeedFilter = e.target.value;
+        if (currentDeanData && currentDeanData.activityFeed) {
+          renderDeanActivityFeed(currentDeanData.activityFeed);
+        }
+      });
+    }
+
+    // 8. Bulk Approve Button
+    const bulkBtn = document.querySelector('#deanBulkApproveBtn');
+    if (bulkBtn) {
+      bulkBtn.addEventListener('click', () => {
+        if (!currentDeanData || !currentDeanData.deanApprovalQueue || !currentDeanData.deanApprovalQueue.length) {
+          showMentyToast('No pending Form 4B condonations in the queue.', 'info');
+          return;
+        }
+        const ids = currentDeanData.deanApprovalQueue.map(q => q.studentId);
+        approveCondonationBulk(ids);
+      });
+    }
+
+    // 9. Department Modal Close Button & Backdrop
+    const modalCloseBtn = document.querySelector('#deanDeptModalCloseBtn');
+    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeDepartmentDetailModal);
+
+    const modalBackdrop = document.querySelector('#deanDeptDetailModal');
+    if (modalBackdrop) {
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeDepartmentDetailModal();
+      });
+    }
+
+    // 10. Dean Sidebar Page Navigation
+    document.querySelectorAll('.dean-main-nav [data-dean-page]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const page = link.getAttribute('data-dean-page') || 'home';
+        setDeanActivePage(page);
+      });
+    });
+
+    // 11. Dean Sidebar Quick Pin (+) Toggle Buttons
+    document.querySelectorAll('.dean-main-nav .dean-nav-pin-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const modId = btn.getAttribute('data-pin-module');
+        if (!modId) return;
+        if (pinnedDeanModules.includes(modId)) {
+          unpinDeanModule(modId);
+          showMentyToast(`Removed "${DEAN_MODULES_META[modId].title}" from Dashboard`, 'info');
+        } else {
+          pinDeanModule(modId, true);
+        }
+      });
+    });
+
+    // 12. Drag & Drop Sidebar Modules onto Main Dashboard Canvas
+    const deanConsoleEl = document.querySelector('#dean-console');
+    const dropzoneEl = document.querySelector('#deanCanvasDropzone');
+
+    document.querySelectorAll('.dean-nav-draggable[data-dean-module]').forEach((item) => {
+      item.addEventListener('dragstart', (e) => {
+        const modId = item.getAttribute('data-dean-module');
+        if (!modId) return;
+        e.dataTransfer.setData('text/dean-module', modId);
+        e.dataTransfer.effectAllowed = 'copyMove';
+        item.classList.add('is-dragging');
+        if (deanConsoleEl) deanConsoleEl.classList.add('is-drag-target-active');
+      });
+
+      item.addEventListener('dragend', () => {
+        item.classList.remove('is-dragging');
+        if (deanConsoleEl) deanConsoleEl.classList.remove('is-drag-target-active');
+        if (dropzoneEl) dropzoneEl.classList.remove('drag-over');
+      });
+    });
+
+    [deanConsoleEl, dropzoneEl].forEach((target) => {
+      if (!target) return;
+      target.addEventListener('dragover', (e) => {
+        if (e.dataTransfer.types.includes('text/dean-module')) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+          if (dropzoneEl) dropzoneEl.classList.add('drag-over');
+        }
+      });
+      target.addEventListener('dragleave', (e) => {
+        if (dropzoneEl && !dropzoneEl.contains(e.relatedTarget)) {
+          dropzoneEl.classList.remove('drag-over');
+        }
+      });
+      target.addEventListener('drop', (e) => {
+        const modId = e.dataTransfer.getData('text/dean-module');
+        if (modId) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (deanConsoleEl) deanConsoleEl.classList.remove('is-drag-target-active');
+          if (dropzoneEl) dropzoneEl.classList.remove('drag-over');
+          pinDeanModule(modId, true);
+          // Smooth scroll to the modular canvas
+          if (dropzoneEl) {
+            dropzoneEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      });
+    });
+
+    // 13. Single-Page Host Controls
+    const backBtn = document.querySelector('#deanBackToHomeBtn');
+    if (backBtn) backBtn.addEventListener('click', () => setDeanActivePage('home'));
+
+    const singlePinBtn = document.querySelector('#deanSinglePagePinBtn');
+    if (singlePinBtn) {
+      singlePinBtn.addEventListener('click', () => {
+        if (activeDeanPage === 'home' || !DEAN_MODULES_META[activeDeanPage]) return;
+        if (pinnedDeanModules.includes(activeDeanPage)) {
+          unpinDeanModule(activeDeanPage);
+          showMentyToast(`Unpinned "${DEAN_MODULES_META[activeDeanPage].title}"`, 'info');
+        } else {
+          pinDeanModule(activeDeanPage, false);
+        }
+      });
+    }
+
+    const clearCanvasBtn = document.querySelector('#deanClearCanvasBtn');
+    if (clearCanvasBtn) {
+      clearCanvasBtn.addEventListener('click', () => {
+        pinnedDeanModules = [];
+        savePinnedDeanModules([]);
+        renderDeanWorkspaceLayout();
+        showMentyToast('Cleared all pinned modules from canvas', 'info');
+      });
+    }
+
+    // 14. Astrix Pipeline Controls (Zoom, Full Preview, Node Clicks, Stream See All, Export)
+    const pipeNodesEl = document.querySelector('#deanPipelineNodes');
+    const zoomInBtn = document.querySelector('#deanPipeZoomIn');
+    const zoomOutBtn = document.querySelector('#deanPipeZoomOut');
+    if (zoomInBtn && pipeNodesEl) {
+      zoomInBtn.addEventListener('click', () => {
+        deanPipelineZoom = Math.min(1.25, +(deanPipelineZoom + 0.1).toFixed(2));
+        pipeNodesEl.style.transform = `scale(${deanPipelineZoom})`;
+      });
+    }
+    if (zoomOutBtn && pipeNodesEl) {
+      zoomOutBtn.addEventListener('click', () => {
+        deanPipelineZoom = Math.max(0.75, +(deanPipelineZoom - 0.1).toFixed(2));
+        pipeNodesEl.style.transform = `scale(${deanPipelineZoom})`;
+      });
+    }
+
+    const previewBtn = document.querySelector('#deanPipePreviewBtn');
+    const pipeBox = document.querySelector('#deanAstrixPipelineBox');
+    if (previewBtn && pipeBox) {
+      previewBtn.addEventListener('click', () => {
+        const expanded = pipeBox.classList.toggle('is-expanded');
+        previewBtn.innerHTML = expanded
+          ? `<span>Exit preview</span><i data-lucide="minimize-2"></i>`
+          : `<span>Full preview</span><i data-lucide="maximize-2"></i>`;
+        refreshIcons();
+      });
+    }
+
+    document.querySelectorAll('.astrix-node[data-jump-module]').forEach((node) => {
+      node.addEventListener('click', () => {
+        const targetMod = node.getAttribute('data-jump-module');
+        if (targetMod) setDeanActivePage(targetMod);
+      });
+    });
+
+    const streamSeeAllBtn = document.querySelector('#deanStreamSeeAllBtn');
+    if (streamSeeAllBtn) {
+      streamSeeAllBtn.addEventListener('click', () => setDeanActivePage('interventions'));
+    }
+
+    const exportBtn = document.querySelector('#deanExportBtn');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', async () => {
+        if (!currentDeanData) {
+          showMentyToast('Telemetry still loading...', 'info');
+          return;
+        }
+        try {
+          exportBtn.disabled = true;
+          const termSelect = document.querySelector('#deanTermSelect');
+          const termLabel =
+            termSelect?.options?.[termSelect.selectedIndex]?.textContent?.trim() ||
+            'Autumn Term 2026';
+          if (typeof window.__mentyExportDeanPdf !== 'function') {
+            showMentyToast('PDF exporter is initializing, please try again.', 'info');
+            return;
+          }
+          const filename = await window.__mentyExportDeanPdf(currentDeanData, { termLabel });
+          showMentyToast(`Downloaded ${filename}`, 'success');
+        } catch (err) {
+          console.error('[Dean Export PDF]', err);
+          showMentyToast('Could not generate PDF report', 'error');
+        } finally {
+          exportBtn.disabled = false;
+        }
+      });
+    }
+  }
+
   // Student Portal Loader
   // ==========================================================================
   // MENTY STUDENT HUB — STATE & INTERACTIVE CONTROLLERS
@@ -10356,7 +13629,81 @@ function setupSaaSPersonaAndRoleViews() {
   let isFocusTimerRunning = false;
   let focusTimerMode = 'study'; // 'study' (25m) or 'break' (5m)
 
-  // Student Hub Tasks & Notes Local Storage Store
+  // Student Hub Tasks & Notes Store (localStorage cache + live Supabase sync)
+  let currentStudentProductivity = {
+    focusStreak: 0,
+    focusSessions: 0,
+    focusMinutes: 0,
+    lastFocusDate: null
+  };
+
+  function syncStudentProductivityToServer(patch) {
+    if (!currentActiveStudentId) return;
+    fetch(`${apiBase}/api/student/productivity`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentId: currentActiveStudentId, ...patch })
+    }).catch(() => {});
+  }
+
+  function renderHubFocusStreak() {
+    const badge = document.querySelector('#focusStreakBadge');
+    if (!badge) return;
+    const streak = Number(currentStudentProductivity.focusStreak) || 0;
+    const sessions = Number(currentStudentProductivity.focusSessions) || 0;
+    const mins = Number(currentStudentProductivity.focusMinutes) || 0;
+    badge.textContent = mins > 0
+      ? `${streak}d streak · ${sessions} session${sessions === 1 ? '' : 's'} (${mins}m)`
+      : `${streak}d streak · ${sessions} sessions`;
+  }
+
+  async function loadStudentProductivityAndRender(studentId) {
+    try {
+      const cachedFocus = localStorage.getItem(`menty_hub_focus_${studentId}`);
+      if (cachedFocus) {
+        currentStudentProductivity = { ...currentStudentProductivity, ...JSON.parse(cachedFocus) };
+        renderHubFocusStreak();
+      }
+    } catch (e) {}
+
+    try {
+      const res = await fetch(`${apiBase}/api/student/productivity?studentId=${encodeURIComponent(studentId)}`);
+      const data = await res.json();
+      if (data && data.success) {
+        const seedPatch = {};
+        if (Array.isArray(data.tasks)) {
+          try { localStorage.setItem(`menty_hub_tasks_${studentId}`, JSON.stringify(data.tasks)); } catch (e) {}
+        } else {
+          seedPatch.tasks = getHubStoredTasks();
+        }
+        if (Array.isArray(data.notes)) {
+          try { localStorage.setItem(`menty_hub_notes_${studentId}`, JSON.stringify(data.notes)); } catch (e) {}
+        } else {
+          seedPatch.notes = getHubStoredNotes();
+        }
+        currentStudentProductivity = {
+          focusStreak: Number(data.focusStreak) || 0,
+          focusSessions: Number(data.focusSessions) || 0,
+          focusMinutes: Number(data.focusMinutes) || 0,
+          lastFocusDate: data.lastFocusDate || null
+        };
+        try {
+          localStorage.setItem(`menty_hub_focus_${studentId}`, JSON.stringify(currentStudentProductivity));
+        } catch (e) {}
+        if (Object.keys(seedPatch).length > 0) {
+          syncStudentProductivityToServer(seedPatch);
+        }
+      }
+    } catch {
+      // keep localStorage fallback
+    }
+
+    renderHubTasks();
+    renderHubHomePriorities();
+    renderHubNotes();
+    renderHubFocusStreak();
+  }
+
   function getHubStoredTasks() {
     try {
       const stored = localStorage.getItem(`menty_hub_tasks_${currentActiveStudentId}`);
@@ -10374,6 +13721,7 @@ function setupSaaSPersonaAndRoleViews() {
     try {
       localStorage.setItem(`menty_hub_tasks_${currentActiveStudentId}`, JSON.stringify(tasks));
     } catch (e) {}
+    syncStudentProductivityToServer({ tasks });
   }
 
   function getHubStoredNotes() {
@@ -10391,9 +13739,20 @@ function setupSaaSPersonaAndRoleViews() {
     try {
       localStorage.setItem(`menty_hub_notes_${currentActiveStudentId}`, JSON.stringify(notes));
     } catch (e) {}
+    syncStudentProductivityToServer({ notes });
   }
 
   // 1. Tab Switching Controller
+  const STUDENT_ROUTE_TO_TAB = {
+    '/student': 'home',
+    '/student/academics': 'academics',
+    '/student/productivity': 'productivity',
+    '/student/campus': 'campus',
+    '/student/career': 'career',
+    '/student/services': 'services',
+    '/student/mentor': 'mentor'
+  };
+
   function switchStudentHubTab(tabId, focusTab = false) {
     currentHubActiveTab = tabId;
     document.querySelectorAll('.hub-nav-tab').forEach((tab) => {
@@ -10401,6 +13760,12 @@ function setupSaaSPersonaAndRoleViews() {
       tab.classList.toggle('active', isTarget);
       tab.setAttribute('aria-selected', isTarget ? 'true' : 'false');
       tab.setAttribute('tabindex', isTarget ? '0' : '-1');
+    });
+
+    // Also sync active state in the left Student Sidebar
+    document.querySelectorAll('.student-main-nav .nav-item[data-route]').forEach((navEl) => {
+      const route = navEl.getAttribute('data-route');
+      navEl.classList.toggle('active', STUDENT_ROUTE_TO_TAB[route] === tabId);
     });
 
     const panels = {
@@ -10425,6 +13790,18 @@ function setupSaaSPersonaAndRoleViews() {
       }
     });
 
+    // Only show the greeting topbar on the Student Overview (home) tab
+    const topbarEl = document.querySelector('#student-portal .student-hub-topbar');
+    if (topbarEl) {
+      if (tabId === 'home') {
+        topbarEl.removeAttribute('hidden');
+        topbarEl.style.display = '';
+      } else {
+        topbarEl.setAttribute('hidden', '');
+        topbarEl.style.display = 'none';
+      }
+    }
+
     if (focusTab) {
       document.querySelector(`.hub-nav-tab[data-hub-tab="${tabId}"]`)?.focus();
     }
@@ -10433,60 +13810,223 @@ function setupSaaSPersonaAndRoleViews() {
     const scrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     window.scrollTo({ top: 0, behavior: scrollBehavior });
   }
+  window.__mentySwitchStudentTab = switchStudentHubTab;
 
   // 2. Load & Render Full Student Hub Data
+  function renderHubTodaySchedule() {
+    const schedListEl = document.querySelector('#studentScheduleList');
+    if (!schedListEl) return;
+    const studentSchedule = [
+      { time: '09:30 AM', title: 'Database Management Systems', room: 'Lab 3B · Main Block', status: 'completed', statusLabel: 'Attended' },
+      { time: '11:15 AM', title: 'DSA Lab Practicals', room: 'Computing Center 2', status: 'current', statusLabel: 'In Session' },
+      { time: '02:00 PM', title: 'Web Technologies & Cloud', room: 'Lecture Hall 104', status: 'upcoming', statusLabel: 'Upcoming' },
+      { time: '03:45 PM', title: 'Faculty Mentor Sync (Prof. Arjun)', room: 'Cabin 204 · Academic Block', status: 'upcoming', statusLabel: 'Upcoming' }
+    ];
+
+    schedListEl.innerHTML = studentSchedule.map(item => `
+      <div class="hub-sched-item ${item.status === 'current' ? 'in-session' : ''}">
+        <div class="hub-sched-time">${item.time}</div>
+        <div class="hub-sched-info">
+          <strong>${item.title}</strong>
+          <p>${item.room}</p>
+        </div>
+        <span class="sched-status-text ${item.status === 'current' ? 'sched-status-coral' : item.status === 'completed' ? 'sched-status-sage' : 'sched-status-amber'}">${item.statusLabel}</span>
+      </div>
+    `).join('');
+  }
+
   async function loadStudentPortalData(studentId) {
+    window.__refreshStudentPortal = () => loadStudentPortalData(studentId);
+    // Always render local tasks, notes, schedule, and focus streak immediately so UI never stays blank
+    renderHubHomePriorities();
+    renderHubTasks();
+    renderHubNotes();
+    renderHubFocusStreak();
+    renderHubTodaySchedule();
     try {
       const res = await fetch(`${apiBase}/api/student/portal-view?studentId=${studentId}`);
       const data = await res.json();
-      if (!data.success) return;
+      if (!data.success) {
+        loadStudentProductivityAndRender(studentId);
+        loadStudentEngagementAndRender(studentId, {});
+        loadStudentMeetingsData(studentId);
+        return;
+      }
 
       currentStudentHubData = data.student || {};
       const st = currentStudentHubData;
 
-      // Header Welcome & Sub
+      // Header Welcome (subtitle line removed everywhere per user preference)
       const welcomeEl = document.querySelector('#studentPortalWelcome');
-      const subEl = document.querySelector('#studentPortalSub');
       if (welcomeEl) {
-        welcomeEl.innerHTML = `Good morning, ${escapeHtml(st.name || 'Student')} <i data-lucide="sparkles" class="heading-sparkle"></i>`;
-      }
-      if (subEl) {
-        subEl.textContent = `${st.course || 'BCA · Semester 4'} · Roll No. ${st.rollNo || '22BCA041'} · Academic & Campus Hub`;
+        const displayName = st.name || 'Student';
+        const studentKey = st.id || st.rollNo || '22BCA041';
+        welcomeEl.innerHTML = `Good morning, ${escapeHtml(displayName)} <span id="studentAvatarMount" class="heading-avatar-mount" data-student-name="${escapeHtml(displayName)}" data-student-id="${escapeHtml(studentKey)}"></span>`;
       }
 
-      // Hall Ticket Status Badge Pill
+      // Hall Ticket Status (Highlighted text only, no outer bubble)
       const pillEl = document.querySelector('#studentHallTicketPill');
       const isOk = st.hallTicketStatus === 'ELIGIBLE' || st.hallTicketStatus === 'PROVISIONALLY_CLEARED';
       const isReview = st.hallTicketStatus === 'CONDONATION_UNDER_REVIEW';
-      const pillColor = isOk ? '#059669' : isReview ? '#4338ca' : '#ea580c';
-      const pillBg = isOk ? '#ecfdf5' : isReview ? '#eef2ff' : '#fff7ed';
-      const pillBorder = isOk ? '#a7f3d0' : isReview ? '#c7d2fe' : '#fed7aa';
+      const pillColor = isOk ? 'var(--status-success)' : isReview ? 'var(--text-primary)' : 'var(--status-danger)';
       const pillIcon = isOk ? 'check-circle' : isReview ? 'clock' : 'shield-alert';
 
       if (pillEl) {
         pillEl.innerHTML = `
-          <div style="background: ${pillBg}; border: 1px solid ${pillBorder}; padding: 7px 16px; border-radius: 9999px; font-weight: 700; font-size: 12px; color: ${pillColor}; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+          <span style="font-weight: 700; font-size: 12px; letter-spacing: 0.4px; color: ${pillColor}; display: inline-flex; align-items: center; gap: 6px;">
             <i data-lucide="${pillIcon}" style="width: 15px; height: 15px;"></i>
             <span>${(st.hallTicketStatus || 'ELIGIBLE').replace(/_/g, ' ')}</span>
-          </div>
+          </span>
         `;
       }
 
-      // Stat Ribbon Numbers
-      const attnVal = st.attendance || 68;
+      // Wire draggable Ask Menty sidebar module -> Student Dashboard
+      if (!window.__studentAskMentyDragWired) {
+        window.__studentAskMentyDragWired = true;
+        const dragItem = document.querySelector('[data-student-module="ask-menty"]');
+        const pinBtn = document.querySelector('[data-student-pin-module="ask-menty"]');
+        const calDragItem = document.querySelector('[data-student-module="calendar"]');
+        const calPinBtn = document.querySelector('[data-student-pin-module="calendar"]');
+        const portalEl = document.querySelector('#student-portal');
+        const pinnedSlot = document.querySelector('#studentPinnedAiSlot');
+        const pinnedCalSlot = document.querySelector('#studentPinnedCalendarSlot');
+
+        const togglePinnedCalendar = (forceShow) => {
+          if (!pinnedCalSlot) return;
+          const shouldShow = typeof forceShow === 'boolean' ? forceShow : pinnedCalSlot.hidden;
+          if (shouldShow) {
+            pinnedCalSlot.hidden = false;
+            pinnedCalSlot.innerHTML = `
+              <div class="hub-section-card" style="padding:14px 18px;margin-bottom:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <i data-lucide="calendar" style="width:16px;height:16px;color:var(--status-danger);"></i>
+                    <strong style="font-size:13.5px;">Calendar &amp; Reminders</strong>
+                  </div>
+                  <button type="button" class="hub-btn-sm outline" id="unpinStudentCalendarBtn" title="Remove from dashboard" aria-label="Remove Calendar from dashboard">
+                    <i data-lucide="x"></i>
+                  </button>
+                </div>
+                <div id="studentModCalendarMount"></div>
+              </div>
+            `;
+            pinnedCalSlot.querySelector('#unpinStudentCalendarBtn')?.addEventListener('click', () => togglePinnedCalendar(false));
+            refreshIcons();
+            window.dispatchEvent(new CustomEvent('menty:calendar-pinned-updated'));
+          } else {
+            pinnedCalSlot.hidden = true;
+            pinnedCalSlot.innerHTML = '';
+            window.dispatchEvent(new CustomEvent('menty:calendar-pinned-updated'));
+          }
+          if (calPinBtn) {
+            calPinBtn.classList.toggle('pinned', shouldShow);
+            calPinBtn.innerHTML = `<i data-lucide="${shouldShow ? 'check' : 'plus'}"></i>`;
+            refreshIcons();
+          }
+        };
+
+        if (calPinBtn) {
+          calPinBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            togglePinnedCalendar();
+          });
+        }
+        if (calDragItem && portalEl) {
+          calDragItem.addEventListener('dragstart', (e) => {
+            e.dataTransfer?.setData('text/plain', 'student-calendar');
+          });
+        }
+
+        const togglePinnedAskMenty = (forceShow) => {
+          if (!pinnedSlot) return;
+          const shouldShow = typeof forceShow === 'boolean' ? forceShow : pinnedSlot.hidden;
+          if (shouldShow) {
+            pinnedSlot.hidden = false;
+            pinnedSlot.innerHTML = `
+              <div class="hub-section-card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;margin-bottom:4px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="hub-stat-icon tone-accent"><i data-lucide="sparkles"></i></div>
+                  <div>
+                    <strong style="font-size:13.5px;display:block;">Menty AI Companion</strong>
+                    <small style="color:var(--text-tertiary);font-size:12px;">Ask about your attendance, recovery classes needed for 75%, or upcoming syncs.</small>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button type="button" class="student-hub-ai-btn" data-open-assistant>
+                    <i data-lucide="sparkles"></i>
+                    <span>Ask Menty</span>
+                  </button>
+                  <button type="button" class="hub-btn-sm outline" id="unpinStudentAskMentyBtn" title="Remove from dashboard" aria-label="Remove Ask Menty from dashboard">
+                    <i data-lucide="x"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+            pinnedSlot.querySelector('[data-open-assistant]')?.addEventListener('click', () => openAssistantModal());
+            pinnedSlot.querySelector('#unpinStudentAskMentyBtn')?.addEventListener('click', () => togglePinnedAskMenty(false));
+            refreshIcons();
+          } else {
+            pinnedSlot.hidden = true;
+            pinnedSlot.innerHTML = '';
+          }
+        };
+
+        if (pinBtn) {
+          pinBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            togglePinnedAskMenty();
+          });
+        }
+        if (dragItem && portalEl) {
+          dragItem.addEventListener('dragstart', (e) => {
+            e.dataTransfer?.setData('text/plain', 'ask-menty');
+          });
+          portalEl.addEventListener('dragover', (e) => {
+            e.preventDefault();
+          });
+          portalEl.addEventListener('drop', (e) => {
+            const mod = e.dataTransfer?.getData('text/plain');
+            if (mod === 'ask-menty') {
+              e.preventDefault();
+              togglePinnedAskMenty(true);
+            } else if (mod === 'student-calendar') {
+              e.preventDefault();
+              togglePinnedCalendar(true);
+            }
+          });
+        }
+      }
+
+      // Stat Ribbon Numbers (Live Supabase + Recovery Math)
+      const attnVal = Number(st.attendance ?? 0);
       const attnDiff = attnVal - 75;
       const metricAttn = document.querySelector('#studentMetricAttendance');
       const metricDiff = document.querySelector('#studentMetricAttnDiff');
+      const metricThreshold = document.querySelector('#studentMetricAttnThreshold');
       const metricRiskBadge = document.querySelector('#studentMetricRiskBadge');
 
       if (metricAttn) metricAttn.textContent = `${attnVal}%`;
       if (metricDiff) {
-        if (attnDiff >= 0) {
+        if (Number(st.totalClasses || 0) === 0) {
+          metricDiff.textContent = '0 classes logged';
+          metricDiff.className = 'hub-stat-meta warn';
+        } else if (attnDiff >= 0) {
           metricDiff.textContent = `+${attnDiff}% vs min`;
           metricDiff.className = 'hub-stat-meta positive';
         } else {
           metricDiff.textContent = `${attnDiff}% vs min`;
           metricDiff.className = 'hub-stat-meta attention';
+        }
+      }
+      if (metricThreshold) {
+        if (Number(st.totalClasses || 0) === 0) {
+          metricThreshold.textContent = 'Awaiting first class attendance log';
+        } else if (attnVal < 75) {
+          metricThreshold.textContent = `Needs ${st.classesNeededFor75 || 1} consecutive class${st.classesNeededFor75 === 1 ? '' : 'es'} for 75%`;
+        } else {
+          metricThreshold.textContent = `Safe buffer: ${st.safeMissBuffer || 0} class${st.safeMissBuffer === 1 ? '' : 'es'} (${st.totalPresent}/${st.totalClasses})`;
         }
       }
 
@@ -10499,51 +14039,51 @@ function setupSaaSPersonaAndRoleViews() {
       if (alertTitle && alertDesc) {
         if (isOk) {
           if (alertCard) {
-            alertCard.style.background = '#f0fdf4';
-            alertCard.style.borderColor = '#bbf7d0';
+            alertCard.style.background = 'var(--status-success-background)';
+            alertCard.style.borderColor = 'var(--border-primary)';
           }
           if (alertIcon) {
             alertIcon.setAttribute('data-lucide', 'check-circle');
-            alertIcon.style.color = '#16a34a';
+            alertIcon.style.color = 'var(--status-success)';
           }
           alertTitle.textContent = 'Examination Clearance Confirmed';
-          alertTitle.style.color = '#15803d';
+          alertTitle.style.color = 'var(--status-success)';
           alertDesc.innerHTML = escapeHtml(st.barrierReason || 'Your statutory attendance and course prerequisites are fully met.');
-          alertDesc.style.color = '#166534';
+          alertDesc.style.color = 'var(--text-secondary)';
           if (metricRiskBadge) {
             metricRiskBadge.textContent = 'Eligible';
             metricRiskBadge.className = 'hub-badge-pill safe';
           }
         } else if (isReview) {
           if (alertCard) {
-            alertCard.style.background = '#eef2ff';
-            alertCard.style.borderColor = '#c7d2fe';
+            alertCard.style.background = 'var(--background-secondary)';
+            alertCard.style.borderColor = 'var(--border-secondary)';
           }
           if (alertIcon) {
             alertIcon.setAttribute('data-lucide', 'clock');
-            alertIcon.style.color = '#4f46e5';
+            alertIcon.style.color = 'var(--text-primary)';
           }
           alertTitle.textContent = 'Condonation Dossier Under Endorsement';
-          alertTitle.style.color = '#3730a3';
+          alertTitle.style.color = 'var(--text-primary)';
           alertDesc.innerHTML = escapeHtml(st.barrierReason || 'Your Form 4B application is under mentor and dean review.');
-          alertDesc.style.color = '#312e81';
+          alertDesc.style.color = 'var(--text-secondary)';
           if (metricRiskBadge) {
             metricRiskBadge.textContent = 'In Review';
             metricRiskBadge.className = 'hub-badge-pill warn';
           }
         } else {
           if (alertCard) {
-            alertCard.style.background = '#fffaf5';
-            alertCard.style.borderColor = '#fed7aa';
+            alertCard.style.background = 'var(--status-danger-background)';
+            alertCard.style.borderColor = 'var(--border-primary)';
           }
           if (alertIcon) {
             alertIcon.setAttribute('data-lucide', 'alert-triangle');
-            alertIcon.style.color = '#ea580c';
+            alertIcon.style.color = 'var(--status-danger)';
           }
           alertTitle.textContent = 'Attention: Examination Hall Ticket Gated';
-          alertTitle.style.color = '#9a3412';
+          alertTitle.style.color = 'var(--status-danger)';
           alertDesc.innerHTML = escapeHtml(st.barrierReason || 'Cumulative attendance below statutory 75.0% threshold.');
-          alertDesc.style.color = '#7c2d12';
+          alertDesc.style.color = 'var(--text-secondary)';
           if (metricRiskBadge) {
             metricRiskBadge.textContent = 'Gated under §4.1';
             metricRiskBadge.className = 'hub-badge-pill warn';
@@ -10557,8 +14097,8 @@ function setupSaaSPersonaAndRoleViews() {
       renderHubFullCourses(st.courses || []);
       renderHubTasks();
       renderHubNotes();
-      renderHubCampusLife();
-      renderHubCareer();
+      loadStudentProductivityAndRender(studentId);
+      loadStudentEngagementAndRender(studentId, st);
       setupHubForecaster(st.courses || []);
       updateHubCondonationStatus(st.condonationStatus);
 
@@ -10579,7 +14119,7 @@ function setupSaaSPersonaAndRoleViews() {
               <strong>${item.title}</strong>
               <p>${item.room}</p>
             </div>
-            <span class="badge ${item.status === 'current' ? 'pulse-badge' : item.status === 'completed' ? 'mint' : 'neutral'}">${item.statusLabel}</span>
+            <span class="sched-status-text ${item.status === 'current' ? 'sched-status-coral' : item.status === 'completed' ? 'sched-status-sage' : 'sched-status-amber'}">${item.statusLabel}</span>
           </div>
         `).join('');
       }
@@ -10663,15 +14203,28 @@ function setupSaaSPersonaAndRoleViews() {
 
   // 5. Render Full Academics Tab Courses
   function renderHubFullCourses(courses) {
+    window.__mentyStudentCourses = Array.isArray(courses) ? courses : [];
+    window.dispatchEvent(new CustomEvent('menty:student-courses-updated', {
+      detail: { courses: window.__mentyStudentCourses }
+    }));
     const container = document.querySelector('#studentCoursesList');
-    if (!container) return;
+    if (!container || container.closest('#studentAcademicsMount')) return;
 
-    container.innerHTML = courses.map(c => {
-      const pct = parseInt(c.attendance);
+    const courseSessionMap = {
+      BCA401: '9:30 AM (Lab 3B)',
+      BCA402: '11:15 AM (CC-2)',
+      BCA403: '2:00 PM (LH-104)',
+      BCA404: '3:30 PM (LH-202)'
+    };
+
+    container.innerHTML = courses.map((c, idx) => {
+      const conducted = Number(c.total ?? 24);
+      const attended = Number(c.present ?? Math.round(conducted * (parseInt(c.attendance) / 100)));
+      const pct = conducted > 0 ? Math.round((attended / conducted) * 100) : parseInt(c.attendance);
       const isSafe = pct >= 75;
       const barClass = isSafe ? 'safe' : pct >= 65 ? 'warn' : 'danger';
-      const attended = Math.round(24 * (pct / 100));
-      const conducted = 24;
+      const fallbackSlots = ['9:30 AM (Lab 3B)', '11:15 AM (CC-2)', '2:00 PM (LH-104)', '3:30 PM (LH-202)'];
+      const nextSession = c.nextSession || courseSessionMap[c.code] || fallbackSlots[idx % fallbackSlots.length];
       return `
         <div class="hub-course-card">
           <div class="c-card-top">
@@ -10695,7 +14248,7 @@ function setupSaaSPersonaAndRoleViews() {
           </div>
 
           <div class="c-card-footer">
-            <span>Next session: 2:00 PM (LH-104)</span>
+            <span>Next session: ${escapeHtml(nextSession)}</span>
             <button type="button" class="hub-link-btn" data-sim-jump="${escapeHtml(c.code)}">Simulate &rarr;</button>
           </div>
         </div>
@@ -10714,7 +14267,8 @@ function setupSaaSPersonaAndRoleViews() {
     });
   }
 
-  // 6. Attendance Remediation Calculator
+  // 6. Attendance Remediation Calculator (Live Supabase Present/Total)
+  let __hubForecasterCourses = [];
   function setupHubForecaster(courses) {
     const select = document.querySelector('#simCourseSelect');
     const slider = document.querySelector('#simClassesSlider');
@@ -10724,41 +14278,49 @@ function setupSaaSPersonaAndRoleViews() {
     const statusTag = document.querySelector('#simStatusTag');
 
     if (!select || !slider) return;
-
-    select.innerHTML = courses.map(c => `<option value="${c.code}">${c.name} (${c.code})</option>`).join('');
+    __hubForecasterCourses = Array.isArray(courses) ? courses : [];
+    const prevSelected = select.value;
+    select.innerHTML = __hubForecasterCourses.map((c) => `<option value="${c.code}">${c.name} (${c.code})</option>`).join('');
+    if (prevSelected && __hubForecasterCourses.some((c) => c.code === prevSelected)) {
+      select.value = prevSelected;
+    }
 
     function updateSim() {
-      const course = courses.find(c => c.code === select.value) || courses[0];
+      const course = __hubForecasterCourses.find((c) => c.code === select.value) || __hubForecasterCourses[0];
       if (!course) return;
 
-      const basePct = parseInt(course.attendance) || 68;
-      const conducted = 24;
-      const attended = Math.round(conducted * (basePct / 100));
-      const future = parseInt(slider.value) || 0;
+      const conducted = Number(course.total ?? 0);
+      const attended = Number(course.present ?? 0);
+      const basePct = conducted > 0 ? Math.round((attended / conducted) * 1000) / 10 : 0;
+      const future = parseInt(slider.value, 10) || 0;
 
       // Exact Formula: (Attended + Future) / (Conducted + Future) * 100
-      const projected = Math.round(((attended + future) / (conducted + future)) * 1000) / 10;
+      const denom = conducted + future;
+      const projected = denom > 0 ? Math.round(((attended + future) / denom) * 1000) / 10 : 0;
 
       if (label) label.textContent = future;
-      if (currentPctEl) currentPctEl.textContent = `${basePct}.0%`;
+      if (currentPctEl) currentPctEl.textContent = `${basePct}% (${attended}/${conducted})`;
       if (projectedPctEl) projectedPctEl.textContent = `${projected}%`;
 
       if (statusTag) {
         if (projected >= 75) {
-          statusTag.innerHTML = `<i data-lucide="check-circle"></i><span>Crosses 75% Threshold</span>`;
-          statusTag.style.color = '#059669';
-          statusTag.style.background = '#ecfdf5';
+          statusTag.innerHTML = `<span>Crosses 75% Threshold</span>`;
+          statusTag.style.color = 'var(--status-success)';
+          statusTag.style.background = 'transparent';
         } else {
-          statusTag.innerHTML = `<i data-lucide="alert-circle"></i><span>Needs ${Math.ceil((0.75 * conducted - attended) / 0.25)} more sessions</span>`;
-          statusTag.style.color = '#ea580c';
-          statusTag.style.background = '#fff7ed';
+          const needed = Math.max(1, Math.ceil((0.75 * conducted - attended) / 0.25));
+          statusTag.innerHTML = `<span>Needs ${needed} consecutive session${needed === 1 ? '' : 's'}</span>`;
+          statusTag.style.color = 'var(--status-danger)';
+          statusTag.style.background = 'transparent';
         }
-        refreshIcons();
       }
     }
 
-    select.addEventListener('change', updateSim);
-    slider.addEventListener('input', updateSim);
+    if (!window.__hubForecasterBound) {
+      window.__hubForecasterBound = true;
+      select.addEventListener('change', updateSim);
+      slider.addEventListener('input', updateSim);
+    }
     updateSim();
   }
 
@@ -10799,6 +14361,27 @@ function setupSaaSPersonaAndRoleViews() {
             isFocusTimerRunning = false;
             showMentyToast(`Pomodoro ${focusTimerMode === 'study' ? 'Deep Work session' : 'Break'} completed!`, 'success');
             if (focusTimerMode === 'study') {
+              fetch(`${apiBase}/api/student/productivity`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ studentId: currentActiveStudentId, action: 'complete_focus', minutes: 25 })
+              })
+                .then((r) => r.json())
+                .then((data) => {
+                  if (data && data.success) {
+                    currentStudentProductivity = {
+                      focusStreak: Number(data.focusStreak) || 0,
+                      focusSessions: Number(data.focusSessions) || 0,
+                      focusMinutes: Number(data.focusMinutes) || 0,
+                      lastFocusDate: data.lastFocusDate || null
+                    };
+                    try {
+                      localStorage.setItem(`menty_hub_focus_${currentActiveStudentId}`, JSON.stringify(currentStudentProductivity));
+                    } catch (e) {}
+                    renderHubFocusStreak();
+                  }
+                })
+                .catch(() => {});
               focusTimerMode = 'break';
               focusTimerSeconds = 5 * 60;
               if (sub) sub.textContent = 'Rest & Recharge (5m)';
@@ -10868,10 +14451,10 @@ function setupSaaSPersonaAndRoleViews() {
           <input type="checkbox" class="p-item-checkbox" data-full-task-toggle="${t.id}" aria-label="Mark ${escapeHtml(t.title)} as complete" ${t.completed ? 'checked' : ''} />
           <div>
             <strong>${escapeHtml(t.title)}</strong>
-            <small style="color: #64748b;">${escapeHtml(t.category)} · ${t.due}</small>
+            <small style="color: var(--text-tertiary);">${escapeHtml(t.category)} · ${t.due}</small>
           </div>
         </div>
-        <button type="button" class="hub-link-btn" data-delete-task="${t.id}" title="Remove task" style="color: #ef4444;"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button>
+        <button type="button" class="hub-link-btn" data-delete-task="${t.id}" title="Remove task" style="color: var(--status-danger);"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button>
       </div>
     `).join('');
 
@@ -10980,88 +14563,235 @@ function setupSaaSPersonaAndRoleViews() {
     });
   }
 
-  // 10. Campus Life Discovery
-  function renderHubCampusLife() {
+  // 10. Campus Life Discovery & 11. Career & Skills Workspace (Live Supabase Persistence)
+  let currentStudentEngagement = { eventRsvps: [], clubMemberships: [], skills: [], opportunityApps: [] };
+
+  async function loadStudentEngagementAndRender(studentId, studentObj) {
+    try {
+      const res = await fetch(`${apiBase}/api/student/engagement?studentId=${encodeURIComponent(studentId)}`);
+      const data = await res.json();
+      if (data && data.success) {
+        currentStudentEngagement = data;
+      }
+    } catch {
+      // keep existing state
+    }
+    renderHubCampusLife(studentId);
+    renderHubCareer(studentId, studentObj);
+  }
+
+  async function saveStudentEngagement(studentId, kind, itemKey, metadata = {}, action = 'save') {
+    const res = await fetch(`${apiBase}/api/student/engagement`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentId, kind, itemKey, metadata, action })
+    });
+    return res.json();
+  }
+
+  function renderHubCampusLife(studentId = currentActiveStudentId) {
     const eventsContainer = document.querySelector('#campusEventsGrid');
     const clubsContainer = document.querySelector('#campusClubsGrid');
+    const searchInput = document.querySelector('#campusSearchInput');
+    const query = (searchInput?.value || '').trim().toLowerCase();
+
+    const allEvents = [
+      { title: 'Apex AI Hackathon 2026', date: 'OCT 12 · 9:00 AM', desc: '48-hour student build marathon for intelligent campus agents and telemetry.', tag: 'Hackathon' },
+      { title: 'Cloud Native Microservices Seminar', date: 'OCT 18 · 2:00 PM', desc: 'Keynote by RedHat engineers on distributed containers & Kubernetes.', tag: 'Guest Lecture' },
+      { title: 'ACM Student Chapter Open House', date: 'OCT 24 · 4:30 PM', desc: 'Networking, open-source project matching, and peer mentoring.', tag: 'Society Meet' }
+    ];
+
+    const allClubs = [
+      { name: 'University Coding Society', leads: 'Prof. Arjun Kumar (Patron)', desc: 'Competitive programming, algorithmic problem sets, and weekly mock technical rounds.' },
+      { name: 'Apex Design & UI Guild', leads: 'Rohan Sen (Student Lead)', desc: 'Design systems, accessibility workshops, Figma prototyping, and design crits.' },
+      { name: 'Data & Machine Learning Club', leads: 'Dr. Sarah Jenkins (Advisor)', desc: 'Kaggle competitions, deep learning papers reading group, and research sprints.' }
+    ];
+
+    const filteredEvents = query
+      ? allEvents.filter((e) => `${e.title} ${e.desc} ${e.tag}`.toLowerCase().includes(query))
+      : allEvents;
+    const filteredClubs = query
+      ? allClubs.filter((c) => `${c.name} ${c.desc} ${c.leads}`.toLowerCase().includes(query))
+      : allClubs;
 
     if (eventsContainer) {
-      const events = [
-        { title: 'Apex AI Hackathon 2026', date: 'OCT 12 · 9:00 AM', desc: '48-hour student build marathon for intelligent campus agents and telemetry.', tag: 'Hackathon' },
-        { title: 'Cloud Native Microservices Seminar', date: 'OCT 18 · 2:00 PM', desc: 'Keynote by RedHat engineers on distributed containers & Kubernetes.', tag: 'Guest Lecture' },
-        { title: 'ACM Student Chapter Open House', date: 'OCT 24 · 4:30 PM', desc: 'Networking, open-source project matching, and peer mentoring.', tag: 'Society Meet' }
-      ];
+      if (filteredEvents.length === 0) {
+        eventsContainer.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;padding:12px;">No matching events found.</div>';
+      } else {
+        eventsContainer.innerHTML = filteredEvents.map((e) => {
+          const isRegistered = currentStudentEngagement.eventRsvps.includes(e.title);
+          return `
+            <div class="campus-event-card">
+              <span class="event-date-chip">${e.date}</span>
+              <h4>${e.title}</h4>
+              <p>${e.desc}</p>
+              <button type="button" class="campus-btn-action${isRegistered ? ' is-active-mint' : ''}" data-rsvp-event="${escapeHtml(e.title)}">${isRegistered ? 'Registered ✓' : 'RSVP / Add to Calendar'}</button>
+            </div>
+          `;
+        }).join('');
 
-      eventsContainer.innerHTML = events.map(e => `
-        <div class="campus-event-card">
-          <span class="event-date-chip">${e.date}</span>
-          <h4>${e.title}</h4>
-          <p>${e.desc}</p>
-          <button type="button" class="campus-btn-action" data-rsvp-event="${e.title}">RSVP / Add to Calendar</button>
-        </div>
-      `).join('');
-
-      eventsContainer.querySelectorAll('[data-rsvp-event]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          showMentyToast(`RSVP confirmed for ${btn.getAttribute('data-rsvp-event')}`, 'success');
-          btn.textContent = 'Registered ✓';
-          btn.style.background = '#dcfce7';
-          btn.style.color = '#15803d';
+        eventsContainer.querySelectorAll('[data-rsvp-event]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const title = btn.getAttribute('data-rsvp-event');
+            const already = currentStudentEngagement.eventRsvps.includes(title);
+            const action = already ? 'remove' : 'save';
+            await saveStudentEngagement(studentId, 'event_rsvp', title, {}, action);
+            if (already) {
+              currentStudentEngagement.eventRsvps = currentStudentEngagement.eventRsvps.filter((t) => t !== title);
+              showMentyToast(`RSVP cancelled for ${title}`, 'info');
+            } else {
+              currentStudentEngagement.eventRsvps.push(title);
+              showMentyToast(`RSVP confirmed for ${title}`, 'success');
+            }
+            renderHubCampusLife(studentId);
+          });
         });
-      });
+      }
     }
 
     if (clubsContainer) {
-      const clubs = [
-        { name: 'University Coding Society', leads: 'Prof. Arjun Kumar (Patron)', desc: 'Competitive programming, algorithmic problem sets, and weekly mock technical rounds.' },
-        { name: 'Apex Design & UI Guild', leads: 'Rohan Sen (Student Lead)', desc: 'Design systems, accessibility workshops, Figma prototyping, and design crits.' },
-        { name: 'Data & Machine Learning Club', leads: 'Dr. Sarah Jenkins (Advisor)', desc: 'Kaggle competitions, deep learning papers reading group, and research sprints.' }
-      ];
+      if (filteredClubs.length === 0) {
+        clubsContainer.innerHTML = '<div style="color:var(--text-tertiary);font-size:12px;padding:12px;">No matching clubs found.</div>';
+      } else {
+        clubsContainer.innerHTML = filteredClubs.map((c) => {
+          const isMember = currentStudentEngagement.clubMemberships.includes(c.name);
+          return `
+            <div class="campus-club-card">
+              <span class="hub-stat-tag">${c.leads}</span>
+              <h4>${c.name}</h4>
+              <p>${c.desc}</p>
+              <button type="button" class="campus-btn-action${isMember ? ' is-active-mint' : ''}" data-join-club="${escapeHtml(c.name)}">${isMember ? 'Member ✓' : 'Join Chapter'}</button>
+            </div>
+          `;
+        }).join('');
 
-      clubsContainer.innerHTML = clubs.map(c => `
-        <div class="campus-club-card">
-          <span class="hub-stat-tag">${c.leads}</span>
-          <h4>${c.name}</h4>
-          <p>${c.desc}</p>
-          <button type="button" class="campus-btn-action" data-join-club="${c.name}">Join Chapter</button>
-        </div>
-      `).join('');
-
-      clubsContainer.querySelectorAll('[data-join-club]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          showMentyToast(`Membership requested for ${btn.getAttribute('data-join-club')}`, 'success');
-          btn.textContent = 'Member ✓';
-          btn.style.background = '#dcfce7';
-          btn.style.color = '#15803d';
+        clubsContainer.querySelectorAll('[data-join-club]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const name = btn.getAttribute('data-join-club');
+            const already = currentStudentEngagement.clubMemberships.includes(name);
+            const action = already ? 'remove' : 'save';
+            await saveStudentEngagement(studentId, 'club_member', name, {}, action);
+            if (already) {
+              currentStudentEngagement.clubMemberships = currentStudentEngagement.clubMemberships.filter((t) => t !== name);
+              showMentyToast(`Left ${name}`, 'info');
+            } else {
+              currentStudentEngagement.clubMemberships.push(name);
+              showMentyToast(`Joined ${name}`, 'success');
+            }
+            renderHubCampusLife(studentId);
+          });
         });
-      });
+      }
+    }
+
+    if (searchInput && !window.__campusSearchBound) {
+      window.__campusSearchBound = true;
+      searchInput.addEventListener('input', () => renderHubCampusLife(currentActiveStudentId));
     }
   }
 
-  // 11. Career & Skills Workspace
-  function renderHubCareer() {
+  function renderHubCareer(studentId = currentActiveStudentId, studentObj = currentStudentHubData) {
     const skillsContainer = document.querySelector('#careerSkillsGrid');
     const oppsContainer = document.querySelector('#careerOpportunitiesList');
+    const resumeTagsEl = document.querySelector('#resumeSkillsTags');
+
+    const defaultSkills = [
+      { name: 'Python & FastAPI', level: '85%', tag: 'Advanced', category: 'Backend' },
+      { name: 'SQL & Database Optimization', level: '78%', tag: 'Proficient', category: 'Data' },
+      { name: 'Data Structures & Algorithms', level: '72%', tag: 'Intermediate', category: 'Core CS' },
+      { name: 'Web Technologies & REST', level: '90%', tag: 'Advanced', category: 'Full-Stack' }
+    ];
+    const customSkills = Array.isArray(currentStudentEngagement.skills) ? currentStudentEngagement.skills : [];
+    const mergedSkills = [...defaultSkills];
+    for (const cs of customSkills) {
+      if (!mergedSkills.some((s) => s.name.toLowerCase() === String(cs.name || '').toLowerCase())) {
+        mergedSkills.push({
+          name: cs.name,
+          level: cs.level || '78%',
+          tag: cs.tag || 'Proficient',
+          category: cs.category || 'Technical'
+        });
+      }
+    }
+
+    // Bridge live student & career state to CareerServicesStudio (React portal)
+    window.__mentyCareerState = {
+      studentId,
+      student: studentObj ? {
+        name: studentObj.name || 'Meera Nair',
+        email: studentObj.email || 'student@university.edu',
+        rollNo: studentObj.rollNo || '22BCA041',
+        course: studentObj.course || 'BCA · Semester 4',
+        cgpa: studentObj.cgpa || '3.84',
+        attendanceStatus: studentObj.attendanceStatus || studentObj.status || ''
+      } : {
+        name: 'Meera Nair',
+        email: 'meera.nair@university.edu',
+        rollNo: '22BCA041',
+        course: 'BCA · Semester 4',
+        cgpa: '3.84',
+        attendanceStatus: ''
+      },
+      skills: mergedSkills,
+      opportunityApps: Array.isArray(currentStudentEngagement.opportunityApps)
+        ? [...currentStudentEngagement.opportunityApps]
+        : []
+    };
+    window.__mentyCareerSaveSkill = async (skillName, tag = 'Proficient', level = '78%', category = 'Technical') => {
+      const clean = String(skillName || '').trim();
+      if (!clean) return false;
+      await saveStudentEngagement(currentActiveStudentId, 'skill', clean, { tag, level, category }, 'save');
+      if (!Array.isArray(currentStudentEngagement.skills)) currentStudentEngagement.skills = [];
+      const existingIdx = currentStudentEngagement.skills.findIndex(
+        (s) => String(s.name || '').toLowerCase() === clean.toLowerCase()
+      );
+      if (existingIdx >= 0) {
+        currentStudentEngagement.skills[existingIdx] = { name: clean, tag, level, category };
+      } else {
+        currentStudentEngagement.skills.push({ name: clean, tag, level, category });
+      }
+      showMentyToast(`Saved "${clean}" to your Skills`, 'success');
+      renderHubCareer(currentActiveStudentId, currentStudentHubData);
+      return true;
+    };
+    window.__mentyCareerApplyOpp = async (role) => {
+      if (!role) return false;
+      if (!Array.isArray(currentStudentEngagement.opportunityApps)) currentStudentEngagement.opportunityApps = [];
+      if (currentStudentEngagement.opportunityApps.includes(role)) return true;
+      await saveStudentEngagement(currentActiveStudentId, 'opportunity_app', role, {}, 'save');
+      currentStudentEngagement.opportunityApps.push(role);
+      showMentyToast(`Application submitted for ${role}`, 'success');
+      renderHubCareer(currentActiveStudentId, currentStudentHubData);
+      return true;
+    };
+    window.__mentyCareerToast = (msg, type = 'success') => showMentyToast(msg, type);
+    window.dispatchEvent(new CustomEvent('menty:career-updated', { detail: window.__mentyCareerState }));
 
     if (skillsContainer) {
-      const skills = [
-        { name: 'Python & FastApi', level: '85%', tag: 'Advanced' },
-        { name: 'SQL & Database Optimization', level: '78%', tag: 'Proficient' },
-        { name: 'Data Structures & Algorithms', level: '72%', tag: 'Intermediate' },
-        { name: 'Web Technologies & REST', level: '90%', tag: 'Advanced' }
-      ];
-
-      skillsContainer.innerHTML = skills.map(s => `
+      skillsContainer.innerHTML = mergedSkills.map((s) => `
         <div class="skill-matrix-item">
           <div class="skill-header">
-            <span>${s.name}</span>
-            <small style="color: var(--purple-dark);">${s.tag} (${s.level})</small>
+            <span>${escapeHtml(s.name)}</span>
+            <small style="color: var(--text-secondary);">${escapeHtml(s.tag)} (${escapeHtml(s.level)})</small>
           </div>
           <div class="skill-bar-wrap">
-            <div class="skill-bar-fill" style="width: ${s.level};"></div>
+            <div class="skill-bar-fill" style="width: ${escapeHtml(s.level)};"></div>
           </div>
         </div>
       `).join('');
+    }
+
+    // Sync Resume Preview with live student profile & skills
+    if (studentObj && studentObj.name) {
+      const rName = document.querySelector('#resumeName');
+      const rContact = document.querySelector('#resumeContact');
+      const rEdu = document.querySelector('#resumeEdu');
+      if (rName) rName.textContent = studentObj.name;
+      if (rContact) rContact.textContent = `${studentObj.email || 'student@university.edu'} · ${studentObj.rollNo || ''}`;
+      if (rEdu) rEdu.textContent = `${studentObj.course || 'BCA · Semester 4'} · CGPA 3.84`;
+    }
+    if (resumeTagsEl) {
+      resumeTagsEl.innerHTML = mergedSkills.map((s) => `<span>${escapeHtml(s.name)}</span>`).join('');
     }
 
     if (oppsContainer) {
@@ -11070,28 +14800,74 @@ function setupSaaSPersonaAndRoleViews() {
         { role: 'Research Fellow (Undergraduate)', company: 'Distributed Systems Lab', stipend: 'INR 20,000 / mo', deadline: 'Due in 12 days' }
       ];
 
-      oppsContainer.innerHTML = opps.map(o => `
-        <div class="opp-card-row">
-          <div class="opp-meta">
-            <strong>${o.role} — ${o.company}</strong>
-            <small>${o.stipend} · <span style="color: #ea580c; font-weight: 700;">${o.deadline}</span></small>
+      oppsContainer.innerHTML = opps.map((o) => {
+        const applied = currentStudentEngagement.opportunityApps.includes(o.role);
+        return `
+          <div class="opp-card-row">
+            <div class="opp-meta">
+              <strong>${o.role} — ${o.company}</strong>
+              <small>${o.stipend} · <span style="color: var(--status-warning); font-weight: 700;">${o.deadline}</span></small>
+            </div>
+            <button type="button" class="hub-btn ${applied ? 'secondary' : 'primary'}" data-apply-opp="${escapeHtml(o.role)}">${applied ? 'Applied ✓' : 'Apply'}</button>
           </div>
-          <button type="button" class="hub-btn primary" data-apply-opp="${o.role}">Apply</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
-      oppsContainer.querySelectorAll('[data-apply-opp]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          showMentyToast(`Application drafted using Menty Resume Builder for ${btn.getAttribute('data-apply-opp')}`, 'success');
+      oppsContainer.querySelectorAll('[data-apply-opp]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const role = btn.getAttribute('data-apply-opp');
+          if (currentStudentEngagement.opportunityApps.includes(role)) return;
+          await saveStudentEngagement(studentId, 'opportunity_app', role, {}, 'save');
+          currentStudentEngagement.opportunityApps.push(role);
+          showMentyToast(`Application submitted for ${role}`, 'success');
+          renderHubCareer(studentId, studentObj);
         });
       });
     }
 
-    const btnExportResume = document.querySelector('#btnExportResume');
-    if (btnExportResume) {
-      btnExportResume.addEventListener('click', () => {
-        window.print();
-      });
+    if (!window.__careerListenersBound) {
+      window.__careerListenersBound = true;
+      const addBox = document.querySelector('#addSkillBox');
+      const btnAdd = document.querySelector('#btnAddSkillBtn');
+      const btnCancel = document.querySelector('#btnCancelAddSkill');
+      const btnSave = document.querySelector('#btnSaveNewSkill');
+      const nameInput = document.querySelector('#newSkillNameInput');
+      const profSelect = document.querySelector('#newSkillProficiencySelect');
+      const catSelect = document.querySelector('#newSkillCategorySelect');
+
+      if (btnAdd && addBox) {
+        btnAdd.addEventListener('click', () => {
+          addBox.hidden = false;
+          nameInput?.focus();
+        });
+      }
+      if (btnCancel && addBox) {
+        btnCancel.addEventListener('click', () => {
+          addBox.hidden = true;
+        });
+      }
+      if (btnSave && nameInput && profSelect) {
+        btnSave.addEventListener('click', async () => {
+          const skillName = nameInput.value.trim();
+          if (!skillName) {
+            showMentyToast('Enter a skill name first', 'error');
+            return;
+          }
+          const [tag, level] = String(profSelect.value || 'Proficient|78%').split('|');
+          const category = catSelect?.value || 'Technical';
+          await saveStudentEngagement(currentActiveStudentId, 'skill', skillName, { tag, level, category }, 'save');
+          currentStudentEngagement.skills.push({ name: skillName, tag, level, category });
+          nameInput.value = '';
+          if (addBox) addBox.hidden = true;
+          showMentyToast(`Added "${skillName}" to your Skills Matrix`, 'success');
+          renderHubCareer(currentActiveStudentId, currentStudentHubData);
+        });
+      }
+
+      const btnExportResume = document.querySelector('#btnExportResume');
+      if (btnExportResume) {
+        btnExportResume.addEventListener('click', () => window.print());
+      }
     }
   }
 
@@ -11232,34 +15008,72 @@ function setupSaaSPersonaAndRoleViews() {
       if (timelineStepMentor) timelineStepMentor.className = 'timeline-step active';
       if (timelineStepDean) timelineStepDean.className = 'timeline-step';
       if (timelineStepFinal) timelineStepFinal.className = 'timeline-step';
+    } else if (status === 'RECOMMENDED_BY_MENTOR') {
+      if (timelineStepMentor) timelineStepMentor.className = 'timeline-step done';
+      if (timelineStepDean) timelineStepDean.className = 'timeline-step active';
+      if (timelineStepFinal) timelineStepFinal.className = 'timeline-step';
     } else if (status === 'APPROVED_BY_DEAN') {
       if (timelineStepMentor) timelineStepMentor.className = 'timeline-step done';
       if (timelineStepDean) timelineStepDean.className = 'timeline-step done';
       if (timelineStepFinal) timelineStepFinal.className = 'timeline-step done';
+    } else if (status === 'REVISION_REQUESTED') {
+      if (timelineStepMentor) timelineStepMentor.className = 'timeline-step active';
+      if (timelineStepDean) timelineStepDean.className = 'timeline-step';
+      if (timelineStepFinal) timelineStepFinal.className = 'timeline-step';
+    } else {
+      if (timelineStepMentor) timelineStepMentor.className = 'timeline-step';
+      if (timelineStepDean) timelineStepDean.className = 'timeline-step';
+      if (timelineStepFinal) timelineStepFinal.className = 'timeline-step';
     }
     refreshIcons();
   }
 
   // 13. Student Mentor Appointments & Chat Listeners
+  const btnToggleBooking = document.querySelector('#btnStudentToggleBooking');
+  const bookingWrap = document.querySelector('#studentBookingFormWrap');
+  if (btnToggleBooking && bookingWrap) {
+    bookingWrap.style.display = 'none';
+    btnToggleBooking.addEventListener('click', () => {
+      const isHidden = bookingWrap.hidden || bookingWrap.style.display === 'none';
+      bookingWrap.hidden = !isHidden;
+      bookingWrap.style.display = isHidden ? 'flex' : 'none';
+    });
+  }
+
   const btnBookMentor = document.querySelector('#btnStudentBookCheckin');
   if (btnBookMentor) {
     btnBookMentor.addEventListener('click', async () => {
+      const preferredTime = document.querySelector('#studentBookTime')?.value || '2:30 PM';
+      const preferredDate = document.querySelector('#studentBookDate')?.value || window.__mentyStudentBookDate || getSelectedUiverseDateIso();
+      const mode = document.querySelector('#studentBookMode')?.value || 'online';
+      const agendaInput = document.querySelector('#studentBookAgenda');
+      const agenda = (agendaInput?.value || '').trim() || 'Attendance & Academic Check-in';
+
       try {
         const res = await fetch(`${apiBase}/api/student/meetings/request`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             studentId: currentActiveStudentId,
-            preferredTime: '12:00',
-            agenda: 'Attendance Remediation & Form 4B Dossier Review',
-            mode: 'online'
+            preferredDate,
+            preferredTime,
+            agenda,
+            mode
           })
         });
 
         const data = await res.json();
         if (data.success) {
-          showMentyToast('1-on-1 check-in confirmed with Prof. Arjun Kumar at 12:00 PM!', 'success');
+          showMentyToast(`10-min check-in confirmed for ${preferredDate} at ${preferredTime}!`, 'success');
+          window.dispatchEvent(new CustomEvent('menty:calendar-updated'));
+          if (agendaInput) agendaInput.value = '';
+          if (bookingWrap) {
+            bookingWrap.hidden = true;
+            bookingWrap.style.display = 'none';
+          }
           loadStudentMeetingsData(currentActiveStudentId);
+        } else {
+          showMentyToast(data.message || 'Failed to book meeting slot', 'error');
         }
       } catch (e) {
         showMentyToast('Failed to book meeting slot', 'error');
@@ -11270,14 +15084,59 @@ function setupSaaSPersonaAndRoleViews() {
   const btnOpenMentorChat = document.querySelector('#btnStudentOpenMentorChat');
   if (btnOpenMentorChat) {
     btnOpenMentorChat.addEventListener('click', () => {
-      if (typeof switchToMessagesView === 'function') {
-        const targetConvId = currentActiveStudentId === 'student-3' ? 'conv-1790862439875' : 'conv-101';
-        switchToMessagesView(targetConvId);
-      }
+      const mentorName = document.querySelector('#studentMentorName')?.textContent?.trim() || 'Prof. Arjun Kumar';
+      window.dispatchEvent(new CustomEvent('menty:open-student-chat', {
+        detail: { studentId: currentActiveStudentId, mentorName }
+      }));
     });
   }
 
-  // Navigation tab listeners
+  // Navigation tab listeners (Sidebar + Legacy Hub Tabs + Initial Route Sync)
+  const syncStudentRouteFromPath = () => {
+    const path = window.location.pathname;
+    if (STUDENT_ROUTE_TO_TAB[path]) {
+      const messagesView = document.querySelector('#messagesView');
+      const studentSec = document.querySelector('#student-portal');
+      if (messagesView) {
+        messagesView.hidden = true;
+        messagesView.style.display = 'none';
+      }
+      if (studentSec) {
+        studentSec.hidden = false;
+        studentSec.style.display = 'flex';
+      }
+      switchStudentHubTab(STUDENT_ROUTE_TO_TAB[path]);
+    }
+  };
+
+  document.querySelectorAll('.student-main-nav .nav-item[data-route]').forEach((navItem) => {
+    navItem.addEventListener('click', (e) => {
+      const route = navItem.getAttribute('data-route');
+      if (!route) return;
+      if (route === '/student/messages' || route === '/student/calendar') return; // handled by workspace view controller
+      const targetTab = STUDENT_ROUTE_TO_TAB[route];
+      if (!targetTab) return;
+      e.preventDefault();
+      const messagesView = document.querySelector('#messagesView');
+      const studentSec = document.querySelector('#student-portal');
+      if (messagesView) {
+        messagesView.hidden = true;
+        messagesView.style.display = 'none';
+      }
+      if (studentSec) {
+        studentSec.hidden = false;
+        studentSec.style.display = 'flex';
+      }
+      switchStudentHubTab(targetTab);
+      if (window.location.pathname !== route) {
+        window.history.pushState({}, '', route);
+      }
+    });
+  });
+
+  window.addEventListener('popstate', syncStudentRouteFromPath);
+  syncStudentRouteFromPath();
+
   document.querySelectorAll('.hub-nav-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       const target = tab.getAttribute('data-hub-tab');
@@ -11329,37 +15188,123 @@ function setupSaaSPersonaAndRoleViews() {
   setupHubFocusTimer();
   setupHubForm4BStepper();
 
-  // Load Student's Specific 1-on-1 Meetings with Mentor
+  // Load Student's Specific 1-on-1 Meetings, Mentor Profile & Shared Notes from Supabase
   async function loadStudentMeetingsData(studentId) {
     const listEl = document.querySelector('#studentMentorMeetingList');
+    const notesEl = document.querySelector('#studentMentorNotesList');
+    const countEl = document.querySelector('#studentConfirmedMeetingsCount');
     if (!listEl) return;
 
     try {
-      const res = await fetch(`${apiBase}/api/student/meetings?studentId=${studentId}`);
+      const [res, rtcRes] = await Promise.all([
+        fetch(`${apiBase}/api/student/meetings?studentId=${encodeURIComponent(studentId)}`),
+        fetch(`${apiBase}/api/rtc/rooms/active`, { credentials: 'include' }).catch(() => null)
+      ]);
       const data = await res.json();
-      const meetings = (data && data.meetings) ? data.meetings : [];
+      const meetingsRaw = (data && data.meetings) ? data.meetings : [];
+      const parseMtgMinutes = (timeStr = '', periodStr = '') => {
+        const raw = `${timeStr} ${periodStr}`.trim();
+        const match = raw.match(/(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i);
+        if (!match) return Number.MAX_SAFE_INTEGER;
+        let h = Number(match[1]);
+        const min = Number(match[2]);
+        const per = match[3]?.toUpperCase();
+        if (per === 'PM' && h < 12) h += 12;
+        if (per === 'AM' && h === 12) h = 0;
+        return h * 60 + min;
+      };
+      const meetings = [...meetingsRaw].sort((a, b) => {
+        const da = a.date || a.meeting_date || '';
+        const db = b.date || b.meeting_date || '';
+        if (da && db && da !== db) return da.localeCompare(db);
+        if (da && !db) return -1;
+        if (!da && db) return 1;
+        return parseMtgMinutes(a.time, a.period) - parseMtgMinutes(b.time, b.period);
+      });
+      const notes = (data && data.notes) ? data.notes : [];
+      const mentor = data && data.mentor ? data.mentor : null;
+
+      if (mentor) {
+        const mAvatar = document.querySelector('#studentMentorAvatar');
+        const mName = document.querySelector('#studentMentorName');
+        const mDept = document.querySelector('#studentMentorDept');
+        const mHours = document.querySelector('#studentMentorHours');
+        if (mAvatar) mAvatar.textContent = mentor.initials || 'AK';
+        if (mName) mName.textContent = mentor.name || 'Prof. Arjun Kumar';
+        if (mDept) mDept.textContent = `${mentor.department || 'Department of Computer Applications'} · Office: ${mentor.office || 'Cabin 204'}`;
+        if (mHours) mHours.textContent = `Consultation Hours: ${mentor.hours || 'Mon - Thu, 2:00 PM - 4:00 PM'} · ${mentor.email || 'arjun.kumar@university.edu'}`;
+      }
+
+      if (countEl) {
+        countEl.textContent = `${meetings.length} Session${meetings.length === 1 ? '' : 's'}`;
+      }
+
+      let activeRooms = [];
+      if (rtcRes && rtcRes.ok) {
+        const rtcData = await rtcRes.json();
+        activeRooms = rtcData?.rooms || [];
+      }
+
+      const liveBannerHtml = activeRooms.length > 0
+        ? `
+          <div class="student-live-sync-banner">
+            <div>
+              <strong>Live Quick Sync in Progress</strong>
+              <small>${escapeHtml(activeRooms[0].mentorName || 'Prof. Arjun Kumar')} is waiting in the meeting room</small>
+            </div>
+            <button type="button" class="primary-button compose-btn" id="studentJoinLiveSyncBtn" data-room-id="${escapeHtml(activeRooms[0].roomId)}">
+              <i data-lucide="video"></i>
+              <span>Join Live Sync</span>
+            </button>
+          </div>
+        `
+        : '';
 
       if (meetings.length === 0) {
-        listEl.innerHTML = `
-          <div style="text-align: center; padding: 20px 10px; color: var(--muted); font-size: 12px; background: #fafafc; border-radius: 8px;">
-            <i data-lucide="calendar" style="width: 22px; height: 22px; margin: 0 auto 6px; display: block; color: #a0a6b8;"></i>
-            <span>No 1-on-1 check-ins scheduled currently.</span>
+        listEl.innerHTML = liveBannerHtml + `
+          <div style="text-align: center; padding: 20px 10px; color: var(--text-tertiary); font-size: 12px;">
+            <i data-lucide="calendar" style="width: 22px; height: 22px; margin: 0 auto 6px; display: block; color: var(--text-tertiary);"></i>
+            <span>No 1-on-1 check-ins scheduled yet. Use "Book 1-on-1 Check-in" above to pick a slot.</span>
           </div>
         `;
       } else {
-        listEl.innerHTML = meetings.map(m => `
-          <div class="meeting-row" style="background: #fafafc; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #f1f2f8;">
-            <div class="meeting-time">
-              <strong>${m.time}</strong>
-              <span>${m.period || 'PM'}</span>
+        listEl.innerHTML = liveBannerHtml + meetings.map((m) => `
+          <div class="hub-priority-item" data-meeting-date="${escapeHtml(m.date || m.meeting_date || '')}" style="margin-bottom: 8px;">
+            <div class="p-item-left">
+              <div style="min-width:68px;font-weight:700;color:var(--text-primary);font-size:12px;">${escapeHtml(m.time || '')} ${escapeHtml(m.period || '')}</div>
+              <div class="p-item-text">
+                <strong>${escapeHtml(m.type || '1-on-1 Mentoring')}</strong>
+                <p>With ${escapeHtml(mentor?.name || 'Prof. Arjun Kumar')} · ${escapeHtml(m.mode || 'online')}</p>
+              </div>
             </div>
-            <div class="meeting-info">
-              <h3 style="font-size: 13px;">${m.type || '1-on-1 Mentoring'}</h3>
-              <p style="font-size: 11px; color: #64748b;">With Prof. Arjun Kumar · ${m.duration || '15 min'}</p>
-            </div>
-            <span class="status-tag positive" style="font-size: 10px;">${m.status || 'Confirmed'}</span>
+            <span class="sched-status-text sched-status-sage">${escapeHtml(m.status || 'Scheduled')}</span>
           </div>
         `).join('');
+      }
+
+      if (notesEl) {
+        if (notes.length === 0) {
+          notesEl.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-tertiary);font-size:12px;">No mentor feedback notes recorded yet.</div>';
+        } else {
+          notesEl.innerHTML = notes.map((n) => `
+            <div class="hub-priority-item">
+              <div class="p-item-text">
+                <strong>${escapeHtml(n.author || 'Faculty Mentor')} · ${escapeHtml(n.date || '')}</strong>
+                <p>${escapeHtml(n.text || '')}</p>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      const joinLiveBtn = document.querySelector('#studentJoinLiveSyncBtn');
+      if (joinLiveBtn) {
+        joinLiveBtn.addEventListener('click', () => {
+          const rId = joinLiveBtn.getAttribute('data-room-id');
+          if (rId && typeof window.joinVirtualRoomAsStudent === 'function') {
+            window.joinVirtualRoomAsStudent(rId);
+          }
+        });
       }
 
       refreshIcons();
@@ -11375,18 +15320,8 @@ function setupSaaSPersonaAndRoleViews() {
     });
   }
 
-  // Dean Refresh & Bulk Endorse Listeners
-  const deanRefresh = document.querySelector('#deanRefreshBtn');
-  if (deanRefresh) {
-    deanRefresh.addEventListener('click', loadDeanConsoleData);
-  }
-
-  const deanBulkBtn = document.querySelector('#deanBulkApproveBtn');
-  if (deanBulkBtn) {
-    deanBulkBtn.addEventListener('click', () => {
-      approveCondonationBulk(['student-1', 'student-3']);
-    });
-  }
+  // Initialize Dean Dashboard Event System
+  setupDeanDashboardEvents();
 }
 
 // ----------------------------------------------------------------------------
@@ -11447,7 +15382,594 @@ function setupToolsDropdown() {
 // ----------------------------------------------------------------------------
 // 14. Application Initialization
 // ----------------------------------------------------------------------------
+// 13.7 Global Light & Dark Theme Controller (Mentor · Student · Dean)
+// ----------------------------------------------------------------------------
+function applyMentyTheme(theme) {
+  const isDark = theme === 'dark';
+  const resolved = isDark ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', resolved);
+  document.documentElement.classList.toggle('dark', isDark);
+  document.documentElement.classList.toggle('light-mode', !isDark);
+  document.documentElement.classList.remove('theme-transitioning');
+  if (document.body) {
+    document.body.classList.toggle('dark', isDark);
+    document.body.classList.toggle('light-mode', !isDark);
+  }
+
+  // Sun/Moon slider: checked = Light Mode (Sun), unchecked = Dark Mode (Moon)
+  document.querySelectorAll('#themeToggleCheckbox, .uiverse-theme-checkbox').forEach((cb) => {
+    cb.checked = !isDark;
+    cb.setAttribute('aria-checked', String(!isDark));
+  });
+
+  try {
+    window.dispatchEvent(new CustomEvent('menty:theme-change', { detail: { theme: resolved } }));
+  } catch (e) {}
+}
+
+let mentyActiveThemeTransition = null;
+
+function transitionMentyTheme(nextTheme, sourceEl) {
+  const resolved = nextTheme === 'light' ? 'light' : 'dark';
+  try {
+    localStorage.setItem('menty_theme', resolved);
+  } catch (e) {}
+
+  if (typeof window.__mentyRunThemeTransition === 'function') {
+    window.__mentyRunThemeTransition(resolved, sourceEl);
+    return;
+  }
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || prefersReduced) {
+    applyMentyTheme(resolved);
+    return;
+  }
+
+  if (mentyActiveThemeTransition) {
+    try { mentyActiveThemeTransition.skipTransition?.(); } catch (e) {}
+    mentyActiveThemeTransition = null;
+    document.documentElement.classList.remove('theme-transitioning');
+  }
+
+  const sliderEl = sourceEl?.closest?.('.uiverse-theme-switch') || sourceEl || document.querySelector('.uiverse-theme-switch');
+  const rect = sliderEl?.getBoundingClientRect?.();
+  const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 52;
+  const y = rect ? rect.top + rect.height / 2 : 34;
+  const endRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+
+  document.documentElement.classList.add('theme-transitioning');
+  const transition = document.startViewTransition(() => {
+    applyMentyTheme(resolved);
+  });
+  mentyActiveThemeTransition = transition;
+
+  transition.ready
+    .then(() => {
+      if (mentyActiveThemeTransition !== transition) return;
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`
+          ]
+        },
+        {
+          duration: 420,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)'
+        }
+      );
+    })
+    .catch(() => {});
+
+  transition.finished
+    .finally(() => {
+      if (mentyActiveThemeTransition === transition) mentyActiveThemeTransition = null;
+      document.documentElement.classList.remove('theme-transitioning');
+    })
+    .catch(() => {});
+}
+
+function setupThemeToggle() {
+  let savedTheme = null;
+  try {
+    savedTheme = localStorage.getItem('menty_theme');
+  } catch (e) {}
+
+  if (savedTheme !== 'dark' && savedTheme !== 'light') {
+    savedTheme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+
+  applyMentyTheme(savedTheme);
+
+  const checkbox = document.querySelector('#themeToggleCheckbox');
+  if (checkbox && checkbox.dataset.themeBound !== '1') {
+    checkbox.dataset.themeBound = '1';
+    const switchEl = checkbox.closest('.uiverse-theme-switch') || checkbox;
+    checkbox.addEventListener('change', () => {
+      const nextTheme = checkbox.checked ? 'light' : 'dark';
+      transitionMentyTheme(nextTheme, switchEl);
+    });
+  }
+}
+
+function setupMentorDashboardRedesignListeners() {
+  // 1. Needs Attention vs My Mentees (Directory) mode toggle
+  document.querySelectorAll('[data-mentor-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-mentor-view') || 'attention';
+      currentMentorViewMode = mode;
+      document.querySelectorAll('[data-mentor-view]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-mentor-view') === mode);
+      });
+      isPriorityListExpanded = false;
+      renderStudents();
+    });
+  });
+
+  // 2. Follow-up status filter dropdown
+  const statusSelect = document.querySelector('#mentorFollowUpStatusFilter');
+  if (statusSelect) {
+    statusSelect.addEventListener('change', (e) => {
+      currentMentorStatusFilter = e.target.value || 'all';
+      isPriorityListExpanded = false;
+      renderStudents();
+    });
+  }
+
+  // 3. Sort dropdown
+  const sortSelect = document.querySelector('#mentorStudentSortSelect');
+  if (sortSelect) {
+    sortSelect.addEventListener('change', (e) => {
+      currentMentorSort = e.target.value || 'priority';
+      renderStudents();
+    });
+  }
+
+  // 4. Menty AI Quick Prompt buttons
+  document.querySelectorAll('.ai-quick-prompt-btn[data-ai-prompt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const promptText = btn.getAttribute('data-ai-prompt');
+      if (typeof openMentyModal === 'function') {
+        openMentyModal();
+      } else {
+        const openBtn = document.querySelector('[data-open-assistant]');
+        if (openBtn) openBtn.click();
+      }
+      if (promptText) {
+        setTimeout(() => {
+          const chatInput = document.querySelector('#mentyChatInput');
+          const sendBtn = document.querySelector('#mentyChatSendBtn');
+          if (chatInput) {
+            chatInput.value = promptText;
+            chatInput.focus();
+            if (sendBtn) sendBtn.click();
+          }
+        }, 120);
+      }
+    });
+  });
+
+  // 5. Mentor Modular Sidebar + Drag-and-Drop Dashboard Canvas Controller
+  setupMentorModularWorkspace();
+}
+
+function setupMentorModularWorkspace() {
+  const MENTOR_MODULES_META = {
+    calendar: { id: 'calendar', domId: 'mentorModCalendar', title: 'Calendar & Reminders', icon: 'calendar' },
+    'ai-copilot': { id: 'ai-copilot', domId: 'mentorModAiCopilot', title: 'Menty Co-Pilot', icon: 'sparkles' },
+    messages: { id: 'messages', domId: 'mentorModMessages', title: 'Messages', icon: 'message-square' }
+  };
+
+  function renderMentorMessagesModule() {
+    const listEl = document.querySelector('#mentorModMessagesList');
+    const unreadEl = document.querySelector('#mentorModMessagesUnread');
+    const openInboxBtn = document.querySelector('#mentorModOpenFullInboxBtn');
+    if (!listEl) return;
+
+    if (openInboxBtn && !openInboxBtn.dataset.bound) {
+      openInboxBtn.dataset.bound = '1';
+      openInboxBtn.addEventListener('click', () => {
+        document.querySelector('#navMessages')?.click();
+      });
+    }
+
+    let conversations = [];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.MESSAGES);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) conversations = parsed;
+      }
+    } catch (e) {}
+
+    const activeThreads = conversations.filter((c) => !c.archived && c.folder !== 'archived');
+    const unreadCount = activeThreads.filter((c) => c.unread).length;
+    if (unreadEl) {
+      unreadEl.textContent = String(unreadCount);
+      unreadEl.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
+    }
+
+    if (activeThreads.length === 0) {
+      listEl.innerHTML = `<div style="padding: 16px; border-radius: 10px; border: 1px dashed var(--border-primary); color: var(--text-tertiary); font-size: 13px; text-align: center;">No active mentee messages right now.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = activeThreads.slice(0, 6).map((c) => {
+      const senderName = (c.sender && c.sender.name) || 'Student';
+      const senderRole = (c.sender && c.sender.role) || 'Mentee';
+      const subject = c.subject || 'Message thread';
+      const snippet = c.snippet || (Array.isArray(c.messages) && c.messages.length ? c.messages[c.messages.length - 1].body : '');
+      const time = c.timestamp || '';
+      return `
+        <button type="button" class="mentor-mod-msg-row" data-open-conv-id="${escapeHtml(c.id)}" style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:11px 13px;border-radius:10px;border:1px solid var(--border-primary);background:var(--background-secondary);cursor:pointer;">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+              ${c.unread ? '<span style="width:7px;height:7px;border-radius:50%;background:var(--accent-primary);flex-shrink:0;"></span>' : ''}
+              <strong style="font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(senderName)}</strong>
+              <span style="font-size:11px;color:var(--muted);">${escapeHtml(senderRole)}</span>
+            </div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(subject)}</div>
+            <div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escapeHtml(snippet)}</div>
+          </div>
+          <span style="font-size:11px;color:var(--muted);white-space:nowrap;flex-shrink:0;">${escapeHtml(time)}</span>
+        </button>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-open-conv-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const convId = btn.getAttribute('data-open-conv-id');
+        document.querySelector('#navMessages')?.click();
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('menty:open-conversation', { detail: { convId } }));
+          document.querySelector(`[data-conv-id="${convId}"]`)?.click();
+        }, 60);
+      });
+    });
+  }
+  window.__renderMentorMessagesModule = renderMentorMessagesModule;
+
+  let activeMentorPage = 'home';
+
+  function getPinnedMentorModules() {
+    try {
+      const raw = localStorage.getItem('menty_mentor_pinned_modules');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((id) => Boolean(MENTOR_MODULES_META[id]));
+        }
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function savePinnedMentorModules(list) {
+    try {
+      localStorage.setItem('menty_mentor_pinned_modules', JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  let pinnedMentorModules = getPinnedMentorModules();
+
+  function updateMentorSidebarBadges() {
+    const countBadge = document.querySelector('#mentorCanvasCountBadge');
+    if (countBadge) {
+      countBadge.textContent = String(pinnedMentorModules.length);
+      countBadge.style.display = pinnedMentorModules.length > 0 ? 'inline-flex' : 'none';
+    }
+    document.querySelectorAll('.mentor-main-nav .dean-nav-pin-btn[data-mentor-pin-module]').forEach((btn) => {
+      const mId = btn.getAttribute('data-mentor-pin-module');
+      const isPinned = pinnedMentorModules.includes(mId);
+      btn.classList.toggle('pinned', isPinned);
+      btn.setAttribute('title', isPinned ? 'Pinned on Dashboard (click to remove)' : 'Pin to Dashboard Canvas');
+      btn.innerHTML = `<i data-lucide="${isPinned ? 'check' : 'plus'}"></i>`;
+    });
+  }
+
+  function renderMentorWorkspaceLayout() {
+    const homeEl = document.querySelector('#mentorHomeView');
+    const singleHost = document.querySelector('#mentorSinglePageHost');
+    const singleMount = document.querySelector('#mentorSinglePageMount');
+    const singleTitle = document.querySelector('#mentorSinglePageTitle');
+    const singlePinBtn = document.querySelector('#mentorSinglePagePinBtn');
+    const canvasDropzone = document.querySelector('#mentorCanvasDropzone');
+    const canvasStack = document.querySelector('#mentorCanvasStack');
+    const vault = document.querySelector('#mentorModuleVault');
+
+    if (!homeEl || !singleHost || !vault) return;
+
+    // Park all modules safely in vault before remounting (preserves DOM + event listeners)
+    Object.values(MENTOR_MODULES_META).forEach((meta) => {
+      const el = document.getElementById(meta.domId);
+      if (el && el.parentElement !== vault) {
+        vault.appendChild(el);
+      }
+    });
+
+    if (activeMentorPage === 'home') {
+      homeEl.hidden = false;
+      homeEl.style.display = 'block';
+      singleHost.hidden = true;
+      singleHost.style.display = 'none';
+
+      if (canvasStack) canvasStack.innerHTML = '';
+      if (canvasDropzone) {
+        canvasDropzone.style.display = pinnedMentorModules.length > 0 ? 'flex' : 'none';
+      }
+
+      pinnedMentorModules.forEach((modId, idx) => {
+        const meta = MENTOR_MODULES_META[modId];
+        const modEl = meta ? document.getElementById(meta.domId) : null;
+        if (!meta || !modEl || !canvasStack) return;
+        if (modId === 'messages') renderMentorMessagesModule();
+
+        const levelCard = document.createElement('section');
+        levelCard.className = 'dean-stacked-level';
+        levelCard.setAttribute('data-mentor-stacked-module', modId);
+        levelCard.setAttribute('draggable', 'true');
+
+        levelCard.innerHTML = `
+          <div class="dean-stacked-header">
+            <div class="dean-stacked-title-group">
+              <span class="dean-drag-handle" title="Drag to reorder level"><i data-lucide="grip-vertical"></i></span>
+              <span class="dean-level-num">LEVEL ${idx + 1}</span>
+              <i data-lucide="${meta.icon}" class="dean-level-icon"></i>
+              <h3 class="dean-stacked-title">${escapeHtml(meta.title)}</h3>
+            </div>
+            <div class="dean-stacked-controls">
+              <button type="button" class="dean-level-btn" data-mentor-level-open="${modId}" title="Open dedicated page">
+                <i data-lucide="maximize-2"></i>
+                <span>Full Page</span>
+              </button>
+              <button type="button" class="dean-level-btn" data-mentor-level-collapse="${modId}" title="Collapse or expand">
+                <i data-lucide="chevron-up"></i>
+              </button>
+              <button type="button" class="dean-level-btn danger" data-mentor-level-remove="${modId}" title="Remove from Dashboard">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+          </div>
+          <div class="dean-stacked-body"></div>
+        `;
+
+        levelCard.querySelector('.dean-stacked-body').appendChild(modEl);
+        canvasStack.appendChild(levelCard);
+
+        levelCard.querySelector(`[data-mentor-level-open="${modId}"]`).addEventListener('click', () => {
+          setMentorActivePage(modId);
+        });
+        levelCard.querySelector(`[data-mentor-level-collapse="${modId}"]`).addEventListener('click', (e) => {
+          const isCollapsed = levelCard.classList.toggle('is-collapsed');
+          const icon = e.currentTarget.querySelector('i');
+          if (icon) icon.setAttribute('data-lucide', isCollapsed ? 'chevron-down' : 'chevron-up');
+          refreshIcons();
+        });
+        levelCard.querySelector(`[data-mentor-level-remove="${modId}"]`).addEventListener('click', () => {
+          unpinMentorModule(modId);
+        });
+
+        levelCard.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/mentor-reorder', modId);
+          levelCard.classList.add('is-reordering');
+        });
+        levelCard.addEventListener('dragend', () => {
+          levelCard.classList.remove('is-reordering');
+        });
+        levelCard.addEventListener('dragover', (e) => {
+          if (e.dataTransfer.types.includes('text/mentor-reorder')) {
+            e.preventDefault();
+            levelCard.classList.add('drag-over');
+          }
+        });
+        levelCard.addEventListener('dragleave', () => {
+          levelCard.classList.remove('drag-over');
+        });
+        levelCard.addEventListener('drop', (e) => {
+          const fromId = e.dataTransfer.getData('text/mentor-reorder');
+          levelCard.classList.remove('drag-over');
+          if (fromId) {
+            e.preventDefault();
+            e.stopPropagation();
+            reorderMentorPinnedModule(fromId, modId);
+          }
+        });
+      });
+    } else {
+      const meta = MENTOR_MODULES_META[activeMentorPage];
+      const modEl = meta ? document.getElementById(meta.domId) : null;
+      homeEl.hidden = true;
+      homeEl.style.display = 'none';
+      singleHost.hidden = false;
+      singleHost.style.display = 'flex';
+
+      if (singleTitle && meta) singleTitle.textContent = meta.title;
+      if (singleMount && modEl) {
+        singleMount.innerHTML = '';
+        singleMount.appendChild(modEl);
+      }
+      if (singlePinBtn && meta) {
+        const isPinned = pinnedMentorModules.includes(meta.id);
+        singlePinBtn.innerHTML = isPinned
+          ? `<i data-lucide="check"></i><span>Pinned on Dashboard</span>`
+          : `<i data-lucide="pin"></i><span>Pin to Dashboard</span>`;
+        singlePinBtn.classList.toggle('is-pinned', isPinned);
+      }
+    }
+
+    updateMentorSidebarBadges();
+    refreshIcons();
+  }
+
+  function setMentorActivePage(page) {
+    if (page !== 'home' && !MENTOR_MODULES_META[page]) page = 'home';
+    activeMentorPage = page;
+
+    // Ensure #dashboard container is visible when opening a mentor module
+    const dashboardEl = document.querySelector('#dashboard');
+    if (dashboardEl && (dashboardEl.hidden || dashboardEl.style.display === 'none')) {
+      if (typeof switchToDashboardView === 'function') {
+        switchToDashboardView(false);
+      }
+    }
+
+    document.querySelectorAll('.mentor-main-nav .nav-item').forEach((item) => {
+      const itemPage = item.getAttribute('data-mentor-page');
+      if (itemPage) {
+        item.classList.toggle('active', itemPage === page);
+      } else {
+        item.classList.remove('active');
+      }
+    });
+
+    renderMentorWorkspaceLayout();
+  }
+
+  function pinMentorModule(moduleId, switchToHome = true) {
+    if (!MENTOR_MODULES_META[moduleId]) return;
+    if (!pinnedMentorModules.includes(moduleId)) {
+      pinnedMentorModules.push(moduleId);
+      savePinnedMentorModules(pinnedMentorModules);
+      if (typeof showMentyToast === 'function') {
+        showMentyToast(`Added "${MENTOR_MODULES_META[moduleId].title}" to Dashboard`, 'success');
+      }
+    } else if (typeof showMentyToast === 'function') {
+      showMentyToast(`"${MENTOR_MODULES_META[moduleId].title}" is already on your Dashboard`, 'info');
+    }
+    if (switchToHome) {
+      setMentorActivePage('home');
+    } else {
+      renderMentorWorkspaceLayout();
+    }
+  }
+
+  function unpinMentorModule(moduleId) {
+    pinnedMentorModules = pinnedMentorModules.filter((id) => id !== moduleId);
+    savePinnedMentorModules(pinnedMentorModules);
+    renderMentorWorkspaceLayout();
+  }
+
+  function reorderMentorPinnedModule(fromId, toId) {
+    if (!fromId || !toId || fromId === toId) return;
+    const fromIdx = pinnedMentorModules.indexOf(fromId);
+    const toIdx = pinnedMentorModules.indexOf(toId);
+    if (fromIdx === -1 || toIdx === -1) return;
+    const next = [...pinnedMentorModules];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    pinnedMentorModules = next;
+    savePinnedMentorModules(pinnedMentorModules);
+    renderMentorWorkspaceLayout();
+  }
+
+  // Sidebar page navigation
+  document.querySelectorAll('.mentor-main-nav [data-mentor-page]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const page = link.getAttribute('data-mentor-page') || 'home';
+      setMentorActivePage(page);
+    });
+  });
+
+  // Sidebar quick pin (+) toggle buttons
+  document.querySelectorAll('.mentor-main-nav .dean-nav-pin-btn[data-mentor-pin-module]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const modId = btn.getAttribute('data-mentor-pin-module');
+      if (!modId) return;
+      if (pinnedMentorModules.includes(modId)) {
+        unpinMentorModule(modId);
+        if (typeof showMentyToast === 'function') {
+          showMentyToast(`Removed "${MENTOR_MODULES_META[modId].title}" from Dashboard`, 'info');
+        }
+      } else {
+        pinMentorModule(modId, true);
+      }
+    });
+  });
+
+  // Drag & Drop sidebar modules onto Main Dashboard Canvas
+  const dashboardEl = document.querySelector('#dashboard');
+  const dropzoneEl = document.querySelector('#mentorCanvasDropzone');
+
+  document.querySelectorAll('.mentor-main-nav .dean-nav-draggable[data-mentor-module]').forEach((item) => {
+    item.addEventListener('dragstart', (e) => {
+      const modId = item.getAttribute('data-mentor-module');
+      if (!modId) return;
+      e.dataTransfer.setData('text/mentor-module', modId);
+      e.dataTransfer.effectAllowed = 'copyMove';
+      item.classList.add('is-dragging');
+      if (dashboardEl) dashboardEl.classList.add('is-drag-target-active');
+    });
+
+    item.addEventListener('dragend', () => {
+      item.classList.remove('is-dragging');
+      if (dashboardEl) dashboardEl.classList.remove('is-drag-target-active');
+      if (dropzoneEl) dropzoneEl.classList.remove('drag-over');
+    });
+  });
+
+  [dashboardEl, dropzoneEl].forEach((target) => {
+    if (!target) return;
+    target.addEventListener('dragover', (e) => {
+      if (e.dataTransfer.types.includes('text/mentor-module')) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        if (dropzoneEl) dropzoneEl.classList.add('drag-over');
+      }
+    });
+    target.addEventListener('dragleave', (e) => {
+      if (dropzoneEl && !dropzoneEl.contains(e.relatedTarget)) {
+        dropzoneEl.classList.remove('drag-over');
+      }
+    });
+    target.addEventListener('drop', (e) => {
+      const modId = e.dataTransfer.getData('text/mentor-module');
+      if (modId) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (dashboardEl) dashboardEl.classList.remove('is-drag-target-active');
+        if (dropzoneEl) dropzoneEl.classList.remove('drag-over');
+        pinMentorModule(modId, true);
+        if (dropzoneEl) {
+          dropzoneEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    });
+  });
+
+  // Single-page host controls
+  const backBtn = document.querySelector('#mentorBackToHomeBtn');
+  if (backBtn) backBtn.addEventListener('click', () => setMentorActivePage('home'));
+
+  const singlePinBtn = document.querySelector('#mentorSinglePagePinBtn');
+  if (singlePinBtn) {
+    singlePinBtn.addEventListener('click', () => {
+      if (activeMentorPage === 'home' || !MENTOR_MODULES_META[activeMentorPage]) return;
+      if (pinnedMentorModules.includes(activeMentorPage)) {
+        unpinMentorModule(activeMentorPage);
+        if (typeof showMentyToast === 'function') {
+          showMentyToast(`Unpinned "${MENTOR_MODULES_META[activeMentorPage].title}"`, 'info');
+        }
+      } else {
+        pinMentorModule(activeMentorPage, false);
+      }
+    });
+  }
+
+  renderMentorWorkspaceLayout();
+}
+
+// ----------------------------------------------------------------------------
 function initApp() {
+  setupThemeToggle();
+  setupMentorDashboardRedesignListeners();
   renderStudents();
   renderMeetings();
   setupDrawerListeners();

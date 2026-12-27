@@ -1,0 +1,402 @@
+'use client';
+
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Flame, Play, Sparkles, Star, Trees } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth.jsx';
+import { ASSETS_MANIFEST } from './playground/constants';
+import {
+  computePlanterLevel,
+  getLandscapeSpec,
+  getSpeciesSpec,
+  loadSavedProgress
+} from './playground/forestTypes';
+
+const SanctuaryApp = lazy(() => import('./playground/App'));
+
+export default function ForestFocusGame() {
+  const { user } = useAuth();
+  const studentId = user?.studentId || 'student-1';
+
+  const [hostEl, setHostEl] = useState(null);
+  const hostRef = useRef(null);
+
+  const [sanctuaryOpen, setSanctuaryOpen] = useState(false);
+  const [progress, setProgress] = useState(() => loadSavedProgress());
+  const [streak, setStreak] = useState({
+    focusStreak: 0,
+    focusSessions: 0,
+    focusMinutes: 0
+  });
+
+  // Poll for #forestFocusMount because LegacyMarkup mounts asynchronously
+  useEffect(() => {
+    const syncHost = () => {
+      const el = document.getElementById('forestFocusMount');
+      if (el && el !== hostRef.current) {
+        hostRef.current = el;
+        setHostEl(el);
+      } else if (hostRef.current && !hostRef.current.isConnected) {
+        hostRef.current = el || null;
+        setHostEl(el || null);
+      }
+    };
+    syncHost();
+    const id = setInterval(syncHost, 500);
+    return () => clearInterval(id);
+  }, []);
+
+  // Load persisted focus streak & sync with backend
+  useEffect(() => {
+    setProgress(loadSavedProgress());
+
+    try {
+      const cached = localStorage.getItem(`menty_hub_focus_${studentId}`);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        setStreak({
+          focusStreak: Number(parsed.focusStreak) || 0,
+          focusSessions: Number(parsed.focusSessions) || 0,
+          focusMinutes: Number(parsed.focusMinutes) || 0
+        });
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    fetch(`/api/student/productivity?studentId=${encodeURIComponent(studentId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.success) {
+          setStreak({
+            focusStreak: Number(data.focusStreak) || 0,
+            focusSessions: Number(data.focusSessions) || 0,
+            focusMinutes: Number(data.focusMinutes) || 0
+          });
+        }
+      })
+      .catch(() => {});
+  }, [studentId]);
+
+  const handleSessionComplete = useCallback(
+    (minutes) => {
+      fetch('/api/student/productivity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId,
+          action: 'complete_focus',
+          minutes: Number(minutes) || 25
+        })
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && data.success) {
+            const nextStreak = {
+              focusStreak: Number(data.focusStreak) || 0,
+              focusSessions: Number(data.focusSessions) || 0,
+              focusMinutes: Number(data.focusMinutes) || 0,
+              lastFocusDate: data.lastFocusDate || null
+            };
+            setStreak(nextStreak);
+            try {
+              localStorage.setItem(
+                `menty_hub_focus_${studentId}`,
+                JSON.stringify(nextStreak)
+              );
+            } catch {
+              // ignore storage errors
+            }
+            window.dispatchEvent(
+              new CustomEvent('menty:focus-completed', { detail: data })
+            );
+          }
+        })
+        .catch(() => {});
+    },
+    [studentId]
+  );
+
+  const speciesSpec = getSpeciesSpec(progress.selectedSpecies);
+  const landscapeSpec = getLandscapeSpec(progress.selectedLandscape);
+  const backdropKey =
+    progress.theme === 'twilight'
+      ? landscapeSpec.twilightAssetKey
+      : landscapeSpec.daylightAssetKey;
+  const backdropSrc = ASSETS_MANIFEST[backdropKey] || ASSETS_MANIFEST.bg_campus_twilight;
+  const treeSrc = ASSETS_MANIFEST[speciesSpec.assetKey] || ASSETS_MANIFEST.tree_oak;
+
+  const livingTrees = progress.forestEntries.filter(
+    (e) => e.status === 'alive'
+  ).length;
+  const planterLevel = computePlanterLevel(progress.xp);
+  const displayStreak = Math.max(streak.focusStreak || 0, progress.streak || 0);
+
+  const cardContent = (
+    <div
+      className="forest-card"
+      onClick={() => setSanctuaryOpen(true)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setSanctuaryOpen(true);
+        }
+      }}
+      aria-label="Open Forest Focus Sanctuary"
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        flex: '1 1 auto',
+        minHeight: '300px',
+        padding: '16px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        cursor: 'pointer',
+        overflow: 'hidden',
+        background: '#171717',
+        borderRadius: 'inherit',
+        border: '0',
+        boxSizing: 'border-box'
+      }}
+    >
+      {/* Full-bleed Game Background */}
+      <img
+        src={backdropSrc}
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          zIndex: 0
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'linear-gradient(180deg, rgba(23, 23, 23, 0.58) 0%, rgba(23, 23, 23, 0.24) 45%, rgba(23, 23, 23, 0.86) 100%)',
+          zIndex: 1
+        }}
+      />
+
+      {/* Top HUD */}
+      <div className="forest-card-top" style={{ position: 'relative', zIndex: 2 }}>
+        <span
+          className="focus-widget-tag forest-tag"
+          style={{
+            color: '#55B99B',
+            background: 'rgba(23, 23, 23, 0.68)',
+            border: '1px solid rgba(85, 185, 155, 0.35)',
+            padding: '4px 9px',
+            borderRadius: '999px',
+            backdropFilter: 'blur(6px)',
+            fontFamily: 'var(--font-mono)',
+            letterSpacing: '0.06em'
+          }}
+        >
+          <Trees size={14} /> FOREST FOCUS
+        </span>
+        <div className="forest-top-right">
+          <span
+            className="forest-coin-pill"
+            title="Focus Coins earned"
+            style={{
+              background: 'rgba(23, 23, 23, 0.72)',
+              color: '#D8AD60',
+              borderColor: 'rgba(216, 173, 96, 0.38)',
+              backdropFilter: 'blur(6px)',
+              fontFamily: 'var(--font-mono)',
+              fontVariantNumeric: 'tabular-nums'
+            }}
+          >
+            <img
+              src={ASSETS_MANIFEST.icon_focus_coin}
+              alt=""
+              width={14}
+              height={14}
+              style={{ objectFit: 'contain' }}
+            />
+            <span>{progress.coins}</span>
+          </span>
+          <span
+            className="forest-open-modal-btn"
+            style={{
+              cursor: 'default',
+              background: 'rgba(23, 23, 23, 0.72)',
+              color: '#F1F0ED',
+              borderColor: 'rgba(241, 240, 237, 0.22)',
+              backdropFilter: 'blur(6px)',
+              fontFamily: 'var(--font-mono)',
+              fontVariantNumeric: 'tabular-nums'
+            }}
+          >
+            <Star size={12} />
+            <span>Lv.{planterLevel}</span>
+          </span>
+        </div>
+      </div>
+
+      {/* Center Active Tree */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '12px 0 6px'
+        }}
+      >
+        <img
+          src={treeSrc}
+          alt={speciesSpec.name}
+          style={{
+            width: '104px',
+            height: '104px',
+            objectFit: 'contain',
+            imageRendering: 'pixelated',
+            filter: 'drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55))'
+          }}
+        />
+      </div>
+
+      {/* Bottom HUD & Action */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px'
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: '12px',
+            fontWeight: 600,
+            color: '#F1F0ED',
+            textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)'
+          }}
+        >
+          <span>
+            {speciesSpec.name} ·{' '}
+            <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
+              {progress.durationMinutes}m
+            </span>
+          </span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
+            {livingTrees} {livingTrees === 1 ? 'tree' : 'trees'}
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            fontSize: '12px',
+            color: '#F1F0ED',
+            textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)'
+          }}
+        >
+          <span
+            className="forest-streak-line"
+            style={{
+              color: '#D97962',
+              fontFamily: 'var(--font-mono)',
+              fontVariantNumeric: 'tabular-nums'
+            }}
+          >
+            <Flame size={13} />
+            <span>
+              {displayStreak}d streak · {streak.focusSessions} {streak.focusSessions === 1 ? 'session' : 'sessions'}
+            </span>
+          </span>
+          <span
+            style={{
+              fontWeight: 600,
+              fontFamily: 'var(--font-mono)',
+              fontVariantNumeric: 'tabular-nums'
+            }}
+          >
+            {progress.xp} XP
+          </span>
+        </div>
+
+        <div className="forest-actions" style={{ marginTop: 0 }}>
+          <button
+            type="button"
+            className="focus-btn-action primary forest-primary-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSanctuaryOpen(true);
+            }}
+          >
+            <Play size={15} />
+            <span>Open Forest Sanctuary</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const sanctuaryPortal = sanctuaryOpen
+    ? createPortal(
+        <Suspense
+          fallback={
+            <div
+              style={{
+                position: 'fixed',
+                inset: 0,
+                zIndex: 1500,
+                background: '#171717',
+                color: '#F1F0ED',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px',
+                fontFamily: 'var(--font-mono)'
+              }}
+            >
+              <Sparkles size={28} />
+              <span style={{ fontWeight: 700 }}>Loading Forest Sanctuary...</span>
+            </div>
+          }
+        >
+          <SanctuaryApp
+            onClose={() => {
+              setProgress(loadSavedProgress());
+              setSanctuaryOpen(false);
+            }}
+            onProgressChange={setProgress}
+            onSessionComplete={handleSessionComplete}
+          />
+        </Suspense>,
+        document.body
+      )
+    : null;
+
+  if (!hostEl) return null;
+
+  return (
+    <>
+      {createPortal(cardContent, hostEl)}
+      {sanctuaryPortal}
+    </>
+  );
+}

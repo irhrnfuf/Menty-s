@@ -95,12 +95,299 @@
     ],
     "notes": [
       {
+        "id": "sync-1796108250455",
+        "author": "Prof. Arjun Kumar (Online Quick Sync)",
+        "date": "Dec 1, 2026",
+        "type": "quick_sync",
+        "duration": "1 min",
+        "category": "Attendance",
+        "summary": "• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)",
+        "followUp": {
+          "required": true,
+          "action": "Submit catch-up coursework for Attendance dropped to 62%",
+          "due": "2026-12-06",
+          "owner": "Mentor"
+        },
+        "actions": [
+          {
+            "id": "act-1",
+            "text": "Submit catch-up coursework for Attendance dropped to 62%",
+            "owner": "Student",
+            "dueDate": "2026-10-06",
+            "completed": false
+          },
+          {
+            "id": "act-2",
+            "text": "Faculty check-in on attendance velocity next week",
+            "owner": "Mentor",
+            "dueDate": "2026-10-09",
+            "completed": false
+          }
+        ],
+        "text": "[Quick Sync Outcome · Attendance]\n• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)\nFollow-up: Submit catch-up coursework for Attendance dropped to 62% (Due: 2026-12-06, Owner: Mentor)"
+      },
+      {
+        "id": "sync-1796085352085",
+        "author": "Prof. Arjun Kumar (Online Quick Sync)",
+        "date": "Dec 1, 2026",
+        "type": "quick_sync",
+        "duration": "1 min",
+        "category": "Attendance",
+        "summary": "• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)",
+        "followUp": {
+          "required": true,
+          "action": "Submit catch-up coursework for Attendance dropped to 62%",
+          "due": "2026-12-06",
+          "owner": "Mentor"
+        },
+        "actions": [
+          {
+            "id": "act-1",
+            "text": "Submit catch-up coursework for Attendance dropped to 62%",
+            "owner": "Student",
+            "dueDate": "2026-10-06",
+            "completed": false
+          },
+          {
+            "id": "act-2",
+            "text": "Faculty check-in on attendance velocity next week",
+            "owner": "Mentor",
+            "dueDate": "2026-10-09",
+            "completed": false
+          }
+        ],
+        "text": "[Quick Sync Outcome · Attendance]\n• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)\nFollow-up: Submit catch-up coursework for Attendance dropped to 62% (Due: 2026-12-06, Owner: Mentor)"
+      },
+      {
+        "id": "sync-1796076382727",
+        "author": "Prof. Arjun Kumar (Online Quick Sync)",
+        "date": "Dec 1, 2026",
+        "type": "quick_sync",
+        "duration": "1 min",
+        "category": "Attendance",
+        "summary": "• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)",
+        "followUp": {
+          "required": true,
+          "action": "Submit catch-up coursework for Attendance dropped to 62%",
+          "due": "2026-12-05",
+          "owner": "Mentor"
+        },
+        "actions": [
+          {
+            "id": "act-1",
+            "text": "Submit catch-up coursework for Attendance dropped to 62%",
+            "owner": "Student",
+            "dueDate": "2026-10-06",
+            "completed": false
+          },
+          {
+            "id": "act-2",
+            "text": "Faculty check-in on attendance velocity next week",
+            "owner": "Mentor",
+            "dueDate": "2026-10-09",
+            "completed": false
+          }
+        ],
+        "text": "[Quick Sync Outcome · Attendance]\n• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)\nFollow-up: Submit catch-up coursework for Attendance dropped to 62% (Due: 2026-12-05, Owner: Mentor)"
+      },
+      {
+        "id": "sync-1795979116073",
+        "author": "Prof. Arjun Kumar (Online Quick Sync)",
+        "date": "Nov 29, 2026",
+        "type": "quick_sync",
+        "duration": "18 min",
+        "category": "Attendance",
+        "summary": "• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)",
+        "followUp": {
+          "required": true,
+          "action": "Submit catch-up coursework for Attendance dropped to 62%",
+          "due": "2026-12-04",
+          "owner": "Mentor"
+        },
+        "actions": [
+          {
+            "id": "act-1",
+            "text": "Submit catch-up coursework for Attendance dropped to 62%",
+            "owner": "Student",
+            "dueDate": "2026-10-06",
+            "completed": false
+          },
+          {
+            "id": "act-2",
+            "text": "Faculty check-in on attendance velocity next week",
+            "owner": "Mentor",
+            "dueDate": "2026-10-09",
+            "completed": false
+          }
+        ],
+        "text": "[Quick Sync Outcome · Attendance]\n• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)\nFollow-up: Submit catch-up coursework for Attendance dropped to 62% (Due: 2026-12-04, Owner: Mentor)"
+      },
+      {
+        "id": "sync-1795903869855",
+        "author": "Prof. Arjun Kumar (Online Quick Sync)",
+        "date": "Nov 29, 2026",
+        "type": "quick_sync",
+        "duration": "1 min",
+        "category": "Attendance",
+        "summary": "• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)",
+        "followUp": {
+          "required": true,
+          "action": "Submit catch-up coursework for Attendance dropped to 62%",
+          "due": "2026-12-03",
+          "owner": "Mentor"
+        },
+        "actions": [
+          {
+            "id": "act-1",
+            "text": "Submit catch-up coursework for Attendance dropped to 62%",
+            "owner": "Student",
+            "dueDate": "2026-10-06",
+            "completed": false
+          },
+          {
+            "id": "act-2",
+            "text": "Faculty check-in on attendance velocity next week",
+            "owner": "Mentor",
+            "dueDate": "2026-10-09",
+            "completed": false
+          }
+        ],
+        "text": "[Quick Sync Outcome · Attendance]\n• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)\nFollow-up: Submit catch-up coursework for Attendance dropped to 62% (Due: 2026-12-03, Owner: Mentor)"
+      },
+      {
+        "id": "note-1795894237504",
+        "author": "Arjun Kumar",
+        "date": "Nov 28, 2026",
+        "text": "Scheduled Online Quick Sync at 09:00 for: Quick sync on attendance dropped to 62%."
+      },
+      {
+        "id": "sync-1795848257167",
+        "author": "Prof. Arjun Kumar (Online Quick Sync)",
+        "date": "Nov 28, 2026",
+        "type": "quick_sync",
+        "duration": "7 min",
+        "category": "Attendance",
+        "summary": "• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)",
+        "followUp": {
+          "required": true,
+          "action": "Submit catch-up coursework for Attendance dropped to 62%",
+          "due": "2026-12-03",
+          "owner": "Mentor"
+        },
+        "actions": [
+          {
+            "id": "act-1",
+            "text": "Submit catch-up coursework for Attendance dropped to 62%",
+            "owner": "Student",
+            "dueDate": "2026-10-06",
+            "completed": false
+          },
+          {
+            "id": "act-2",
+            "text": "Faculty check-in on attendance velocity next week",
+            "owner": "Mentor",
+            "dueDate": "2026-10-09",
+            "completed": false
+          }
+        ],
+        "text": "[Quick Sync Outcome · Attendance]\n• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)\nFollow-up: Submit catch-up coursework for Attendance dropped to 62% (Due: 2026-12-03, Owner: Mentor)"
+      },
+      {
+        "id": "sync-1795847763463",
+        "author": "Prof. Arjun Kumar (Online Quick Sync)",
+        "date": "Nov 28, 2026",
+        "type": "quick_sync",
+        "duration": "2 min",
+        "category": "Attendance",
+        "summary": "• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)",
+        "followUp": {
+          "required": true,
+          "action": "Submit catch-up coursework for Attendance dropped to 62%",
+          "due": "2026-12-03",
+          "owner": "Mentor"
+        },
+        "actions": [
+          {
+            "id": "act-1",
+            "text": "Submit catch-up coursework for Attendance dropped to 62%",
+            "owner": "Student",
+            "dueDate": "2026-10-06",
+            "completed": false
+          },
+          {
+            "id": "act-2",
+            "text": "Faculty check-in on attendance velocity next week",
+            "owner": "Mentor",
+            "dueDate": "2026-10-09",
+            "completed": false
+          }
+        ],
+        "text": "[Quick Sync Outcome · Attendance]\n• Attendance: 62% (below 75% cutoff)\n• Observation: Attendance dropped to 62%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)\nFollow-up: Submit catch-up coursework for Attendance dropped to 62% (Due: 2026-12-03, Owner: Mentor)"
+      },
+      {
+        "id": "sync-1795847476143",
+        "author": "Prof. Arjun Kumar (Online Quick Sync)",
+        "date": "Nov 28, 2026",
+        "type": "quick_sync",
+        "duration": "1 min",
+        "category": "Attendance",
+        "summary": "• Attendance: 62% (below 75% cutoff)\n• Observation: Discussed attendance plan for BCA Sem 4\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)",
+        "followUp": {
+          "required": true,
+          "action": "Submit catch-up coursework for Attendance dropped to 62%",
+          "due": "2026-12-03",
+          "owner": "Mentor"
+        },
+        "actions": [
+          {
+            "id": "act-1",
+            "text": "Submit catch-up coursework for Attendance dropped to 62%",
+            "owner": "Student",
+            "dueDate": "2026-10-06",
+            "completed": false
+          },
+          {
+            "id": "act-2",
+            "text": "Faculty check-in on attendance velocity next week",
+            "owner": "Mentor",
+            "dueDate": "2026-10-09",
+            "completed": false
+          }
+        ],
+        "text": "[Quick Sync Outcome · Attendance]\n• Attendance: 62% (below 75% cutoff)\n• Observation: Discussed attendance plan for BCA Sem 4\n• Next Steps: Submit catch-up coursework for Attendance dropped to 62% (Student); Faculty check-in on attendance velocity next week (Mentor)\nFollow-up: Submit catch-up coursework for Attendance dropped to 62% (Due: 2026-12-03, Owner: Mentor)"
+      },
+      {
         "id": "note-1",
         "author": "Arjun Kumar",
         "date": "Sep 11, 2026",
         "text": "Missed morning sessions this week due to commute issue."
       }
-    ]
+    ],
+    "department": "Computer Applications",
+    "departmentCode": "BCA",
+    "assignedMentor": "Prof. Arjun Kumar",
+    "assignedMentorId": "fac-001",
+    "priority": "high",
+    "followUpStatus": "pending",
+    "avatar": {
+      "skin": "caramel",
+      "hair": "bun",
+      "hairColor": "obsidian",
+      "expression": "smile",
+      "accessory": "aviators",
+      "outfit": "collared",
+      "outfitColor": "charcoal",
+      "backdrop": "sunset",
+      "ring": "aurora",
+      "badge": "reading",
+      "updatedAt": "2026-12-18T12:26:47.788Z",
+      "mode": "character",
+      "tone": "warm",
+      "personaId": "arjun",
+      "gender": "masculine",
+      "facialHair": "none",
+      "headwear": "none"
+    }
   },
   {
     "id": "student-2",
@@ -187,7 +474,13 @@
         "date": "Sep 15, 2026",
         "text": "Struggling with multi-threading sockets in Java."
       }
-    ]
+    ],
+    "department": "Computer Science & Engineering",
+    "departmentCode": "CSE",
+    "assignedMentor": "Prof. Vikram Rao",
+    "assignedMentorId": "fac-002",
+    "priority": "medium",
+    "followUpStatus": "scheduled"
   },
   {
     "id": "student-3",
@@ -197,8 +490,8 @@
     "course": "BCA · Semester 4",
     "email": "aarav.patel@university.edu",
     "phone": "+91 97123 78901",
-    "reason": "No activity for 8 days",
-    "tone": "inactive",
+    "reason": "Attendance dropped to 70%",
+    "tone": "on-track",
     "tag": "Engagement",
     "status": "needs_attention",
     "currentClass": {
@@ -226,27 +519,7 @@
     ],
     "attendanceHistory": [
       {
-        "week": "W1",
-        "pct": 95
-      },
-      {
-        "week": "W2",
-        "pct": 92
-      },
-      {
-        "week": "W3",
-        "pct": 89
-      },
-      {
-        "week": "W4",
-        "pct": 85
-      },
-      {
-        "week": "W5",
-        "pct": 76
-      },
-      {
-        "week": "W6",
+        "week": "Current",
         "pct": 70
       }
     ],
@@ -259,12 +532,53 @@
     ],
     "notes": [
       {
-        "id": "note-3",
-        "author": "Arjun Kumar",
-        "date": "Sep 12, 2026",
+        "id": "sync-1796414590362",
+        "author": "Prof. Arjun Kumar (Online Quick Sync)",
+        "date": "Dec 4, 2026",
+        "type": "quick_sync",
+        "duration": "1 min",
+        "category": "Attendance",
+        "summary": "• Attendance: 70% (below 75% cutoff)\n• Observation: Attendance dropped to 70%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 70% (Student); Faculty check-in on attendance velocity next week (Mentor)",
+        "followUp": {
+          "required": true,
+          "action": "Submit catch-up coursework for Attendance dropped to 70%",
+          "due": "2026-12-09",
+          "owner": "Mentor"
+        },
+        "actions": [
+          {
+            "id": "act-1",
+            "text": "Submit catch-up coursework for Attendance dropped to 70%",
+            "owner": "Student",
+            "dueDate": "2026-10-06",
+            "completed": false
+          },
+          {
+            "id": "act-2",
+            "text": "Faculty check-in on attendance velocity next week",
+            "owner": "Mentor",
+            "dueDate": "2026-10-09",
+            "completed": false
+          }
+        ],
+        "text": "[Quick Sync Outcome · Attendance]\n• Attendance: 70% (below 75% cutoff)\n• Observation: Attendance dropped to 70%\n• Next Steps: Submit catch-up coursework for Attendance dropped to 70% (Student); Faculty check-in on attendance velocity next week (Mentor)\nFollow-up: Submit catch-up coursework for Attendance dropped to 70% (Due: 2026-12-09, Owner: Mentor)"
+      },
+      {
+        "id": "student-3-note-1",
+        "date": "Dec 1, 2026",
+        "author": "Prof. Arjun Kumar",
+        "type": "note",
         "text": "No portal logins recorded for 8 consecutive days."
       }
-    ]
+    ],
+    "department": "Electronics & Communication",
+    "departmentCode": "ECE",
+    "assignedMentor": "Dr. Priya Sundaram",
+    "assignedMentorId": "fac-003",
+    "priority": "normal",
+    "followUpStatus": "resolved",
+    "missedLabs": 2,
+    "lastUpdatedAt": "2026-12-01T23:32:34.219934+00:00"
   },
   {
     "id": "student-4",
@@ -341,7 +655,13 @@
         "date": "Sep 16, 2026",
         "text": "Seeking guidance for Summer 2027 frontend internships."
       }
-    ]
+    ],
+    "department": "School of Management",
+    "departmentCode": "MBA",
+    "assignedMentor": "Dr. Rajesh Gupta",
+    "assignedMentorId": "fac-004",
+    "priority": "normal",
+    "followUpStatus": "in_review"
   },
   {
     "id": "student-5",
@@ -411,7 +731,13 @@
         "status": "missed"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Applications",
+    "departmentCode": "BCA",
+    "assignedMentor": "Prof. Arjun Kumar",
+    "assignedMentorId": "fac-001",
+    "priority": "high",
+    "followUpStatus": "pending"
   },
   {
     "id": "student-6",
@@ -481,7 +807,13 @@
         "status": "missed"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Science & Engineering",
+    "departmentCode": "CSE",
+    "assignedMentor": "Prof. Vikram Rao",
+    "assignedMentorId": "fac-002",
+    "priority": "medium",
+    "followUpStatus": "scheduled"
   },
   {
     "id": "student-7",
@@ -546,7 +878,13 @@
         "status": "missed"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Electronics & Communication",
+    "departmentCode": "ECE",
+    "assignedMentor": "Dr. Priya Sundaram",
+    "assignedMentorId": "fac-003",
+    "priority": "normal",
+    "followUpStatus": "in_review"
   },
   {
     "id": "student-8",
@@ -616,7 +954,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "School of Management",
+    "departmentCode": "MBA",
+    "assignedMentor": "Dr. Rajesh Gupta",
+    "assignedMentorId": "fac-004",
+    "priority": "normal",
+    "followUpStatus": "in_review"
   },
   {
     "id": "student-9",
@@ -681,7 +1025,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Applications",
+    "departmentCode": "BCA",
+    "assignedMentor": "Prof. Arjun Kumar",
+    "assignedMentorId": "fac-001",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-10",
@@ -746,7 +1096,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Science & Engineering",
+    "departmentCode": "CSE",
+    "assignedMentor": "Prof. Vikram Rao",
+    "assignedMentorId": "fac-002",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-11",
@@ -811,7 +1167,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Electronics & Communication",
+    "departmentCode": "ECE",
+    "assignedMentor": "Dr. Priya Sundaram",
+    "assignedMentorId": "fac-003",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-12",
@@ -876,7 +1238,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "School of Management",
+    "departmentCode": "MBA",
+    "assignedMentor": "Dr. Rajesh Gupta",
+    "assignedMentorId": "fac-004",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-13",
@@ -941,7 +1309,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Applications",
+    "departmentCode": "BCA",
+    "assignedMentor": "Prof. Arjun Kumar",
+    "assignedMentorId": "fac-001",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-14",
@@ -1006,7 +1380,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Science & Engineering",
+    "departmentCode": "CSE",
+    "assignedMentor": "Prof. Vikram Rao",
+    "assignedMentorId": "fac-002",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-15",
@@ -1071,7 +1451,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Electronics & Communication",
+    "departmentCode": "ECE",
+    "assignedMentor": "Dr. Priya Sundaram",
+    "assignedMentorId": "fac-003",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-16",
@@ -1136,7 +1522,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "School of Management",
+    "departmentCode": "MBA",
+    "assignedMentor": "Dr. Rajesh Gupta",
+    "assignedMentorId": "fac-004",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-17",
@@ -1201,7 +1593,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Applications",
+    "departmentCode": "BCA",
+    "assignedMentor": "Prof. Arjun Kumar",
+    "assignedMentorId": "fac-001",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-18",
@@ -1266,7 +1664,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Science & Engineering",
+    "departmentCode": "CSE",
+    "assignedMentor": "Prof. Vikram Rao",
+    "assignedMentorId": "fac-002",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-19",
@@ -1331,7 +1735,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Electronics & Communication",
+    "departmentCode": "ECE",
+    "assignedMentor": "Dr. Priya Sundaram",
+    "assignedMentorId": "fac-003",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-20",
@@ -1396,7 +1806,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "School of Management",
+    "departmentCode": "MBA",
+    "assignedMentor": "Dr. Rajesh Gupta",
+    "assignedMentorId": "fac-004",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-21",
@@ -1461,7 +1877,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Applications",
+    "departmentCode": "BCA",
+    "assignedMentor": "Prof. Arjun Kumar",
+    "assignedMentorId": "fac-001",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-22",
@@ -1526,7 +1948,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Science & Engineering",
+    "departmentCode": "CSE",
+    "assignedMentor": "Prof. Vikram Rao",
+    "assignedMentorId": "fac-002",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-23",
@@ -1591,7 +2019,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Electronics & Communication",
+    "departmentCode": "ECE",
+    "assignedMentor": "Dr. Priya Sundaram",
+    "assignedMentorId": "fac-003",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-24",
@@ -1656,7 +2090,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "School of Management",
+    "departmentCode": "MBA",
+    "assignedMentor": "Dr. Rajesh Gupta",
+    "assignedMentorId": "fac-004",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-25",
@@ -1721,7 +2161,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Applications",
+    "departmentCode": "BCA",
+    "assignedMentor": "Prof. Arjun Kumar",
+    "assignedMentorId": "fac-001",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-26",
@@ -1786,7 +2232,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Science & Engineering",
+    "departmentCode": "CSE",
+    "assignedMentor": "Prof. Vikram Rao",
+    "assignedMentorId": "fac-002",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-27",
@@ -1851,7 +2303,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Electronics & Communication",
+    "departmentCode": "ECE",
+    "assignedMentor": "Dr. Priya Sundaram",
+    "assignedMentorId": "fac-003",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-28",
@@ -1916,7 +2374,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "School of Management",
+    "departmentCode": "MBA",
+    "assignedMentor": "Dr. Rajesh Gupta",
+    "assignedMentorId": "fac-004",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-29",
@@ -1981,7 +2445,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Applications",
+    "departmentCode": "BCA",
+    "assignedMentor": "Prof. Arjun Kumar",
+    "assignedMentorId": "fac-001",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-30",
@@ -2046,7 +2516,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Computer Science & Engineering",
+    "departmentCode": "CSE",
+    "assignedMentor": "Prof. Vikram Rao",
+    "assignedMentorId": "fac-002",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-31",
@@ -2111,7 +2587,13 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "Electronics & Communication",
+    "departmentCode": "ECE",
+    "assignedMentor": "Dr. Priya Sundaram",
+    "assignedMentorId": "fac-003",
+    "priority": "low",
+    "followUpStatus": "resolved"
   },
   {
     "id": "student-32",
@@ -2176,6 +2658,12 @@
         "status": "submitted"
       }
     ],
-    "notes": []
+    "notes": [],
+    "department": "School of Management",
+    "departmentCode": "MBA",
+    "assignedMentor": "Dr. Rajesh Gupta",
+    "assignedMentorId": "fac-004",
+    "priority": "low",
+    "followUpStatus": "resolved"
   }
 ]

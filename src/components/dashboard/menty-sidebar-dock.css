@@ -1,0 +1,505 @@
+/* ==========================================================================
+   Menty Sidebar — Classic Full-Height Layout + Apple-Style Dock Spring Motion
+   No enclosing pill, no circular orbs around icons — bare icons magnify smoothly.
+   ========================================================================== */
+
+/* Keep legacy nav DOM nodes mounted for app.js bindings, visually hidden on desktop */
+.sidebar.has-apple-dock .sidebar-header,
+.sidebar.has-apple-dock .workspace-label,
+.sidebar.has-apple-dock .main-nav,
+.sidebar.has-apple-dock .sidebar-bottom {
+  display: none !important;
+}
+
+/* Keep Campus Life completely full-bleed with zero sidebar */
+body.is-campus-immersive .sidebar.has-apple-dock {
+  display: none !important;
+}
+
+.app-shell.has-apple-dock {
+  grid-template-columns: 64px minmax(0, 1fr) !important;
+}
+
+.app-shell.has-apple-dock.sidebar-collapsed {
+  grid-template-columns: 224px minmax(0, 1fr) !important;
+}
+
+/* Classic full-height left sidebar rail (warm charcoal dark / warm stone light) */
+.sidebar.has-apple-dock {
+  position: relative;
+  z-index: 600;
+  width: 64px !important;
+  min-width: 64px !important;
+  background: var(--sidebar-background, #20201f) !important;
+  border-right: 1px solid var(--border-primary, rgba(241, 240, 237, 0.08)) !important;
+  padding: 12px 0 14px !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: visible !important;
+  box-shadow: none !important;
+}
+
+.app-shell.has-apple-dock.sidebar-collapsed .sidebar.has-apple-dock {
+  width: 224px !important;
+  min-width: 224px !important;
+  padding: 12px 10px 14px !important;
+  align-items: stretch;
+}
+
+.msd-host {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: calc(100dvh - 24px);
+}
+
+.msd-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Zero outer pill — transparent flex column carrying the spring magnification */
+.msd-dock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 2px 4px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+}
+
+.msd-dock.is-expanded {
+  align-items: stretch;
+  padding: 2px 0;
+  gap: 4px;
+}
+
+.msd-item-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.msd-dock.is-expanded .msd-item-slot {
+  align-items: stretch;
+  gap: 4px;
+}
+
+.msd-spacer {
+  flex: 1 1 8px;
+  min-height: 4px;
+}
+
+.msd-divider {
+  width: 24px;
+  height: 1px;
+  background: var(--border-primary, rgba(241, 240, 237, 0.1));
+  margin: 4px 0;
+  flex-shrink: 0;
+}
+
+.msd-brand-divider {
+  margin: 6px 0 22px;
+}
+
+.msd-dock.is-expanded .msd-divider {
+  width: 100%;
+  margin: 6px 0;
+}
+
+/* ── Individual Icon Button — Bare Icon (No Circular Orb) ────────────────── */
+.msd-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary, #96938d);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html:not(.dark) .msd-item {
+  background: transparent;
+  color: var(--text-secondary, #57534e);
+}
+
+.msd-item.is-expanded {
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .msd-item:hover {
+    background: transparent;
+    color: var(--text-primary, #f1f0ed);
+  }
+
+  .msd-item.is-expanded:hover {
+    background: rgba(241, 240, 237, 0.06);
+  }
+
+  html:not(.dark) .msd-item:hover {
+    color: var(--text-primary, #1c1917);
+  }
+
+  html:not(.dark) .msd-item.is-expanded:hover {
+    background: rgba(28, 25, 23, 0.06);
+  }
+}
+
+.msd-item:active {
+  transform: scale(0.94);
+}
+
+.msd-item:focus-visible {
+  outline: 2px solid var(--border-focus, #d8ad60);
+  outline-offset: 2px;
+}
+
+/* Clean active state: crisp full-contrast ink + subtle left indicator bar (no circle) */
+.msd-item.is-active {
+  background: transparent;
+  color: var(--text-primary, #f1f0ed);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.msd-item.is-active.is-expanded {
+  background: rgba(241, 240, 237, 0.09);
+  border-color: rgba(241, 240, 237, 0.08);
+}
+
+html:not(.dark) .msd-item.is-active {
+  color: #1c1917;
+}
+
+html:not(.dark) .msd-item.is-active.is-expanded {
+  background: rgba(28, 25, 23, 0.08);
+  border-color: rgba(28, 25, 23, 0.08);
+}
+
+.msd-item.is-active:not(.is-expanded)::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 50%;
+  width: 3px;
+  height: 14px;
+  border-radius: 0 999px 999px 0;
+  background: var(--text-primary, #f1f0ed);
+  transform: translateY(-50%);
+}
+
+html:not(.dark) .msd-item.is-active:not(.is-expanded)::before {
+  background: #1c1917;
+}
+
+/* Brand M tile at top of sidebar */
+.msd-brand-item {
+  border-radius: 10px !important;
+  background: #f4f2ee !important;
+  color: #171717 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  margin-bottom: 4px;
+}
+
+html:not(.dark) .msd-brand-item {
+  background: #1c1917 !important;
+  color: #f7f5f0 !important;
+}
+
+.msd-brand-item.is-expanded {
+  background: transparent !important;
+  color: var(--text-primary, #f1f0ed) !important;
+}
+
+/* Profile Avatar item at bottom of sidebar */
+.msd-profile-icon-wrap {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+.msd-avatar-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border-secondary, rgba(241, 240, 237, 0.2));
+  background: var(--card-background, #242321);
+}
+
+.msd-avatar-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.msd-avatar-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  border: 1px solid var(--border-secondary, rgba(241, 240, 237, 0.2));
+  background: var(--card-background, #242321);
+  color: var(--text-primary, #f1f0ed);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+html:not(.dark) .msd-avatar-initials {
+  background: #fdfcf9;
+  color: #1c1917;
+  border-color: rgba(28, 25, 23, 0.18);
+}
+
+/* Expanded Sidebar Profile Card (Avatar + Name + Role — opens Profile & Avatar Studio) */
+.msd-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-primary, rgba(241, 240, 237, 0.1));
+  background: var(--card-background, #242321);
+  color: var(--text-primary, #f1f0ed);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .msd-profile-card:hover {
+    border-color: var(--border-secondary, rgba(241, 240, 237, 0.22));
+  }
+}
+
+.msd-profile-card:active {
+  transform: scale(0.97);
+}
+
+.msd-profile-card:focus-visible {
+  outline: 2px solid var(--border-focus, #d8ad60);
+  outline-offset: 2px;
+}
+
+.msd-profile-card-avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.msd-profile-card-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.msd-profile-card-meta strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary, #f1f0ed);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msd-profile-card-meta small {
+  font-size: 11px;
+  color: var(--text-secondary, #96938d);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Icon & EyeTracker Mini Mark ─────────────────────────────────────────── */
+.msd-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.msd-icon.is-expanded {
+  width: 18px;
+  height: 18px;
+}
+
+.msd-lucide {
+  width: 100%;
+  height: 100%;
+}
+
+.msd-eyetracker-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.msd-eyetracker-eye {
+  fill: var(--sidebar-background, #20201f);
+}
+
+html:not(.dark) .msd-eyetracker-eye {
+  fill: #efece6;
+}
+
+/* ── Floating Tooltip Label (DockLabel) ──────────────────────────────────── */
+.msd-label {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary, rgba(241, 240, 237, 0.14));
+  background: var(--tooltip-background, #2c2b28);
+  color: var(--tooltip-foreground, #f1f0ed);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+}
+
+.msd-inline-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Unread / Count Badge ────────────────────────────────────────────────── */
+.msd-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--status-danger, #d97962);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.msd-item.is-expanded .msd-badge {
+  position: static;
+  margin-left: auto;
+}
+
+/* ── ActionNode Orb Spotlight Integration (In-Place Highlight) ───────────── */
+.sidebar.has-orb-source .msd-item:not(.is-orb-source-active),
+.sidebar.has-orb-source .msd-divider {
+  opacity: 0.22;
+  filter: blur(1.2px);
+  pointer-events: none;
+  transition: opacity 180ms ease-out, filter 180ms ease-out;
+}
+
+.sidebar.has-orb-source .msd-item.is-orb-source-active {
+  position: relative;
+  z-index: 4;
+  opacity: 1 !important;
+  filter: none !important;
+  pointer-events: auto !important;
+  background: var(--card-background, #242321) !important;
+  color: var(--text-primary, #f1f0ed) !important;
+  border: 1px solid var(--border-secondary, rgba(255, 255, 255, 0.24)) !important;
+  box-shadow: 0 0 0 3px rgba(241, 240, 237, 0.14), 0 10px 26px rgba(0, 0, 0, 0.42) !important;
+}
+
+html:not(.dark) .sidebar.has-orb-source .msd-item.is-orb-source-active {
+  background: #fdfcf9 !important;
+  color: #1c1917 !important;
+  border-color: rgba(28, 25, 23, 0.24) !important;
+  box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.1), 0 10px 24px rgba(28, 25, 23, 0.16) !important;
+}
+
+/* ── Mobile Drawer Mode (<= 720px) ───────────────────────────────────────── */
+@media (max-width: 720px) {
+  .app-shell.has-apple-dock,
+  .app-shell.has-apple-dock.sidebar-collapsed {
+    display: block !important;
+  }
+
+  .sidebar.has-apple-dock .sidebar-header,
+  .sidebar.has-apple-dock .workspace-label,
+  .sidebar.has-apple-dock .main-nav,
+  .sidebar.has-apple-dock .sidebar-bottom {
+    display: flex !important;
+  }
+
+  .sidebar.has-apple-dock .workspace-label {
+    display: block !important;
+  }
+
+  .sidebar.has-apple-dock .msd-host {
+    display: none !important;
+  }
+
+  .sidebar.has-apple-dock {
+    width: 256px !important;
+    min-width: 256px !important;
+    background: var(--sidebar-background, #20201f) !important;
+    border-right: 1px solid var(--border-primary) !important;
+    padding: 0 !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msd-item,
+  .msd-label {
+    transition: none !important;
+  }
+}

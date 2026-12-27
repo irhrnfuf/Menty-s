@@ -1,0 +1,261 @@
+/* ==========================================================================
+   Student Dashboard — Analog World Clock Widget
+   Matches the scenic Day Card footprint beside #studentOrbitalHeaderMount
+   ========================================================================== */
+
+#hubPanelHome.hw-panel-active > #studentOrbitalHeaderMount {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0;
+}
+
+.orbital-header-row--student-pair {
+  display: grid !important;
+  grid-template-columns: minmax(168px, 216px) minmax(168px, 216px) minmax(300px, 1fr);
+  align-items: stretch;
+  gap: 24px;
+  width: 100%;
+  margin-top: 4px;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+.orbital-header-row--student-pair > :nth-child(3) {
+  justify-self: end;
+  width: 100%;
+  max-width: 390px;
+}
+
+.orbital-header-row--student-pair .orbital-day-card--full {
+  width: 100%;
+  height: 240px;
+  min-height: 240px;
+  margin: 0;
+}
+
+.orbital-header-row--student-pair .wc-card {
+  width: 100%;
+  height: 240px;
+  flex: none;
+}
+
+@media (max-width: 1120px) {
+  .orbital-header-row--student-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .orbital-header-row--student-pair > :nth-child(3) {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .orbital-header-row--student-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Dean Dashboard: symmetrical full-width ambient pair (Day Card 1fr + IST Clock 240px) */
+.dean-orbital-header-mount {
+  width: 100%;
+  min-width: 0;
+}
+
+.orbital-header-row--dean-pair {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 18px;
+  align-items: stretch;
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.orbital-header-row--dean-pair .orbital-day-card--full {
+  width: 100%;
+  height: 240px;
+  min-height: 240px;
+  margin: 0;
+}
+
+.orbital-header-row--dean-pair .wc-card {
+  width: 240px;
+  height: 240px;
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  .orbital-header-row--dean-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .orbital-header-row--dean-pair .orbital-day-card--full {
+    height: 188px;
+    min-height: 188px;
+  }
+  .orbital-header-row--dean-pair .wc-card {
+    width: 100%;
+    max-width: 240px;
+    margin-inline: auto;
+  }
+}
+
+.wc-card {
+  position: relative;
+  flex: 0 0 240px;
+  width: 240px;
+  height: 240px;
+  padding: 16px;
+  border-radius: var(--radius-card, 16px);
+  border: 1px solid var(--border-primary);
+  background: var(--card-background, #1f1f1e);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 2;
+  transition: transform 240ms var(--ease-expo, cubic-bezier(0.19, 1, 0.22, 1)),
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wc-card:hover {
+    border-color: var(--border-secondary, var(--border-primary));
+  }
+}
+
+.wc-card.is-dragging {
+  cursor: grabbing;
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+  border-color: var(--border-secondary, var(--border-primary));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+  z-index: 12;
+}
+
+.wc-card:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.wc-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 204px;
+  max-height: 204px;
+  display: block;
+  overflow: visible;
+}
+
+/* Dark theme (exact Braun/iOS charcoal dial from reference) */
+.wc-dial {
+  fill: #2c2c2b;
+}
+
+.wc-tick {
+  stroke: #f4f3ef;
+  stroke-linecap: round;
+}
+
+.wc-city {
+  fill: #f4f3ef;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+}
+
+.wc-hand {
+  stroke: #c4c4c1;
+  stroke-linecap: round;
+}
+
+.wc-pivot {
+  fill: #2c2c2b;
+  stroke: #c4c4c1;
+}
+
+/* Light theme: warm archival dial */
+[data-theme="light"] .wc-dial,
+.light-mode .wc-dial {
+  fill: #ece8df;
+}
+
+[data-theme="light"] .wc-tick,
+.light-mode .wc-tick {
+  stroke: #1c1917;
+}
+
+[data-theme="light"] .wc-city,
+.light-mode .wc-city {
+  fill: #1c1917;
+}
+
+[data-theme="light"] .wc-hand,
+.light-mode .wc-hand {
+  stroke: #44403c;
+}
+
+[data-theme="light"] .wc-pivot,
+.light-mode .wc-pivot {
+  fill: #ece8df;
+  stroke: #44403c;
+}
+
+@media (max-width: 600px) {
+  .orbital-header-row--student-pair .orbital-day-card--full,
+  .wc-card {
+    flex: 1 1 160px;
+    width: auto;
+    height: 185px;
+    min-height: 185px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-card,
+  .orbital-day-card.is-draggable-day,
+  .hw-card.is-hw-pointer-dragging {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Shared 1:1 pointer-capture drag polish across all student dashboard widgets */
+.orbital-day-card.is-draggable-day {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  z-index: 2;
+  transition: transform 240ms var(--ease-expo, cubic-bezier(0.19, 1, 0.22, 1)),
+    box-shadow 180ms ease;
+}
+
+.orbital-day-card.is-draggable-day.is-dragging {
+  cursor: grabbing;
+  transition: box-shadow 150ms ease;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+  z-index: 12;
+}
+
+#hubPanelHome.hw-panel-active .hw-card {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+#hubPanelHome.hw-panel-active .hw-card.is-hw-pointer-dragging {
+  cursor: grabbing;
+  z-index: 40 !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34) !important;
+  border-color: var(--border-secondary, var(--border-primary)) !important;
+  transition: box-shadow 150ms ease, border-color 150ms ease !important;
+  user-select: none;
+}
+
+#hubPanelHome.hw-panel-active .hw-card.is-hw-drop-target {
+  border-color: var(--text-primary) !important;
+}

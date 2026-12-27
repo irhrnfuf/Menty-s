@@ -7,8 +7,10 @@
 
 const crypto = require('crypto');
 const { tokenize } = require('./bm25');
+const { geminiClient } = require('../ai/geminiClient');
 
-const VECTOR_DIM = 64; // Feature projection dimension
+const VECTOR_DIM = 64; // Local hash projection dimension
+const EMBEDDING_DIM = 768; // Neural embedding dimension (pgvector vector(768))
 
 // Deterministic semantic hash projection (n-gram + token hashing)
 function computeLocalEmbedding(text) {
@@ -62,38 +64,42 @@ function cosineSimilarity(vecA, vecB) {
   return Math.max(0, Math.min(1.0, dot));
 }
 
-// Optional external API embedding if configured, otherwise fallback to local
-async function getEmbedding(text) {
-  const apiKey = process.env.EMBEDDING_API_KEY;
-  const apiUrl = process.env.EMBEDDING_API_URL;
+// Neural embedding via Gemini (@google/genai) with automatic local fallback
+async function getEmbeddingWithMeta(text) {
+  const cleanText = String(text || '').trim();
+  if (!cleanText) {
+    return { vector: computeLocalEmbedding(''), isNeural: false, dim: VECTOR_DIM };
+  }
 
-  if (apiKey && apiUrl) {
+  if (geminiClient) {
     try {
-      const res = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({ input: text, model: process.env.EMBEDDING_MODEL || 'text-embedding-3-small' })
+      const response = await geminiClient.models.embedContent({
+        model: process.env.GEMINI_EMBEDDING_MODEL || 'gemini-embedding-001',
+        contents: cleanText,
+        config: { outputDimensionality: EMBEDDING_DIM }
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.data && data.data[0] && data.data[0].embedding) {
-          return data.data[0].embedding;
-        }
+      const values = response?.embeddings?.[0]?.values || response?.embedding?.values;
+      if (Array.isArray(values) && values.length === EMBEDDING_DIM) {
+        return { vector: values, isNeural: true, dim: EMBEDDING_DIM };
       }
     } catch (err) {
-      console.warn('[Embeddings] External API failed, falling back to local projection:', err.message);
+      console.warn('[Embeddings] Gemini embedContent failed, falling back to local projection:', err?.message || err);
     }
   }
 
-  return computeLocalEmbedding(text);
+  return { vector: computeLocalEmbedding(cleanText), isNeural: false, dim: VECTOR_DIM };
+}
+
+async function getEmbedding(text) {
+  const { vector } = await getEmbeddingWithMeta(text);
+  return vector;
 }
 
 module.exports = {
   computeLocalEmbedding,
   getEmbedding,
+  getEmbeddingWithMeta,
   cosineSimilarity,
-  VECTOR_DIM
+  VECTOR_DIM,
+  EMBEDDING_DIM
 };

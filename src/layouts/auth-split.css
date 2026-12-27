@@ -1,0 +1,257 @@
+/* ==========================================================================
+   Login Split Card (/login ONLY — /signup has no artwork)
+   Compact, calm centered floating card matching Figma reference:
+   - Outer card: min(860px, 92vw) x min(585px, calc(100dvh - 64px)), radius 24px
+   - Left half inside card: centered sign-in form
+   - Right half inside card: inset artwork with all 4 rounded corners visible
+   ========================================================================== */
+
+.auth-split-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: var(--background-primary);
+  z-index: 1000;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+
+.auth-split-card {
+  width: min(860px, 100%);
+  height: min(585px, calc(100dvh - 56px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr);
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--card-background);
+  border: 1px solid var(--border-primary);
+  border-radius: 24px;
+  box-shadow:
+    0 24px 64px -24px rgba(0, 0, 0, 0.34),
+    0 6px 18px -6px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+  box-sizing: border-box;
+  animation: authCardReveal 260ms var(--ease-expo, cubic-bezier(0.19, 1, 0.22, 1));
+}
+
+[data-theme="light"] .auth-split-card,
+.light-mode .auth-split-card {
+  box-shadow:
+    0 24px 60px -26px rgba(28, 25, 23, 0.16),
+    0 4px 12px -4px rgba(28, 25, 23, 0.06);
+}
+
+/* ── Left Half Inside Card: Sign-in Form ─────────────────────────────────── */
+.auth-split-pane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 36px;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.auth-split-pane .auth-wrapper {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  z-index: auto !important;
+}
+
+.auth-split-pane .auth-card {
+  width: min(336px, 100%) !important;
+  max-height: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+/* Compact vertical rhythm inside the smaller split card */
+.auth-split-pane .auth-brand {
+  margin-bottom: 14px;
+}
+
+.auth-split-pane .auth-header h1 {
+  font-size: 27px;
+  margin-bottom: 4px;
+}
+
+.auth-split-pane .auth-header p {
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.auth-split-pane .form-group {
+  margin-bottom: 12px;
+}
+
+.auth-split-pane .input-wrap input,
+.auth-split-pane .auth-submit-btn,
+.auth-split-pane .sso-btn {
+  height: 40px;
+}
+
+.auth-split-pane .auth-divider {
+  margin: 12px 0;
+}
+
+.auth-split-pane .demo-access-box {
+  margin-top: 8px;
+}
+
+.auth-split-pane .auth-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+/* ── Right Half Inside Card: Inset Artwork (all 4 corners rounded) ───────── */
+.auth-split-media-wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 14px;
+  box-sizing: border-box;
+  display: flex;
+}
+
+.auth-split-media {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #2b2424;
+  border-radius: 16px;
+  outline: 1px solid rgba(255, 255, 255, 0.1);
+  outline-offset: -1px;
+}
+
+[data-theme="light"] .auth-split-media,
+.light-mode .auth-split-media {
+  outline-color: rgba(0, 0, 0, 0.1);
+}
+
+.auth-split-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.auth-split-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(23, 23, 23, 0.54) 0%,
+    rgba(23, 23, 23, 0.06) 28%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+.auth-split-credit {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1;
+  color: rgba(241, 240, 237, 0.8);
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.auth-split-credit strong {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+@keyframes authCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive: collapse cleanly below 840px */
+@media (max-width: 840px) {
+  .auth-split-stage {
+    padding: 16px;
+    align-items: flex-start;
+  }
+
+  .auth-split-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+    border-radius: 20px;
+  }
+
+  .auth-split-media-wrap {
+    order: -1;
+    height: 184px;
+    padding: 12px 12px 0;
+  }
+
+  .auth-split-media {
+    border-radius: 14px;
+  }
+
+  .auth-split-pane {
+    padding: 24px 22px 22px;
+  }
+}
+
+@media (max-width: 520px) {
+  .auth-split-stage {
+    align-items: center;
+  }
+
+  .auth-split-media-wrap {
+    display: none;
+  }
+
+  .auth-split-pane {
+    padding: 24px 20px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-split-card {
+    animation: none !important;
+  }
+}

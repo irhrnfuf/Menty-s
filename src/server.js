@@ -1052,7 +1052,7 @@ app.post('/api/meetings', (req, res) => {
     name: meetingData.name,
     initials: meetingData.initials || meetingData.name.split(' ').map((n) => n[0]).join('').substring(0, 2),
     type: meetingData.type || 'Quick Check-in',
-    color: meetingData.color || 'purple',
+    color: meetingData.color || 'amber',
     mode: meetingData.mode || 'online',
     duration: meetingData.duration || '10 min',
     conflictSafe: meetingData.conflictSafe !== false
@@ -1236,7 +1236,7 @@ app.post('/api/messages', (req, res) => {
       role: recipientRole || 'University Member',
       email: recipientEmail || 'user@university.edu',
       avatarInitials: initials || 'UM',
-      avatarColor: category === 'faculty' ? 'purple' : category === 'administration' ? 'mint' : 'blue'
+      avatarColor: category === 'faculty' ? 'amber' : category === 'administration' ? 'stone' : 'slate'
     },
     snippet: body.substring(0, 80).replace(/\n/g, ' ') + (body.length > 80 ? '...' : ''),
     lastUpdated: 'Just now',
@@ -1371,7 +1371,7 @@ app.post('/api/student/meetings/request', (req, res) => {
     time: preferredTime || '12:00',
     period: (preferredTime && preferredTime.includes('AM')) ? 'AM' : 'PM',
     type: agenda || 'Form 4B & Attendance Review',
-    color: 'purple',
+    color: 'amber',
     mode: mode || 'online',
     duration: '15 min',
     conflictSafe: true,

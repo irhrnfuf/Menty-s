@@ -5,7 +5,7 @@ function DashboardMetrics() {
   return (
     <section className="stat-grid" aria-label="Student metrics">
       <DashboardCard
-        color="indigo"
+        color="tone-accent"
         icon="users"
         modal="active-mentees"
         title="Click to view full cohort roster"

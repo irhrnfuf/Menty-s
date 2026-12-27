@@ -1,0 +1,189 @@
+/* ══ Action node ══════════════════════════════════════════
+   MIT licensed — bencho.dev/licence
+   Bencho tokens mapped cleanly to Menty's design system:
+     --card       -> var(--card-background)
+     --fill-slab  -> var(--card-background)
+     --fill-on    -> var(--text-primary)
+     --font-ui    -> var(--font-sans)
+     --ink        -> var(--text-primary)
+     --ink-3      -> var(--text-secondary)
+     --ink-4      -> var(--text-tertiary)
+     --ink-rgb    -> local --nod-ink-rgb (28, 25, 23 light / 241, 240, 237 dark)
+     --pane-edge  -> var(--border-primary)
+     --wash       -> local 0.08
+   ========================================================== */
+
+.nod {
+  --nod-ink-rgb: 28, 25, 23;
+  --nod-wash: 0.08;
+  position: relative;
+  width: max-content;
+  font-family: var(--font-sans);
+}
+
+:root[data-theme="dark"] .nod,
+html.dark .nod {
+  --nod-ink-rgb: 241, 240, 237;
+}
+
+/* ── the card is painted OVER the fan ──────────────────────
+   Which is what makes the buttons come out of the corner
+   rather than out of the middle of the card. They are struck
+   from a point 26px inside it, so at rest they are sitting
+   under the card with nothing of them showing; travelling out
+   along the arc is what brings them past the edge. */
+.nod-card {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 272px;
+  padding: 20px;
+  border-radius: var(--nod-r, 20px);
+  background: var(--card-background);
+  color: var(--text-primary);
+  /* ── it lifts a hair while the fan is out ────────────── */
+  transition: translate 220ms cubic-bezier(0.24, 1.34, 0.38, 1);
+}
+
+.nod-card[data-on] { translate: 0 -1px; }
+
+[data-stroke="on"] .nod-card {
+  box-shadow: 0 0 0 1px var(--border-primary);
+  border-radius: var(--nod-r, 20px);
+}
+
+[data-stroke="on"] .nod-act {
+  box-shadow: 0 0 0 1px var(--border-primary);
+}
+
+.nod-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nod-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--nod-mark-r, 14px);
+  background: rgba(var(--nod-ink-rgb), var(--nod-wash));
+  color: var(--text-primary);
+}
+
+.nod-name {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.nod-chain {
+  display: flex;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.nod-link {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  box-shadow: 0 0 0 2px var(--card-background);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  letter-spacing: 0em;
+}
+
+.nod-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nod-link + .nod-link { margin-left: -6px; }
+
+.nod-more {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  letter-spacing: 0em;
+}
+
+.nod-say {
+  margin: 13px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  letter-spacing: 0em;
+}
+
+.nod-fan {
+  position: absolute;
+  z-index: 0;
+  width: 0;
+  height: 0;
+}
+
+.nod-reach {
+  position: absolute;
+  pointer-events: none;
+}
+
+.nod-reach[data-on] { pointer-events: auto; }
+
+.nod-act {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card-background);
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* ── two writers, one scale ────────────────────────────
+     The spring owns how far out of the corner a button is and
+     the hover owns whether it is being pointed at, and both
+     want to scale it. An inline `scale` beats any rule, so
+     the component writes --pop instead and the two are
+     multiplied here. */
+  scale: calc(var(--pop, 1) * var(--zoom, 1));
+  transition: --zoom 160ms cubic-bezier(0.24, 1.34, 0.38, 1);
+}
+
+.nod-act:hover { --zoom: 1.12; }
+
+/* ── Productivity & Focus Orb Launcher: ActionNode fan scale ─────────── */
+.wm-pinterest-orb.is-fan-spring {
+  scale: calc(var(--pop, 1) * var(--zoom, 1));
+  transition:
+    background-color 160ms var(--ease-expo),
+    color 160ms var(--ease-expo),
+    border-color 160ms var(--ease-expo),
+    --zoom 160ms cubic-bezier(0.24, 1.34, 0.38, 1);
+}
+
+.wm-pinterest-orb.is-fan-spring:hover {
+  --zoom: 1.12;
+}
+
+.wm-pinterest-orb.is-fan-spring:active {
+  --zoom: 0.94;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nod-card,
+  .nod-act,
+  .wm-pinterest-orb.is-fan-spring {
+    transition: none !important;
+  }
+}

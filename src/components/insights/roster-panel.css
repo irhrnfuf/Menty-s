@@ -1,0 +1,266 @@
+/* Production layout & surface polish — Students to Check In With */
+
+.predictive-roster-panel .roster-filter-pills,
+html.dark .predictive-roster-panel #insightsRosterFilterGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #1a1917 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+:root[data-theme="light"] .predictive-roster-panel .roster-filter-pills,
+:root[data-theme="light"] .predictive-roster-panel #insightsRosterFilterGroup {
+  background: rgba(24, 24, 22, 0.06) !important;
+  border-color: rgba(24, 24, 22, 0.1) !important;
+}
+
+.predictive-roster-panel .roster-chip,
+html.dark .predictive-roster-panel #insightsRosterFilterGroup .roster-chip {
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: rgba(244, 242, 238, 0.62) !important;
+  border-radius: 7px !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.predictive-roster-panel .roster-chip.active,
+html.dark .predictive-roster-panel #insightsRosterFilterGroup .roster-chip.active {
+  border: 0 !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f4f2ee !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+:root[data-theme="light"] .predictive-roster-panel #insightsRosterFilterGroup .roster-chip {
+  color: rgba(23, 23, 23, 0.62) !important;
+}
+
+:root[data-theme="light"] .predictive-roster-panel #insightsRosterFilterGroup .roster-chip.active {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #171717 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Concentric outer table surface + balanced column widths */
+.predictive-roster-panel .insights-table-wrap {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme="light"] .predictive-roster-panel .insights-table-wrap {
+  border-color: rgba(24, 24, 22, 0.1);
+}
+
+.predictive-roster-panel .insights-table {
+  table-layout: fixed;
+}
+
+.predictive-roster-panel .insights-table th:nth-child(1) { width: 24%; }
+.predictive-roster-panel .insights-table th:nth-child(2) { width: 12%; }
+.predictive-roster-panel .insights-table th:nth-child(3) { width: 28%; }
+.predictive-roster-panel .insights-table th:nth-child(4) { width: 15%; }
+.predictive-roster-panel .insights-table th:nth-child(5) { width: 9%; }
+.predictive-roster-panel .insights-table th:nth-child(6) { width: 12%; }
+
+.predictive-roster-panel .insights-table td {
+  padding: 14px 16px;
+}
+
+.predictive-roster-panel .insights-table th {
+  padding: 11px 16px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+}
+
+/* Single-line student subtitle + customized student character avatar */
+.predictive-roster-panel .mentee-name-wrap {
+  min-width: 0;
+}
+
+.predictive-roster-panel .mentee-name-wrap strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary, #f4f2ee);
+}
+
+.predictive-roster-panel .mentee-name-wrap small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  color: var(--text-secondary, #9c9891);
+}
+
+.predictive-roster-panel .avatar.avatar-sm.rp-avatar-mount {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.predictive-roster-panel .rp-avatar-svg-wrap,
+.predictive-roster-panel .rp-avatar-svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+/* Tabular figures on attendance metrics (arrow removed for calm clarity) */
+.predictive-roster-panel .attendance-pct-val,
+.predictive-roster-panel .velocity-badge {
+  font-variant-numeric: tabular-nums;
+}
+
+.predictive-roster-panel .attendance-pct-val {
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary, #f4f2ee);
+}
+
+.predictive-roster-panel .velocity-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* Translucent status pill with visible leading dot */
+.predictive-roster-panel .risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.predictive-roster-panel .risk-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.predictive-roster-panel .risk-badge.critical {
+  background: rgba(217, 121, 98, 0.14) !important;
+  border: 1px solid rgba(217, 121, 98, 0.34) !important;
+  color: #f0a18e !important;
+}
+
+.predictive-roster-panel .risk-badge.recovering {
+  background: rgba(85, 185, 155, 0.14) !important;
+  border: 1px solid rgba(85, 185, 155, 0.34) !important;
+  color: #7ad1b6 !important;
+}
+
+.predictive-roster-panel .risk-badge.moderate,
+.predictive-roster-panel .risk-badge.watch {
+  background: rgba(216, 173, 96, 0.14) !important;
+  border: 1px solid rgba(216, 173, 96, 0.34) !important;
+  color: #e4c17d !important;
+}
+
+:root[data-theme="light"] .predictive-roster-panel .risk-badge.critical {
+  background: rgba(154, 52, 18, 0.1) !important;
+  border-color: rgba(154, 52, 18, 0.28) !important;
+  color: var(--status-danger, #9a3412) !important;
+}
+
+:root[data-theme="light"] .predictive-roster-panel .risk-badge.recovering {
+  background: rgba(45, 106, 79, 0.1) !important;
+  border-color: rgba(45, 106, 79, 0.28) !important;
+  color: var(--status-success, #2d6a4f) !important;
+}
+
+:root[data-theme="light"] .predictive-roster-panel .risk-badge.moderate,
+:root[data-theme="light"] .predictive-roster-panel .risk-badge.watch {
+  background: rgba(146, 64, 14, 0.1) !important;
+  border-color: rgba(146, 64, 14, 0.28) !important;
+  color: var(--status-warning, #92400e) !important;
+}
+
+/* Borderless ghost action buttons (higher contrast, zero nested border clutter) */
+.predictive-roster-panel .table-action-btns {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.predictive-roster-panel .btn-action-icon {
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #c7c4be !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 130ms var(--ease-expo), color 130ms var(--ease-expo), transform 100ms var(--ease-expo);
+}
+
+.predictive-roster-panel .btn-action-icon[data-action="schedule"] {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f4f2ee !important;
+}
+
+:root[data-theme="light"] .predictive-roster-panel .btn-action-icon {
+  color: var(--text-secondary, #57534e) !important;
+}
+
+:root[data-theme="light"] .predictive-roster-panel .btn-action-icon[data-action="schedule"] {
+  background: rgba(28, 25, 23, 0.07) !important;
+  color: var(--text-primary, #1c1917) !important;
+}
+
+:root[data-theme="light"] .predictive-roster-panel .avatar.avatar-sm.rp-avatar-mount {
+  background: rgba(28, 25, 23, 0.06) !important;
+}
+
+@media (hover: hover) {
+  .predictive-roster-panel .btn-action-icon:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+  }
+
+  .predictive-roster-panel .btn-action-icon[data-action="schedule"]:hover {
+    background: rgba(255, 255, 255, 0.16) !important;
+  }
+
+  :root[data-theme="light"] .predictive-roster-panel .btn-action-icon:hover {
+    background: rgba(28, 25, 23, 0.08) !important;
+    color: var(--text-primary, #1c1917) !important;
+  }
+
+  :root[data-theme="light"] .predictive-roster-panel .btn-action-icon[data-action="schedule"]:hover {
+    background: rgba(28, 25, 23, 0.13) !important;
+  }
+}
+
+.predictive-roster-panel .btn-action-icon:active {
+  transform: scale(0.94);
+}

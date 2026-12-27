@@ -1,0 +1,289 @@
+/* ==========================================================================
+   Mentor Overview — Editorial Briefing Header & Hairline Telemetry Strip
+   Built on global precision tokens:
+     --ease-expo, .menty-reg-frame, .menty-two-tone-muted, .menty-tabular
+   ========================================================================== */
+
+.mo-brief {
+  margin: 0 0 18px;
+  padding: 18px 0 16px;
+}
+
+.mo-brief-headline {
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.mo-brief-headline .menty-two-tone-muted {
+  color: var(--text-secondary);
+}
+
+.mo-brief-telemetry {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mo-brief-cell {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--border-primary);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 16px;
+  margin: -6px 0;
+  border-radius: 6px;
+  transition:
+    background-color 180ms var(--ease-expo),
+    transform 120ms var(--ease-expo);
+}
+
+.mo-brief-cell:first-child {
+  padding-left: 10px;
+  margin-left: -10px;
+  border-left: 0;
+}
+
+.mo-brief-cell:active {
+  transform: scale(0.99);
+}
+
+.mo-brief-cell:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .mo-brief-cell:hover {
+    background: var(--background-selected);
+  }
+
+  .mo-brief-cell:hover .mo-brief-arrow {
+    opacity: 0.9;
+    transform: translate(1px, -1px);
+  }
+
+  .mo-brief-cell:hover .mo-brief-idx {
+    opacity: 0;
+  }
+}
+
+.mo-brief-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mo-brief-meta-right {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 18px;
+  height: 14px;
+}
+
+.mo-brief-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.mo-brief-idx,
+.mo-brief-arrow {
+  position: absolute;
+  right: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  transition:
+    opacity 160ms var(--ease-expo),
+    transform 180ms var(--ease-expo);
+}
+
+.mo-brief-arrow {
+  opacity: 0;
+  color: var(--text-primary);
+  transform: translate(-2px, 2px);
+}
+
+.mo-brief-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mo-brief-val {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mo-brief-note {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mo-brief-note.is-warn {
+  color: var(--status-warning);
+}
+
+.mo-brief-note.is-ok {
+  color: var(--status-success);
+}
+
+/* ── Quiet, hairline-first Mentor Overview surfaces ──────────────────────── */
+#mentorHomeView .orbital-day-card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-primary) !important;
+  box-shadow: none !important;
+}
+
+#mentorHomeView .orbital-day-plate {
+  box-shadow: none !important;
+  border: 1px solid var(--border-primary) !important;
+}
+
+#mentorHomeView .dashboard-grid.mentor-clean-grid {
+  position: relative;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--border-primary);
+  gap: 18px;
+}
+
+#mentorHomeView .dashboard-grid.mentor-clean-grid::before,
+#mentorHomeView .dashboard-grid.mentor-clean-grid::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--border-secondary);
+  pointer-events: none;
+}
+
+#mentorHomeView .dashboard-grid.mentor-clean-grid::before {
+  left: 0;
+}
+
+#mentorHomeView .dashboard-grid.mentor-clean-grid::after {
+  right: 0;
+}
+
+#mentorHomeView .uiverse-meeting-card,
+#mentorHomeView .activity-panel {
+  box-shadow: none !important;
+  border: 1px solid var(--border-primary) !important;
+  background: var(--card-background) !important;
+  transition: border-color 220ms var(--ease-expo);
+}
+
+#mentorHomeView .uiverse-meeting-card:hover,
+#mentorHomeView .activity-panel:hover {
+  border-color: var(--border-secondary) !important;
+}
+
+#mentorHomeView .activity-panel .eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+}
+
+#mentorHomeView .activity-panel h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+#mentorHomeView .uiverse-date-nav-container,
+#mentorHomeView .meeting-list,
+#mentorHomeView .activity-list {
+  font-variant-numeric: tabular-nums;
+}
+
+#mentorHomeView .activity-list > *,
+#mentorHomeView .meeting-list > * {
+  transition:
+    background-color 160ms var(--ease-expo),
+    transform 180ms var(--ease-expo);
+}
+
+@media (hover: hover) {
+  #mentorHomeView .activity-list > *:hover,
+  #mentorHomeView .meeting-list > *:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (max-width: 900px) {
+  .mo-brief-telemetry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 14px;
+  }
+
+  .mo-brief-cell:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .mo-brief-telemetry {
+    grid-template-columns: 1fr;
+  }
+
+  .mo-brief-cell {
+    padding-left: 0;
+    border-left: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .mo-brief-cell:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-brief-cell,
+  .mo-brief-idx,
+  .mo-brief-arrow,
+  #mentorHomeView .uiverse-meeting-card,
+  #mentorHomeView .activity-panel,
+  #mentorHomeView .activity-list > *,
+  #mentorHomeView .meeting-list > * {
+    transition: none !important;
+  }
+}

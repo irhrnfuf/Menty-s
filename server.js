@@ -10,15 +10,32 @@
  */
 
 const express = require('express');
+const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
+const multer = require('multer');
+const pdfParse = require('pdf-parse');
+const mammoth = require('mammoth');
+const { attachRtcSignalling } = require('./src/rtc/signallingServer');
+const { supabaseAdmin } = require('./src/db/supabaseClient');
+const { geminiClient } = require('./src/ai/geminiClient');
+const { getEmbeddingWithMeta } = require('./src/rag/embeddings');
+
+const ragUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }
+});
 const app = express();
 const PORT = process.env.PORT || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
+
+if (IS_PROD || process.env.TRUST_PROXY === '1') {
+  app.set('trust proxy', 1);
+}
 
 // ----------------------------------------------------------------------------
 // 1. Data Transmission: Enforce HTTPS & HSTS (Requirement 1)
@@ -53,6 +70,8 @@ app.use((req, res, next) => {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
     "font-src 'self' https://fonts.gstatic.com; " +
     "img-src 'self' data:; " +
+    "connect-src 'self' ws: wss:; " +
+    "media-src 'self' blob:; " +
     "frame-ancestors 'none';"
   );
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -129,6 +148,85 @@ const SESSION_STORE = new Map();
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
 const SESSION_COOKIE_NAME = 'mentys_session';
 
+function persistSessionToDb(token, sessionData) {
+  if (!supabaseAdmin || !token || !sessionData) return;
+  supabaseAdmin
+    .from('user_sessions')
+    .upsert({
+      token,
+      user_id: sessionData.userId,
+      email: sessionData.email,
+      name: sessionData.name,
+      role: sessionData.role,
+      department: sessionData.department || null,
+      student_id: sessionData.studentId || null,
+      ip_address: sessionData.ip || null,
+      created_at: new Date(sessionData.createdAt || Date.now()).toISOString(),
+      expires_at: new Date(sessionData.expiresAt).toISOString()
+    }, { onConflict: 'token' })
+    .then(() => {})
+    .catch(() => {});
+}
+
+function deleteSessionFromDb(token) {
+  if (!supabaseAdmin || !token) return;
+  supabaseAdmin.from('user_sessions').delete().eq('token', token).then(() => {}).catch(() => {});
+}
+
+function persistLockoutToDb(identifier, attempts, lockedUntil) {
+  if (!supabaseAdmin || !identifier) return;
+  supabaseAdmin
+    .from('account_lockouts')
+    .upsert({
+      identifier,
+      attempts,
+      locked_until: lockedUntil ? new Date(lockedUntil).toISOString() : null,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'identifier' })
+    .then(() => {})
+    .catch(() => {});
+}
+
+function deleteLockoutFromDb(identifier) {
+  if (!supabaseAdmin || !identifier) return;
+  supabaseAdmin.from('account_lockouts').delete().eq('identifier', identifier).then(() => {}).catch(() => {});
+}
+
+async function hydrateAuthStateFromDb() {
+  if (!supabaseAdmin) return;
+  try {
+    const nowIso = new Date().toISOString();
+    const [{ data: sessions }, { data: lockouts }] = await Promise.all([
+      supabaseAdmin.from('user_sessions').select('*').gt('expires_at', nowIso),
+      supabaseAdmin.from('account_lockouts').select('*')
+    ]);
+    (sessions || []).forEach((row) => {
+      SESSION_STORE.set(row.token, {
+        userId: row.user_id,
+        name: row.name,
+        department: row.department,
+        role: row.role,
+        email: row.email,
+        studentId: row.student_id || null,
+        ip: row.ip_address || null,
+        createdAt: new Date(row.created_at).getTime(),
+        expiresAt: new Date(row.expires_at).getTime()
+      });
+    });
+    const nowMs = Date.now();
+    (lockouts || []).forEach((row) => {
+      const lockedUntil = row.locked_until ? new Date(row.locked_until).getTime() : 0;
+      if (lockedUntil > nowMs || row.attempts > 0) {
+        accountLockouts.set(row.identifier, { attempts: row.attempts || 0, lockedUntil });
+      }
+    });
+  } catch (err) {
+    console.error('[Auth Hydrate] Failed loading sessions/lockouts from Supabase:', err?.message || err);
+  }
+}
+
+hydrateAuthStateFromDb();
+
 const SECURITY_AUDIT_LOG = [];
 
 function logSecurityEvent(type, identifier, ip, status, details = {}) {
@@ -145,7 +243,125 @@ function logSecurityEvent(type, identifier, ip, status, details = {}) {
   if (SECURITY_AUDIT_LOG.length > 500) {
     SECURITY_AUDIT_LOG.pop();
   }
+  if (supabaseAdmin) {
+    supabaseAdmin
+      .from('security_audit_logs')
+      .insert({
+        id: event.id,
+        event_type: type,
+        identifier,
+        ip_address: ip || '127.0.0.1',
+        status,
+        details: details || {}
+      })
+      .then(() => {})
+      .catch(() => {});
+  }
   return event;
+}
+
+function mapDbStudentToApi(row, notes = []) {
+  const initials = String(row.name || 'ST')
+    .trim()
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .substring(0, 2)
+    .toUpperCase();
+  const isResolved = row.follow_up_status === 'followed_up' || row.follow_up_status === 'resolved';
+  const pctVal = row.attendance_pct !== null && row.attendance_pct !== undefined
+    ? Math.round(Number(row.attendance_pct))
+    : 0;
+  const isNewUnlogged = pctVal === 0 && row.priority_reason === 'New Enrollment';
+  return {
+    id: row.id,
+    initials,
+    name: row.name,
+    rollNo: row.roll_no,
+    course: `${row.course || 'BCA'} · Semester ${row.semester || 4}`,
+    email: `${String(row.name || 'student').toLowerCase().replace(/\s+/g, '.')}@university.edu`,
+    tone: row.risk_level || 'on-track',
+    tag: row.priority_reason || 'Academics',
+    status: isResolved ? 'followed_up' : 'needs_attention',
+    followUpStatus: row.follow_up_status || 'needs_review',
+    missedLabs: Number(row.missed_labs || 0),
+    reason: isNewUnlogged
+      ? 'New enrollment · Awaiting first class log'
+      : (pctVal < 75
+        ? `Attendance dropped to ${pctVal}%`
+        : (notes[0]?.text || `${row.priority_reason || 'Academic'} check-in`)),
+    attendanceHistory: [{ week: 'Current', pct: pctVal }],
+    notes: notes.map((n) => ({
+      id: n.id,
+      date: n.created_at ? new Date(n.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent',
+      author: 'Prof. Arjun Kumar',
+      type: n.note_type || 'note',
+      text: n.body
+    })),
+    lastUpdatedAt: row.updated_at || null
+  };
+}
+
+function mapDbMeetingToApi(row, studentName = 'Student') {
+  const parts = String(row.time_label || '10:00 AM').trim().split(/\s+/);
+  const time = parts[0] || '10:00';
+  const period = (parts[1] || 'AM').toUpperCase();
+  const initials = String(studentName)
+    .trim()
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .substring(0, 2)
+    .toUpperCase();
+  return {
+    id: row.id,
+    time,
+    period,
+    name: studentName,
+    studentId: row.student_id,
+    initials,
+    type: row.title || 'Check-in',
+    color: row.mode === 'online' ? 'blue' : 'orange',
+    mode: row.mode || 'online',
+    duration: row.duration_label || '15 min',
+    date: row.meeting_date,
+    status: row.status || 'scheduled',
+    conflictSafe: true
+  };
+}
+
+function mapDbConversationToApi(convRow, msgRows = []) {
+  return {
+    id: convRow.id,
+    subject: convRow.subject,
+    category: convRow.category,
+    studentId: convRow.student_id,
+    sender: {
+      id: convRow.student_id || convRow.id,
+      name: convRow.sender_name,
+      role: convRow.sender_role,
+      email: convRow.sender_email,
+      avatarInitials: convRow.avatar_initials || 'UM',
+      avatarColor: convRow.avatar_color || 'purple'
+    },
+    snippet: convRow.snippet || '',
+    lastUpdated: convRow.last_updated_at ? new Date(convRow.last_updated_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'Recent',
+    unread: Boolean(convRow.unread),
+    starred: Boolean(convRow.starred),
+    archived: Boolean(convRow.archived),
+    priority: convRow.priority || 'normal',
+    folder: convRow.folder || 'inbox',
+    messages: msgRows.map((m) => ({
+      id: m.id,
+      senderId: m.sender_id,
+      senderName: m.sender_name,
+      senderRole: m.sender_role,
+      senderType: m.sender_type,
+      body: m.body,
+      timestamp: m.created_at ? new Date(m.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'Recent',
+      read: Boolean(m.is_read)
+    }))
+  };
 }
 
 function generateSecureToken() {
@@ -192,7 +408,26 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
   }
 
   const registeredUsers = loadRegisteredUsers();
-  const user = MENTOR_DB[cleanIdentifier] || registeredUsers.find((account) => account.email === cleanIdentifier);
+  let user = MENTOR_DB[cleanIdentifier] || registeredUsers.find((account) => account.email === cleanIdentifier);
+  if (supabaseAdmin) {
+    const { data: dbUser } = await supabaseAdmin
+      .from('users')
+      .select('*')
+      .eq('email', cleanIdentifier)
+      .maybeSingle();
+    if (dbUser) {
+      user = {
+        id: dbUser.id,
+        email: dbUser.email,
+        name: dbUser.name,
+        department: dbUser.department,
+        role: dbUser.role,
+        studentId: dbUser.role === 'Student' ? dbUser.id : undefined,
+        rollNo: dbUser.roll_no,
+        passwordHash: dbUser.password_hash
+      };
+    }
+  }
 
   // Helper to register failed attempt and handle generic response
   const handleAuthFailure = () => {
@@ -203,6 +438,7 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
     if (currentAttempts >= MAX_FAILED_ATTEMPTS) {
       lockedUntil = now + LOCKOUT_DURATION_MS;
       accountLockouts.set(cleanIdentifier, { attempts: currentAttempts, lockedUntil });
+      persistLockoutToDb(cleanIdentifier, currentAttempts, lockedUntil);
       logSecurityEvent('LOCKOUT_TRIGGERED', cleanIdentifier, req.ip, 'BLOCKED', { totalAttempts: currentAttempts });
       return res.status(429).json({
         success: false,
@@ -213,6 +449,7 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
     }
 
     accountLockouts.set(cleanIdentifier, { attempts: currentAttempts, lockedUntil: 0 });
+    persistLockoutToDb(cleanIdentifier, currentAttempts, 0);
     logSecurityEvent('LOGIN', cleanIdentifier, req.ip, 'FAILED', { attemptNumber: currentAttempts });
 
     // Requirement 3: Strictly Generic Error Message (Enumeration Prevention)
@@ -238,6 +475,7 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
 
   // On successful login: reset lockout tracker
   accountLockouts.delete(cleanIdentifier);
+  deleteLockoutFromDb(cleanIdentifier);
   logSecurityEvent('LOGIN', cleanIdentifier, req.ip, 'SUCCESS');
 
   // Requirement 5: Create a server-side session with high-entropy token
@@ -256,6 +494,8 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
   };
 
   SESSION_STORE.set(sessionToken, sessionData);
+  persistSessionToDb(sessionToken, sessionData);
+  persistSessionToDb(sessionToken, sessionData);
 
   // Requirement 5: Set HttpOnly, Secure, SameSite=Strict cookie
   res.cookie(SESSION_COOKIE_NAME, sessionToken, {
@@ -278,6 +518,254 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
       studentId: user.studentId || null,
       rollNo: user.rollNo || null
     }
+  });
+});
+
+// ----------------------------------------------------------------------------
+// 5.0.1 University Portal Single Sign-On (SSO) Endpoint
+// ----------------------------------------------------------------------------
+app.post('/api/auth/sso', authLimiter, async (req, res) => {
+  const { email } = req.body || {};
+  if (!email || typeof email !== 'string') {
+    return res.status(400).json({ success: false, message: 'Institutional email is required for SSO.' });
+  }
+
+  const cleanEmail = email.trim().toLowerCase();
+  let user = MENTOR_DB[cleanEmail] || loadRegisteredUsers().find((a) => a.email === cleanEmail);
+
+  if (supabaseAdmin) {
+    const { data: dbUser } = await supabaseAdmin
+      .from('users')
+      .select('*')
+      .eq('email', cleanEmail)
+      .maybeSingle();
+    if (dbUser) {
+      user = {
+        id: dbUser.id,
+        email: dbUser.email,
+        name: dbUser.name,
+        department: dbUser.department,
+        role: dbUser.role,
+        studentId: dbUser.role === 'Student' ? dbUser.id : undefined,
+        rollNo: dbUser.roll_no
+      };
+    }
+  }
+
+  if (!user) {
+    logSecurityEvent('SSO_LOGIN', cleanEmail, req.ip, 'FAILED', { reason: 'Unknown institutional account' });
+    return res.status(404).json({ success: false, message: 'No institutional account found for that SSO email.' });
+  }
+
+  accountLockouts.delete(cleanEmail);
+  deleteLockoutFromDb(cleanEmail);
+  logSecurityEvent('SSO_LOGIN', cleanEmail, req.ip, 'SUCCESS', { provider: 'University Portal SSO' });
+
+  const sessionToken = generateSecureToken();
+  const sessionData = {
+    userId: user.id,
+    name: user.name,
+    department: user.department,
+    role: user.role,
+    email: cleanEmail,
+    studentId: user.studentId || null,
+    rollNo: user.rollNo || null,
+    ip: req.ip,
+    createdAt: Date.now(),
+    expiresAt: Date.now() + SESSION_TTL_MS
+  };
+
+  SESSION_STORE.set(sessionToken, sessionData);
+  persistSessionToDb(sessionToken, sessionData);
+
+  res.cookie(SESSION_COOKIE_NAME, sessionToken, {
+    httpOnly: true,
+    secure: IS_PROD,
+    sameSite: 'strict',
+    maxAge: SESSION_TTL_MS,
+    path: '/'
+  });
+
+  return res.status(200).json({
+    success: true,
+    user: {
+      id: user.id,
+      name: user.name,
+      department: user.department,
+      role: user.role,
+      email: cleanEmail,
+      studentId: user.studentId || null,
+      rollNo: user.rollNo || null
+    }
+  });
+});
+
+// ----------------------------------------------------------------------------
+// 5.0.2 Forgot Password & Reset Password Flow
+// ----------------------------------------------------------------------------
+const MEMORY_RESET_TOKENS = new Map();
+
+async function sendPasswordResetEmail(toEmail, code) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return { sent: false, reason: 'not_configured' };
+
+  const from = process.env.EMAIL_FROM || 'Menty Security <no-reply@menty.edu>';
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from,
+        to: [toEmail],
+        subject: 'Your Menty Password Reset Code',
+        text: `Your 6-digit Menty password reset code is ${code}. It expires in 15 minutes.`,
+        html: `<p>Your 6-digit <strong>Menty</strong> password reset code is:</p><p style="font-size:24px;font-weight:700;letter-spacing:4px;">${code}</p><p>This code expires in 15 minutes.</p>`
+      })
+    });
+    if (!response.ok) {
+      const errText = await response.text().catch(() => '');
+      console.warn('[Password Reset Email Failed]', response.status, errText);
+      return { sent: false, reason: `http_${response.status}` };
+    }
+    return { sent: true };
+  } catch (err) {
+    console.warn('[Password Reset Email Error]', err.message);
+    return { sent: false, reason: 'network_error' };
+  }
+}
+
+app.post('/api/auth/forgot-password', authLimiter, async (req, res) => {
+  const { email } = req.body || {};
+  if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return res.status(400).json({ success: false, message: 'Please enter a valid institutional email address.' });
+  }
+
+  const cleanEmail = email.trim().toLowerCase();
+  let accountExists = Boolean(MENTOR_DB[cleanEmail] || loadRegisteredUsers().some((a) => a.email === cleanEmail));
+
+  if (supabaseAdmin) {
+    const { data: dbUser } = await supabaseAdmin
+      .from('users')
+      .select('id')
+      .eq('email', cleanEmail)
+      .maybeSingle();
+    if (dbUser) accountExists = true;
+  }
+
+  let demoResetCode = null;
+  if (accountExists) {
+    const code = String(crypto.randomInt(100000, 999999));
+    const tokenHash = crypto.createHash('sha256').update(`${cleanEmail}:${code}`).digest('hex');
+    const expiresAt = Date.now() + 15 * 60 * 1000;
+
+    MEMORY_RESET_TOKENS.set(tokenHash, { email: cleanEmail, expiresAt, used: false });
+    if (supabaseAdmin) {
+      await supabaseAdmin.from('password_reset_tokens').insert({
+        token_hash: tokenHash,
+        email: cleanEmail,
+        expires_at: new Date(expiresAt).toISOString(),
+        used: false
+      });
+    }
+    logSecurityEvent('PASSWORD_RESET_REQUEST', cleanEmail, req.ip, 'SUCCESS');
+    const emailResult = await sendPasswordResetEmail(cleanEmail, code);
+    if (!IS_PROD && !emailResult.sent) demoResetCode = code;
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: 'If an account exists for that email, a 6-digit reset code has been issued (valid for 15 minutes).',
+    ...(demoResetCode ? { demoResetCode } : {})
+  });
+});
+
+app.post('/api/auth/reset-password', authLimiter, async (req, res) => {
+  const { email, code, newPassword } = req.body || {};
+  if (!email || !code || !newPassword || typeof email !== 'string' || typeof code !== 'string' || typeof newPassword !== 'string') {
+    return res.status(400).json({ success: false, message: 'Email, 6-digit reset code, and new password are required.' });
+  }
+
+  if (newPassword.length < 8 || !/\d/.test(newPassword) || !/[!@#$%^&*(),.?":{}|<>]/.test(newPassword)) {
+    return res.status(400).json({
+      success: false,
+      message: 'New password must be at least 8 characters and include a number and a special character.'
+    });
+  }
+
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanCode = code.trim();
+  const tokenHash = crypto.createHash('sha256').update(`${cleanEmail}:${cleanCode}`).digest('hex');
+
+  let validToken = false;
+  if (supabaseAdmin) {
+    const { data: row } = await supabaseAdmin
+      .from('password_reset_tokens')
+      .select('*')
+      .eq('token_hash', tokenHash)
+      .eq('email', cleanEmail)
+      .maybeSingle();
+    if (row && !row.used && new Date(row.expires_at).getTime() > Date.now()) {
+      validToken = true;
+    }
+  } else {
+    const mem = MEMORY_RESET_TOKENS.get(tokenHash);
+    if (mem && mem.email === cleanEmail && !mem.used && mem.expiresAt > Date.now()) {
+      validToken = true;
+    }
+  }
+
+  if (!validToken) {
+    logSecurityEvent('PASSWORD_RESET', cleanEmail, req.ip, 'FAILED', { reason: 'Invalid or expired reset code' });
+    return res.status(400).json({ success: false, message: 'Invalid or expired reset code.' });
+  }
+
+  const salt = await bcrypt.genSalt(12);
+  const newPasswordHash = await bcrypt.hash(newPassword, salt);
+
+  if (supabaseAdmin) {
+    const { error: updateErr } = await supabaseAdmin
+      .from('users')
+      .update({ password_hash: newPasswordHash })
+      .eq('email', cleanEmail);
+    if (updateErr) {
+      return res.status(500).json({ success: false, message: 'Unable to update password. Please try again.' });
+    }
+    await supabaseAdmin
+      .from('password_reset_tokens')
+      .update({ used: true })
+      .eq('token_hash', tokenHash);
+  } else {
+    const mem = MEMORY_RESET_TOKENS.get(tokenHash);
+    if (mem) mem.used = true;
+    const registeredUsers = loadRegisteredUsers();
+    const idx = registeredUsers.findIndex((a) => a.email === cleanEmail);
+    if (idx !== -1) {
+      registeredUsers[idx].passwordHash = newPasswordHash;
+      saveRegisteredUsers(registeredUsers);
+    }
+  }
+
+  if (MENTOR_DB[cleanEmail]) {
+    MENTOR_DB[cleanEmail].passwordHash = newPasswordHash;
+  }
+
+  accountLockouts.delete(cleanEmail);
+  deleteLockoutFromDb(cleanEmail);
+
+  for (const [sToken, sData] of SESSION_STORE.entries()) {
+    if (sData.email === cleanEmail) {
+      SESSION_STORE.delete(sToken);
+      deleteSessionFromDb(sToken);
+    }
+  }
+
+  logSecurityEvent('PASSWORD_RESET', cleanEmail, req.ip, 'SUCCESS');
+  return res.status(200).json({
+    success: true,
+    message: 'Password reset successfully. You can now sign in with your new password.'
   });
 });
 
@@ -314,6 +802,72 @@ app.post('/api/auth/register', authLimiter, async (req, res) => {
     });
   }
 
+  const studentId = `student-${crypto.randomBytes(8).toString('hex')}`;
+  const salt = await bcrypt.genSalt(12);
+  const passwordHash = await bcrypt.hash(password, salt);
+
+  if (supabaseAdmin) {
+    const [{ data: existingUser }, { data: existingStudent }] = await Promise.all([
+      supabaseAdmin.from('users').select('id').eq('email', cleanEmail).maybeSingle(),
+      supabaseAdmin.from('students').select('id').eq('roll_no', cleanRollNo).maybeSingle()
+    ]);
+
+    if (existingUser || existingStudent) {
+      return res.status(409).json({
+        success: false,
+        message: 'An account with that email or student ID already exists.'
+      });
+    }
+
+    const { error: userErr } = await supabaseAdmin.from('users').insert({
+      id: studentId,
+      email: cleanEmail,
+      name: cleanName,
+      role: 'Student',
+      department: cleanDepartment,
+      password_hash: passwordHash,
+      roll_no: cleanRollNo
+    });
+    if (userErr) {
+      return res.status(500).json({ success: false, message: 'Unable to save your account. Please try again.' });
+    }
+
+    const parsedCourse = cleanCourse.split('·')[0].trim() || 'BCA';
+    const { error: studentErr } = await supabaseAdmin.from('students').insert({
+      id: studentId,
+      user_id: studentId,
+      mentor_id: 'fac-001',
+      name: cleanName,
+      roll_no: cleanRollNo,
+      course: parsedCourse,
+      semester: 4,
+      attendance_pct: 0,
+      missed_labs: 0,
+      risk_level: 'on-track',
+      priority_reason: 'New Enrollment',
+      follow_up_status: 'followed_up'
+    });
+    if (studentErr) {
+      await supabaseAdmin.from('users').delete().eq('id', studentId);
+      return res.status(500).json({ success: false, message: 'Unable to save your student profile. Please try again.' });
+    }
+
+    logSecurityEvent('REGISTRATION', cleanEmail, req.ip, 'SUCCESS', { role: 'Student' });
+    return res.status(201).json({
+      success: true,
+      message: 'Student account created successfully. You can now sign in.',
+      user: {
+        id: studentId,
+        name: cleanName,
+        department: cleanDepartment,
+        role: 'Student',
+        email: cleanEmail,
+        studentId,
+        rollNo: cleanRollNo
+      }
+    });
+  }
+
   const registeredUsers = loadRegisteredUsers();
   const students = loadStudentsFromFile();
   const isEmailInUse = Boolean(MENTOR_DB[cleanEmail]) ||
@@ -328,8 +882,6 @@ app.post('/api/auth/register', authLimiter, async (req, res) => {
     });
   }
 
-  const studentId = `student-${crypto.randomBytes(8).toString('hex')}`;
-  const salt = await bcrypt.genSalt(12);
   const newAccount = {
     id: studentId,
     name: cleanName,
@@ -339,7 +891,7 @@ app.post('/api/auth/register', authLimiter, async (req, res) => {
     studentId,
     rollNo: cleanRollNo,
     course: cleanCourse,
-    passwordHash: await bcrypt.hash(password, salt)
+    passwordHash
   };
   const newStudent = {
     id: studentId,
@@ -401,13 +953,17 @@ app.get('/api/auth/me', (req, res) => {
   const session = SESSION_STORE.get(token);
 
   if (!session || Date.now() > session.expiresAt) {
-    if (token) SESSION_STORE.delete(token);
+    if (token) {
+      SESSION_STORE.delete(token);
+      deleteSessionFromDb(token);
+    }
     res.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
     return res.status(401).json({ success: false, message: 'Session expired' });
   }
 
   // Rolling expiration extension
   session.expiresAt = Date.now() + SESSION_TTL_MS;
+  persistSessionToDb(token, session);
 
   const userRecord = MENTOR_DB[session.email] || {};
 
@@ -435,6 +991,7 @@ app.post('/api/auth/logout', (req, res) => {
     const sData = SESSION_STORE.get(token);
     logSecurityEvent('LOGOUT', sData ? sData.email : 'unknown', req.ip, 'SUCCESS');
     SESSION_STORE.delete(token);
+    deleteSessionFromDb(token);
   }
 
   res.clearCookie(SESSION_COOKIE_NAME, {
@@ -454,6 +1011,9 @@ app.post('/api/auth/logout', (req, res) => {
 // 7.1 SaaS Rapid Persona Switcher Endpoint (Dean, Faculty Mentor, Student)
 // ----------------------------------------------------------------------------
 app.post('/api/auth/switch-persona', (req, res) => {
+  if (IS_PROD && process.env.ALLOW_DEMO_PERSONA_SWITCH !== 'true') {
+    return res.status(403).json({ success: false, message: 'Demo persona switching is disabled in production.' });
+  }
   const { identifier } = req.body || {};
   const cleanId = (identifier || '').trim().toLowerCase();
 
@@ -478,6 +1038,7 @@ app.post('/api/auth/switch-persona', (req, res) => {
   };
 
   SESSION_STORE.set(sessionToken, sessionData);
+  persistSessionToDb(sessionToken, sessionData);
 
   res.cookie(SESSION_COOKIE_NAME, sessionToken, {
     httpOnly: true,
@@ -530,7 +1091,19 @@ app.post('/api/auth/change-password', async (req, res) => {
 
   const registeredUsers = loadRegisteredUsers();
   const registeredUserIndex = registeredUsers.findIndex((account) => account.email === session.email);
-  const user = MENTOR_DB[session.email] || registeredUsers[registeredUserIndex];
+  let user = MENTOR_DB[session.email] || registeredUsers[registeredUserIndex];
+
+  if (supabaseAdmin) {
+    const { data: dbUser } = await supabaseAdmin
+      .from('users')
+      .select('id, email, password_hash')
+      .eq('email', session.email)
+      .maybeSingle();
+    if (dbUser) {
+      user = { id: dbUser.id, email: dbUser.email, passwordHash: dbUser.password_hash };
+    }
+  }
+
   if (!user || !user.passwordHash) {
     return res.status(404).json({ success: false, message: 'User record not found' });
   }
@@ -544,7 +1117,19 @@ app.post('/api/auth/change-password', async (req, res) => {
   // Hash new password with cryptographically random salt (cost factor 12)
   const salt = await bcrypt.genSalt(12);
   const newPasswordHash = await bcrypt.hash(newPassword, salt);
-  if (registeredUserIndex !== -1) {
+
+  if (supabaseAdmin) {
+    const { error: updateErr } = await supabaseAdmin
+      .from('users')
+      .update({ password_hash: newPasswordHash })
+      .eq('email', session.email);
+    if (updateErr) {
+      return res.status(500).json({ success: false, message: 'Unable to save the new password. Please try again.' });
+    }
+    if (MENTOR_DB[session.email]) {
+      MENTOR_DB[session.email].passwordHash = newPasswordHash;
+    }
+  } else if (registeredUserIndex !== -1) {
     registeredUsers[registeredUserIndex] = { ...user, passwordHash: newPasswordHash };
     if (!saveRegisteredUsers(registeredUsers)) {
       return res.status(500).json({ success: false, message: 'Unable to save the new password. Please try again.' });
@@ -558,6 +1143,7 @@ app.post('/api/auth/change-password', async (req, res) => {
   for (const [sToken, sData] of SESSION_STORE.entries()) {
     if (sData.email === session.email && sToken !== token) {
       SESSION_STORE.delete(sToken);
+      deleteSessionFromDb(sToken);
       revokedSessions++;
     }
   }
@@ -613,6 +1199,7 @@ app.post('/api/auth/revoke-other-sessions', (req, res) => {
   for (const [sToken, sData] of SESSION_STORE.entries()) {
     if (sData.email === currentSession.email && sToken !== token) {
       SESSION_STORE.delete(sToken);
+      deleteSessionFromDb(sToken);
       revoked++;
     }
   }
@@ -750,12 +1337,39 @@ function saveMeetingsToFile(meetings) {
 }
 
 // 8.1 Server Health & Cohort Stats
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  const turnConfigured = Boolean(process.env.TURN_URLS || process.env.TURN_URL);
+  const emailConfigured = Boolean(process.env.RESEND_API_KEY);
+  const env = IS_PROD ? 'production' : 'development';
+
+  if (supabaseAdmin) {
+    const [{ count: cohortSize }, { count: meetingsCount }] = await Promise.all([
+      supabaseAdmin.from('students').select('*', { count: 'exact', head: true }),
+      supabaseAdmin.from('meetings').select('*', { count: 'exact', head: true })
+    ]);
+    return res.json({
+      status: 'ok',
+      version: '2.0',
+      env,
+      supabaseConnected: true,
+      turnConfigured,
+      emailConfigured,
+      uptimeSeconds: Math.floor(process.uptime()),
+      cohortSize: cohortSize || 0,
+      meetingsCount: meetingsCount || 0,
+      timestamp: new Date().toISOString()
+    });
+  }
+
   const students = loadStudentsFromFile();
   const meetings = loadMeetingsFromFile();
   return res.json({
     status: 'ok',
     version: '2.0',
+    env,
+    supabaseConnected: false,
+    turnConfigured,
+    emailConfigured,
     uptimeSeconds: Math.floor(process.uptime()),
     cohortSize: students.length,
     meetingsCount: meetings.length,
@@ -764,8 +1378,37 @@ app.get('/api/health', (req, res) => {
 });
 
 // 8.2 Get All Mentees (Supports query filtering by search, tag, status, and course)
-app.get('/api/students', (req, res) => {
-  let students = loadStudentsFromFile();
+app.get('/api/students', async (req, res) => {
+  const user = resolveAuthenticatedUser(req);
+  let students;
+
+  if (supabaseAdmin) {
+    try {
+      const [{ data: dbStudents, error }, { data: dbNotes }] = await Promise.all([
+        supabaseAdmin.from('students').select('*').order('id', { ascending: true }),
+        supabaseAdmin.from('mentee_notes').select('*').order('created_at', { ascending: false })
+      ]);
+      if (error) throw error;
+      const notesByStudent = new Map();
+      (dbNotes || []).forEach((n) => {
+        if (!notesByStudent.has(n.student_id)) notesByStudent.set(n.student_id, []);
+        notesByStudent.get(n.student_id).push(n);
+      });
+      students = (dbStudents || []).map((row) => mapDbStudentToApi(row, notesByStudent.get(row.id) || []));
+    } catch (sbErr) {
+      console.warn('[GET /api/students] Supabase unavailable, falling back to local data:', sbErr.message);
+      students = loadStudentsFromFile();
+    }
+  } else {
+    students = loadStudentsFromFile();
+  }
+
+  // Enforce RBAC: Students may only view their own record
+  if (user.role === 'Student') {
+    const targetId = user.studentId || user.userId;
+    students = students.filter((s) => s.id === targetId);
+  }
+
   const { search, tag, status, course } = req.query;
 
   if (status && status !== 'all') {
@@ -793,30 +1436,46 @@ app.get('/api/students', (req, res) => {
 });
 
 // 8.3 Get Single Mentee
-app.get('/api/students/:id', (req, res) => {
-  const students = loadStudentsFromFile();
-  const student = students.find((s) => s.id === req.params.id);
+app.get('/api/students/:id', async (req, res) => {
+  const user = resolveAuthenticatedUser(req);
+  let student;
+
+  if (supabaseAdmin) {
+    try {
+      const [{ data: row, error }, { data: notes }] = await Promise.all([
+        supabaseAdmin.from('students').select('*').eq('id', req.params.id).maybeSingle(),
+        supabaseAdmin.from('mentee_notes').select('*').eq('student_id', req.params.id).order('created_at', { ascending: false })
+      ]);
+      if (error) throw error;
+      if (row) {
+        student = mapDbStudentToApi(row, notes || []);
+      }
+    } catch (sbErr) {
+      console.warn('[GET /api/students/:id] Supabase unavailable, falling back to local data:', sbErr.message);
+    }
+  }
+  if (!student) {
+    const students = loadStudentsFromFile();
+    student = students.find((s) => s.id === req.params.id);
+  }
+
   if (!student) {
     return res.status(404).json({ success: false, message: 'Student not found' });
+  }
+  if (user.role === 'Student' && (user.studentId || user.userId) !== student.id) {
+    return res.status(403).json({ success: false, message: 'Unauthorized: Cannot inspect another student profile.' });
   }
   return res.json(student);
 });
 
 // 8.4 Enroll / Create New Student (POST /api/students)
-app.post('/api/students', (req, res) => {
+app.post('/api/students', requireRole('mentor', 'dean'), async (req, res) => {
   const { name, rollNo, course, email, phone, tag, reason, currentClass } = req.body;
   if (!name || typeof name !== 'string' || !name.trim()) {
     return res.status(400).json({ success: false, message: 'Student name is required' });
   }
 
-  const students = loadStudentsFromFile();
   const cleanRoll = rollNo ? rollNo.trim().toUpperCase() : null;
-
-  // Enforce unique roll number check
-  if (cleanRoll && students.some((s) => s.rollNo === cleanRoll)) {
-    return res.status(409).json({ success: false, message: `Roll number ${cleanRoll} is already enrolled in the cohort` });
-  }
-
   const id = req.body.id || `student-${Date.now()}`;
   const initials = name
     .trim()
@@ -825,6 +1484,65 @@ app.post('/api/students', (req, res) => {
     .join('')
     .substring(0, 2)
     .toUpperCase();
+
+  if (supabaseAdmin) {
+    try {
+      if (cleanRoll) {
+        const { data: dup } = await supabaseAdmin
+          .from('students')
+          .select('id')
+          .eq('roll_no', cleanRoll)
+          .maybeSingle();
+        if (dup) {
+          return res.status(409).json({ success: false, message: `Roll number ${cleanRoll} is already enrolled in the cohort` });
+        }
+      }
+
+      const { count } = await supabaseAdmin.from('students').select('id', { count: 'exact', head: true });
+      const resolvedRoll = cleanRoll || `22BCA${String((count || 0) + 1).padStart(3, '0')}`;
+      const nowIso = new Date().toISOString();
+
+      const { data: inserted, error } = await supabaseAdmin
+        .from('students')
+        .insert({
+          id,
+          name: name.trim(),
+          roll_no: resolvedRoll,
+          course: course || 'BCA · Semester 4',
+          semester: Number(req.body.semester) || 4,
+          attendance_pct: 88,
+          missed_labs: 0,
+          risk_level: 'low',
+          priority_reason: reason || 'Enrolled in cohort',
+          follow_up_status: 'followed_up',
+          updated_at: nowIso
+        })
+        .select('*')
+        .single();
+
+      if (error) {
+        return res.status(500).json({ success: false, message: error.message });
+      }
+
+      invalidateMentyAiCache();
+      const mapped = mapDbStudentToApi(inserted);
+      return res.status(201).json({
+        success: true,
+        message: `Student ${mapped.name} successfully enrolled in cohort`,
+        student: mapped,
+        cohortSize: (count || 0) + 1
+      });
+    } catch (err) {
+      console.error('Supabase POST /api/students failed, falling back:', err.message);
+    }
+  }
+
+  const students = loadStudentsFromFile();
+
+  // Enforce unique roll number check
+  if (cleanRoll && students.some((s) => s.rollNo === cleanRoll)) {
+    return res.status(409).json({ success: false, message: `Roll number ${cleanRoll} is already enrolled in the cohort` });
+  }
 
   const newStudent = {
     id,
@@ -871,6 +1589,7 @@ app.post('/api/students', (req, res) => {
 
   students.push(newStudent);
   saveStudentsToFile(students);
+  invalidateMentyAiCache();
 
   return res.status(201).json({
     success: true,
@@ -881,7 +1600,42 @@ app.post('/api/students', (req, res) => {
 });
 
 // 8.5 Update Mentee (full or partial attributes)
-app.put('/api/students/:id', (req, res) => {
+app.put('/api/students/:id', requireRole('mentor', 'dean'), async (req, res) => {
+  if (supabaseAdmin) {
+    try {
+      const updates = { updated_at: new Date().toISOString() };
+      if (typeof req.body.name === 'string') updates.name = req.body.name.trim();
+      if (typeof req.body.rollNo === 'string') updates.roll_no = req.body.rollNo.trim().toUpperCase();
+      if (typeof req.body.course === 'string') updates.course = req.body.course;
+      if (typeof req.body.semester === 'number') updates.semester = req.body.semester;
+      if (typeof req.body.reason === 'string') updates.priority_reason = req.body.reason;
+      if (typeof req.body.status === 'string') updates.follow_up_status = req.body.status;
+      if (typeof req.body.attendancePct === 'number') updates.attendance_pct = req.body.attendancePct;
+      if (typeof req.body.missedLabs === 'number') updates.missed_labs = req.body.missedLabs;
+      if (req.body.tone === 'risk') updates.risk_level = 'high';
+      else if (req.body.tone === 'warning') updates.risk_level = 'watch';
+      else if (req.body.tone === 'mint') updates.risk_level = 'low';
+
+      const { data, error } = await supabaseAdmin
+        .from('students')
+        .update(updates)
+        .eq('id', req.params.id)
+        .select('*')
+        .maybeSingle();
+
+      if (error) {
+        return res.status(500).json({ success: false, message: error.message });
+      }
+      if (!data) {
+        return res.status(404).json({ success: false, message: 'Student not found' });
+      }
+      invalidateMentyAiCache();
+      return res.json({ success: true, student: mapDbStudentToApi(data) });
+    } catch (err) {
+      console.error('Supabase PUT /api/students/:id failed, falling back:', err.message);
+    }
+  }
+
   const students = loadStudentsFromFile();
   const index = students.findIndex((s) => s.id === req.params.id);
   if (index === -1) {
@@ -889,29 +1643,193 @@ app.put('/api/students/:id', (req, res) => {
   }
   students[index] = { ...students[index], ...req.body, id: req.params.id };
   saveStudentsToFile(students);
+  invalidateMentyAiCache();
   return res.json({ success: true, student: students[index] });
 });
 
 // 8.6 Toggle Status (Needs Attention / Followed Up)
-app.patch('/api/students/:id/status', (req, res) => {
-  const { status } = req.body;
-  if (!status || !['needs_attention', 'followed_up'].includes(status)) {
+app.patch('/api/students/:id/status', async (req, res) => {
+  const user = resolveAuthenticatedUser(req);
+  if (user.role === 'Student') {
+    return res.status(403).json({ success: false, message: 'Unauthorized: Only mentors or administrators can update follow-up status.' });
+  }
+
+  const { status, followUpStatus } = req.body || {};
+  const validStatuses = ['needs_attention', 'followed_up'];
+  const validFollowUps = ['needs_review', 'pending', 'in_progress', 'followed_up', 'resolved'];
+
+  if (status && !validStatuses.includes(status)) {
     return res.status(400).json({ success: false, message: 'Invalid status value' });
   }
+  if (followUpStatus && !validFollowUps.includes(followUpStatus)) {
+    return res.status(400).json({ success: false, message: 'Invalid followUpStatus value' });
+  }
+  if (!status && !followUpStatus) {
+    return res.status(400).json({ success: false, message: 'Provide status or followUpStatus to update' });
+  }
+
+  if (supabaseAdmin) {
+    const nextFollowUp = followUpStatus || (status === 'followed_up' ? 'followed_up' : 'needs_review');
+    const { data: updated, error } = await supabaseAdmin
+      .from('students')
+      .update({ follow_up_status: nextFollowUp, updated_at: new Date().toISOString() })
+      .eq('id', req.params.id)
+      .select('*')
+      .maybeSingle();
+    if (error) {
+      return res.status(500).json({ success: false, message: error.message });
+    }
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Student not found' });
+    }
+    const mapped = mapDbStudentToApi(updated);
+    return res.json({
+      success: true,
+      status: mapped.status,
+      followUpStatus: mapped.followUpStatus,
+      student: mapped
+    });
+  }
+
   const students = loadStudentsFromFile();
   const student = students.find((s) => s.id === req.params.id);
   if (!student) {
     return res.status(404).json({ success: false, message: 'Student not found' });
   }
-  student.status = status;
+
+  if (status) {
+    student.status = status;
+  }
+  if (followUpStatus) {
+    student.followUpStatus = followUpStatus;
+    if (!status) {
+      student.status = (followUpStatus === 'followed_up' || followUpStatus === 'resolved')
+        ? 'followed_up'
+        : 'needs_attention';
+    }
+  } else if (status) {
+    student.followUpStatus = status === 'followed_up' ? 'followed_up' : 'needs_review';
+  }
+
+  student.lastUpdatedAt = new Date().toISOString();
   saveStudentsToFile(students);
-  return res.json({ success: true, status: student.status, student });
+  return res.json({
+    success: true,
+    status: student.status,
+    followUpStatus: student.followUpStatus,
+    student
+  });
+});
+
+// 8.6.1 Student Avatar Config (GET & PATCH /api/students/:id/avatar)
+const AVATAR_TRAIT_KEYS = [
+  'gender',
+  'facialHair',
+  'headwear',
+  'skin',
+  'hair',
+  'hairColor',
+  'expression',
+  'accessory',
+  'outfit',
+  'outfitColor',
+  'backdrop',
+  'ring',
+  'badge'
+];
+
+function sanitizeAvatarPayload(input) {
+  if (!input || typeof input !== 'object') return null;
+  const clean = {};
+  for (const key of AVATAR_TRAIT_KEYS) {
+    if (typeof input[key] === 'string' && input[key].trim().length > 0 && input[key].length <= 48) {
+      clean[key] = input[key].trim();
+    }
+  }
+  return Object.keys(clean).length ? clean : null;
+}
+
+app.get('/api/students/:id/avatar', (req, res) => {
+  const user = resolveAuthenticatedUser(req);
+  const targetId = req.params.id;
+  if (user && user.role === 'Student') {
+    const authId = user.studentId || user.userId;
+    if (authId && authId !== targetId) {
+      return res.status(403).json({ success: false, message: 'Unauthorized: Cannot read another student avatar.' });
+    }
+  }
+  const students = loadStudentsFromFile();
+  const student = students.find((s) => s.id === targetId || s.rollNo === targetId);
+  return res.json({
+    success: true,
+    avatar: student?.avatar || null
+  });
+});
+
+app.patch('/api/students/:id/avatar', (req, res) => {
+  const user = resolveAuthenticatedUser(req);
+  const targetId = req.params.id;
+  if (user && user.role === 'Student') {
+    const authId = user.studentId || user.userId;
+    if (authId && authId !== targetId) {
+      return res.status(403).json({ success: false, message: 'Unauthorized: Cannot update another student avatar.' });
+    }
+  }
+  const sanitized = sanitizeAvatarPayload(req.body?.avatar || req.body);
+  if (!sanitized) {
+    return res.status(400).json({ success: false, message: 'Invalid avatar payload.' });
+  }
+  const students = loadStudentsFromFile();
+  const student = students.find((s) => s.id === targetId || s.rollNo === targetId);
+  if (!student) {
+    return res.status(404).json({ success: false, message: 'Student not found' });
+  }
+  student.avatar = { ...(student.avatar || {}), ...sanitized, updatedAt: new Date().toISOString() };
+  saveStudentsToFile(students);
+  return res.json({
+    success: true,
+    avatar: student.avatar
+  });
 });
 
 // 8.7 Delete / Archive Student (DELETE /api/students/:id)
-app.delete('/api/students/:id', (req, res) => {
+app.delete('/api/students/:id', requireRole('mentor', 'dean'), async (req, res) => {
+  if (supabaseAdmin) {
+    try {
+      const { data: target, error: findErr } = await supabaseAdmin
+        .from('students')
+        .select('*')
+        .eq('id', req.params.id)
+        .maybeSingle();
+
+      if (findErr) {
+        return res.status(500).json({ success: false, message: findErr.message });
+      }
+      if (!target) {
+        return res.status(404).json({ success: false, message: 'Student not found' });
+      }
+
+      const { error: delErr } = await supabaseAdmin.from('students').delete().eq('id', req.params.id);
+      if (delErr) {
+        return res.status(500).json({ success: false, message: delErr.message });
+      }
+
+      const { count } = await supabaseAdmin.from('students').select('id', { count: 'exact', head: true });
+      invalidateMentyAiCache();
+      const mapped = mapDbStudentToApi(target);
+
+      return res.json({
+        success: true,
+        message: `Student ${mapped.name} (${mapped.rollNo}) removed from active cohort`,
+        removedStudent: mapped,
+        remainingCohortSize: count || 0
+      });
+    } catch (err) {
+      console.error('Supabase DELETE /api/students/:id failed, falling back:', err.message);
+    }
+  }
+
   let students = loadStudentsFromFile();
-  const initialCount = students.length;
   const target = students.find((s) => s.id === req.params.id);
   if (!target) {
     return res.status(404).json({ success: false, message: 'Student not found' });
@@ -919,6 +1837,7 @@ app.delete('/api/students/:id', (req, res) => {
 
   students = students.filter((s) => s.id !== req.params.id);
   saveStudentsToFile(students);
+  invalidateMentyAiCache();
 
   return res.json({
     success: true,
@@ -929,13 +1848,51 @@ app.delete('/api/students/:id', (req, res) => {
 });
 
 // 8.8 Batch Status Triage / Bulk Follow-Up (POST /api/cohort/bulk-status)
-app.post('/api/cohort/bulk-status', (req, res) => {
+app.post('/api/cohort/bulk-status', requireRole('mentor', 'dean'), async (req, res) => {
   const { studentIds, status, resolutionNote } = req.body;
   if (!Array.isArray(studentIds) || studentIds.length === 0) {
     return res.status(400).json({ success: false, message: 'studentIds array is required' });
   }
   if (!status || !['needs_attention', 'followed_up'].includes(status)) {
     return res.status(400).json({ success: false, message: 'Valid status is required (needs_attention | followed_up)' });
+  }
+
+  if (supabaseAdmin) {
+    try {
+      const nowIso = new Date().toISOString();
+      const { data: updatedRows, error: upErr } = await supabaseAdmin
+        .from('students')
+        .update({ follow_up_status: status, updated_at: nowIso })
+        .in('id', studentIds)
+        .select('id');
+
+      if (upErr) {
+        return res.status(500).json({ success: false, message: upErr.message });
+      }
+
+      const updatedIds = (updatedRows || []).map((r) => r.id);
+      if (resolutionNote && updatedIds.length > 0) {
+        const noteRows = updatedIds.map((sid) => ({
+          id: `bulk-note-${Date.now()}-${sid}`,
+          student_id: sid,
+          author_name: 'Arjun Kumar (Batch Triage)',
+          body: resolutionNote,
+          note_type: 'note',
+          created_at: nowIso
+        }));
+        await supabaseAdmin.from('mentor_notes').insert(noteRows);
+      }
+
+      invalidateMentyAiCache();
+      return res.json({
+        success: true,
+        message: `Batch status updated to '${status}' for ${updatedIds.length} students`,
+        updatedCount: updatedIds.length,
+        updatedIds
+      });
+    } catch (err) {
+      console.error('Supabase POST /api/cohort/bulk-status failed, falling back:', err.message);
+    }
   }
 
   const students = loadStudentsFromFile();
@@ -960,6 +1917,7 @@ app.post('/api/cohort/bulk-status', (req, res) => {
   });
 
   saveStudentsToFile(students);
+  invalidateMentyAiCache();
 
   return res.json({
     success: true,
@@ -970,9 +1928,58 @@ app.post('/api/cohort/bulk-status', (req, res) => {
 });
 
 // 8.9 Cohort-Wide Attendance Batch Sync (POST /api/cohort/attendance-sync)
-app.post('/api/cohort/attendance-sync', (req, res) => {
+app.post('/api/cohort/attendance-sync', requireRole('mentor', 'dean'), async (req, res) => {
   const { week, records, defaultPct } = req.body; // records: [{ id/rollNo, pct }, ...]
   const weekLabel = week || `W${Date.now()}`;
+
+  if (supabaseAdmin) {
+    try {
+      const { data: dbStudents, error: fetchErr } = await supabaseAdmin.from('students').select('*');
+      if (fetchErr) {
+        return res.status(500).json({ success: false, message: fetchErr.message });
+      }
+
+      let syncedCount = 0;
+      const nowIso = new Date().toISOString();
+      for (const student of dbStudents || []) {
+        let attendanceValue = typeof defaultPct === 'number' ? defaultPct : 85;
+        if (Array.isArray(records)) {
+          const match = records.find((r) => r.id === student.id || r.rollNo === student.roll_no);
+          if (match && typeof match.pct === 'number') {
+            attendanceValue = match.pct;
+          }
+        }
+        const risk_level = attendanceValue < 75 ? 'high' : (attendanceValue < 85 ? 'watch' : 'low');
+        const follow_up_status = attendanceValue < 75 ? 'needs_attention' : student.follow_up_status;
+        const priority_reason = attendanceValue < 75
+          ? `Attendance at ${attendanceValue}% for ${weekLabel}`
+          : student.priority_reason;
+
+        await supabaseAdmin
+          .from('students')
+          .update({
+            attendance_pct: attendanceValue,
+            risk_level,
+            follow_up_status,
+            priority_reason,
+            updated_at: nowIso
+          })
+          .eq('id', student.id);
+        syncedCount++;
+      }
+
+      invalidateMentyAiCache();
+      return res.json({
+        success: true,
+        message: `Synchronized ${weekLabel} attendance for ${syncedCount} mentees`,
+        week: weekLabel,
+        syncedCount
+      });
+    } catch (err) {
+      console.error('Supabase POST /api/cohort/attendance-sync failed, falling back:', err.message);
+    }
+  }
+
   const students = loadStudentsFromFile();
 
   let syncedCount = 0;
@@ -1011,6 +2018,7 @@ app.post('/api/cohort/attendance-sync', (req, res) => {
   });
 
   saveStudentsToFile(students);
+  invalidateMentyAiCache();
 
   return res.json({
     success: true,
@@ -1021,8 +2029,97 @@ app.post('/api/cohort/attendance-sync', (req, res) => {
 });
 
 // 8.10 Cohort Bulk Import (POST /api/students/import - CSV or JSON)
-app.post('/api/students/import', (req, res) => {
+app.post('/api/students/import', requireRole('mentor', 'dean'), async (req, res) => {
   const { format, data, overwrite } = req.body;
+
+  if (supabaseAdmin) {
+    try {
+      const { data: existingRows } = await supabaseAdmin.from('students').select('id, roll_no');
+      const existingRolls = new Set(overwrite ? [] : (existingRows || []).map((r) => String(r.roll_no || '').toUpperCase()));
+      const rowsToInsert = [];
+      let skippedCount = 0;
+      const nowIso = new Date().toISOString();
+
+      if (format === 'csv' && typeof data === 'string') {
+        const lines = data.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
+        const startIndex = lines.length > 0 && lines[0].toLowerCase().includes('name') ? 1 : 0;
+        for (let i = startIndex; i < lines.length; i++) {
+          const cols = lines[i].split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+          if (cols.length >= 2) {
+            const [cName, cRoll, cCourse] = cols;
+            if (!cName) continue;
+            const upperRoll = cRoll ? cRoll.toUpperCase() : `22BCA${String(existingRolls.size + rowsToInsert.length + 1).padStart(3, '0')}`;
+            if (cRoll && existingRolls.has(upperRoll)) {
+              skippedCount++;
+              continue;
+            }
+            existingRolls.add(upperRoll);
+            rowsToInsert.push({
+              id: `student-${Date.now()}-${i}`,
+              name: cName,
+              roll_no: upperRoll,
+              course: cCourse || 'BCA · Semester 4',
+              semester: 4,
+              attendance_pct: 85,
+              missed_labs: 0,
+              risk_level: 'low',
+              priority_reason: 'Imported via CSV Roster',
+              follow_up_status: 'followed_up',
+              updated_at: nowIso
+            });
+          }
+        }
+      } else if (Array.isArray(data)) {
+        data.forEach((item, idx) => {
+          if (!item.name) return;
+          const upperRoll = item.rollNo ? String(item.rollNo).toUpperCase() : `22BCA${String(existingRolls.size + rowsToInsert.length + 1).padStart(3, '0')}`;
+          if (item.rollNo && existingRolls.has(upperRoll)) {
+            skippedCount++;
+            return;
+          }
+          existingRolls.add(upperRoll);
+          rowsToInsert.push({
+            id: item.id || `student-${Date.now()}-${idx}`,
+            name: item.name,
+            roll_no: upperRoll,
+            course: item.course || 'BCA · Semester 4',
+            semester: Number(item.semester) || 4,
+            attendance_pct: typeof item.attendancePct === 'number' ? item.attendancePct : 85,
+            missed_labs: Number(item.missedLabs) || 0,
+            risk_level: item.tone === 'risk' ? 'high' : (item.tone === 'warning' ? 'watch' : 'low'),
+            priority_reason: item.reason || 'Imported via JSON Roster',
+            follow_up_status: item.status || 'followed_up',
+            updated_at: nowIso
+          });
+        });
+      } else {
+        return res.status(400).json({ success: false, message: 'Invalid import payload. Must provide format ("csv" | "json") and data' });
+      }
+
+      if (overwrite) {
+        await supabaseAdmin.from('students').delete().neq('id', '');
+      }
+      if (rowsToInsert.length > 0) {
+        const { error: insErr } = await supabaseAdmin.from('students').upsert(rowsToInsert, { onConflict: 'id' });
+        if (insErr) {
+          return res.status(500).json({ success: false, message: insErr.message });
+        }
+      }
+
+      const { count } = await supabaseAdmin.from('students').select('id', { count: 'exact', head: true });
+      invalidateMentyAiCache();
+      return res.json({
+        success: true,
+        message: `Roster import completed: ${rowsToInsert.length} imported, ${skippedCount} skipped (duplicates)`,
+        importedCount: rowsToInsert.length,
+        skippedCount,
+        totalCohortSize: count || rowsToInsert.length
+      });
+    } catch (err) {
+      console.error('Supabase POST /api/students/import failed, falling back:', err.message);
+    }
+  }
+
   const existingStudents = overwrite ? [] : loadStudentsFromFile();
   let importedCount = 0;
   let skippedCount = 0;
@@ -1097,6 +2194,7 @@ app.post('/api/students/import', (req, res) => {
   }
 
   saveStudentsToFile(existingStudents);
+  invalidateMentyAiCache();
 
   return res.json({
     success: true,
@@ -1108,8 +2206,21 @@ app.post('/api/students/import', (req, res) => {
 });
 
 // 8.11 Cohort Telemetry & Compliance Dossier Export (GET /api/cohort/export)
-app.get('/api/cohort/export', (req, res) => {
-  const students = loadStudentsFromFile();
+app.get('/api/cohort/export', requireRole('mentor', 'dean'), async (req, res) => {
+  let students = null;
+  if (supabaseAdmin) {
+    try {
+      const { data: dbStudents, error } = await supabaseAdmin.from('students').select('*').order('id');
+      if (!error && Array.isArray(dbStudents)) {
+        students = dbStudents.map((row) => mapDbStudentToApi(row));
+      }
+    } catch (err) {
+      console.error('Supabase GET /api/cohort/export failed, falling back:', err.message);
+    }
+  }
+  if (!students) {
+    students = loadStudentsFromFile();
+  }
   const format = req.query.format || 'json';
 
   const total = students.length;
@@ -1156,10 +2267,37 @@ app.get('/api/cohort/export', (req, res) => {
 });
 
 // 8.12 Append Confidential Note to Mentee Profile
-app.post('/api/students/:id/notes', (req, res) => {
-  const { text, author } = req.body;
+app.post('/api/students/:id/notes', async (req, res) => {
+  const { text, author, type } = req.body;
   if (!text || typeof text !== 'string') {
     return res.status(400).json({ success: false, message: 'Note text is required' });
+  }
+  if (supabaseAdmin) {
+    const noteId = req.body.id || ('note-' + Date.now());
+    const noteType = type === 'quick_sync' ? 'quick_sync' : (type === 'intervention' ? 'intervention' : 'note');
+    const { data: inserted, error } = await supabaseAdmin
+      .from('mentee_notes')
+      .insert({
+        id: noteId,
+        student_id: req.params.id,
+        author_id: 'fac-001',
+        note_type: noteType,
+        body: text.trim()
+      })
+      .select('*')
+      .single();
+    if (error) {
+      return res.status(500).json({ success: false, message: error.message });
+    }
+    return res.status(201).json({
+      success: true,
+      note: {
+        id: inserted.id,
+        author: author || 'Prof. Arjun Kumar',
+        date: new Date(inserted.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        text: inserted.body
+      }
+    });
   }
   const students = loadStudentsFromFile();
   const student = students.find((s) => s.id === req.params.id);
@@ -1178,17 +2316,72 @@ app.post('/api/students/:id/notes', (req, res) => {
   return res.status(201).json({ success: true, note: newNote, student });
 });
 
-// 8.7 Get Today's Meetings
-app.get('/api/meetings', (req, res) => {
-  const meetings = loadMeetingsFromFile();
+// 8.7 Get Today's Meetings (supports optional ?date=YYYY-MM-DD and ?month=YYYY-MM)
+app.get('/api/meetings', async (req, res) => {
+  const { date, month } = req.query || {};
+  if (supabaseAdmin) {
+    try {
+      let query = supabaseAdmin.from('meetings').select('*').order('meeting_date', { ascending: true }).order('created_at', { ascending: false });
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        query = query.eq('meeting_date', date);
+      } else if (month && /^\d{4}-\d{2}$/.test(month)) {
+        query = query.gte('meeting_date', `${month}-01`).lte('meeting_date', `${month}-31`);
+      }
+      const [{ data: dbMeetings, error }, { data: dbStudents }] = await Promise.all([
+        query,
+        supabaseAdmin.from('students').select('id, name')
+      ]);
+      if (error) throw error;
+      const nameMap = new Map((dbStudents || []).map((s) => [s.id, s.name]));
+      return res.json((dbMeetings || []).map((m) => mapDbMeetingToApi(m, nameMap.get(m.student_id) || 'Student')));
+    } catch (sbErr) {
+      console.warn('[GET /api/meetings] Supabase unavailable, falling back to local data:', sbErr.message);
+    }
+  }
+  let meetings = loadMeetingsFromFile();
+  if (date) meetings = meetings.filter((m) => m.date === date);
   return res.json(meetings);
 });
 
 // 8.8 Book New Meeting
-app.post('/api/meetings', (req, res) => {
+app.post('/api/meetings', async (req, res) => {
   const meetingData = req.body;
   if (!meetingData || !meetingData.name || !meetingData.time) {
     return res.status(400).json({ success: false, message: 'Missing required meeting details (name, time)' });
+  }
+  if (supabaseAdmin) {
+    const meetId = meetingData.id || ('meet-' + Date.now());
+    let studentId = meetingData.studentId;
+    if (!studentId) {
+      const { data: match } = await supabaseAdmin
+        .from('students')
+        .select('id')
+        .ilike('name', meetingData.name.trim())
+        .maybeSingle();
+      studentId = match?.id || 'student-1';
+    }
+    const mode = meetingData.mode === 'in-person' ? 'in-person' : 'online';
+    const timeLabel = `${meetingData.time} ${meetingData.period || 'PM'}`.trim();
+    const { data: inserted, error } = await supabaseAdmin
+      .from('meetings')
+      .insert({
+        id: meetId,
+        mentor_id: 'fac-001',
+        student_id: studentId,
+        title: meetingData.type || 'Quick Check-in',
+        mode,
+        location: mode === 'online' ? 'Menty Quick Sync Room' : 'Office 302',
+        meeting_date: meetingData.date || new Date().toISOString().slice(0, 10),
+        time_label: timeLabel,
+        duration_label: meetingData.duration || '10 min',
+        status: 'scheduled'
+      })
+      .select('*')
+      .single();
+    if (error) {
+      return res.status(500).json({ success: false, message: error.message });
+    }
+    return res.status(201).json({ success: true, meeting: mapDbMeetingToApi(inserted, meetingData.name) });
   }
   const meetings = loadMeetingsFromFile();
   const newMeeting = {
@@ -1208,8 +2401,86 @@ app.post('/api/meetings', (req, res) => {
   return res.status(201).json({ success: true, meeting: newMeeting });
 });
 
+// 8.8.1 Update Meeting Status / Reschedule (PATCH /api/meetings/:id)
+app.patch('/api/meetings/:id', async (req, res) => {
+  const { status, mode, date, time, period, type } = req.body || {};
+  const validStatuses = ['scheduled', 'completed', 'overdue', 'cancelled'];
+  if (status && !validStatuses.includes(status)) {
+    return res.status(400).json({ success: false, message: 'Invalid meeting status' });
+  }
+
+  if (supabaseAdmin) {
+    try {
+      const updates = {};
+      if (status) updates.status = status;
+      if (mode) updates.mode = mode === 'in-person' ? 'in-person' : 'online';
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) updates.meeting_date = date;
+      if (time) updates.time_label = `${time} ${period || ''}`.trim();
+      if (type) updates.title = type;
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ success: false, message: 'No valid fields provided to update' });
+      }
+
+      const { data: updated, error } = await supabaseAdmin
+        .from('meetings')
+        .update(updates)
+        .eq('id', req.params.id)
+        .select('*')
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!updated) {
+        return res.status(404).json({ success: false, message: 'Meeting not found' });
+      }
+
+      const { data: student } = await supabaseAdmin
+        .from('students')
+        .select('name')
+        .eq('id', updated.student_id)
+        .maybeSingle();
+
+      const mapped = mapDbMeetingToApi(updated, student?.name || 'Student');
+      broadcastRealtimeEvent('MEETING_UPDATED', { meeting: mapped, studentId: updated.student_id });
+      return res.json({ success: true, meeting: mapped });
+    } catch (sbErr) {
+      console.warn('[PATCH /api/meetings/:id] Supabase unavailable, falling back:', sbErr.message);
+    }
+  }
+
+  const meetings = loadMeetingsFromFile();
+  const meeting = meetings.find((m) => m.id === req.params.id);
+  if (!meeting) {
+    return res.status(404).json({ success: false, message: 'Meeting not found' });
+  }
+  if (status) meeting.status = status;
+  if (mode) meeting.mode = mode;
+  if (date) meeting.date = date;
+  if (time) meeting.time = time;
+  if (period) meeting.period = period;
+  if (type) meeting.type = type;
+  saveMeetingsToFile(meetings);
+  broadcastRealtimeEvent('MEETING_UPDATED', { meeting, studentId: meeting.studentId || null });
+  return res.json({ success: true, meeting });
+});
+
 // 8.9 Cancel / Delete Meeting
-app.delete('/api/meetings/:id', (req, res) => {
+app.delete('/api/meetings/:id', async (req, res) => {
+  if (supabaseAdmin) {
+    const { data: deleted, error } = await supabaseAdmin
+      .from('meetings')
+      .delete()
+      .eq('id', req.params.id)
+      .select('id');
+    if (error) {
+      return res.status(500).json({ success: false, message: error.message });
+    }
+    if (!deleted || deleted.length === 0) {
+      return res.status(404).json({ success: false, message: 'Meeting not found' });
+    }
+    const { count } = await supabaseAdmin.from('meetings').select('*', { count: 'exact', head: true });
+    return res.json({ success: true, message: 'Meeting cancelled successfully', meetingsCount: count || 0 });
+  }
   let meetings = loadMeetingsFromFile();
   const initialCount = meetings.length;
   meetings = meetings.filter((m) => m.id !== req.params.id);
@@ -1247,9 +2518,35 @@ function saveMessagesToFile(data) {
   }
 }
 
+async function loadMessagesStoreFromDb() {
+  const [{ data: dbConvs, error }, { data: dbMsgs }] = await Promise.all([
+    supabaseAdmin.from('conversations').select('*').order('last_updated_at', { ascending: false }),
+    supabaseAdmin.from('messages').select('*').order('created_at', { ascending: true })
+  ]);
+  if (error) throw error;
+  const msgsByConv = new Map();
+  (dbMsgs || []).forEach((m) => {
+    if (!msgsByConv.has(m.conversation_id)) msgsByConv.set(m.conversation_id, []);
+    msgsByConv.get(m.conversation_id).push(m);
+  });
+  return {
+    conversations: (dbConvs || []).map((c) => mapDbConversationToApi(c, msgsByConv.get(c.id) || []))
+  };
+}
+
 // 9.1 Get Conversations (with folder, category, and search query filters)
-app.get('/api/messages', (req, res) => {
-  const store = loadMessagesFromFile();
+app.get('/api/messages', async (req, res) => {
+  let store;
+  if (supabaseAdmin) {
+    try {
+      store = await loadMessagesStoreFromDb();
+    } catch (sbErr) {
+      console.warn('[GET /api/messages] Supabase unavailable, falling back to local data:', sbErr.message);
+      store = loadMessagesFromFile();
+    }
+  } else {
+    store = loadMessagesFromFile();
+  }
   let list = store.conversations || [];
   const { folder, category, search } = req.query;
 
@@ -1418,14 +2715,24 @@ app.post('/api/messages', (req, res) => {
 });
 
 // 9.4 Append Reply to Conversation (Supports both Mentor and Student senders)
-app.post('/api/messages/:id/reply', (req, res) => {
+app.post('/api/messages/:id/reply', async (req, res) => {
   const { body, sender } = req.body;
   if (!body || typeof body !== 'string' || !body.trim()) {
     return res.status(400).json({ success: false, message: 'Reply body cannot be empty' });
   }
 
   const sessionUser = resolveAuthenticatedUser(req);
-  const store = loadMessagesFromFile();
+  let store;
+  if (supabaseAdmin) {
+    try {
+      store = await loadMessagesStoreFromDb();
+    } catch (sbErr) {
+      console.warn('[POST /api/messages/:id/reply] Supabase unavailable, falling back:', sbErr.message);
+      store = loadMessagesFromFile();
+    }
+  } else {
+    store = loadMessagesFromFile();
+  }
   const conv = (store.conversations || []).find((c) => c.id === req.params.id);
   if (!conv) {
     return res.status(404).json({ success: false, message: 'Conversation not found' });
@@ -1451,11 +2758,42 @@ app.post('/api/messages/:id/reply', (req, res) => {
   // If student sent it, mentor has unread; if mentor sent it, student has unread
   conv.unread = !isStudentSender;
 
-  saveMessagesToFile(store);
+  let savedToDb = false;
+  if (supabaseAdmin) {
+    try {
+      await Promise.all([
+        supabaseAdmin.from('messages').insert({
+          id: newMsg.id,
+          conversation_id: conv.id,
+          sender_id: newMsg.senderId,
+          sender_name: newMsg.senderName,
+          sender_role: newMsg.senderRole,
+          sender_type: newMsg.senderType,
+          body: newMsg.body,
+          is_read: true
+        }),
+        supabaseAdmin
+          .from('conversations')
+          .update({
+            snippet: conv.snippet,
+            unread: conv.unread,
+            last_updated_at: new Date().toISOString()
+          })
+          .eq('id', conv.id)
+      ]);
+      savedToDb = true;
+    } catch (sbErr) {
+      console.warn('[POST /api/messages/:id/reply] Supabase write failed, saving locally:', sbErr.message);
+    }
+  }
+  if (!savedToDb) {
+    saveMessagesToFile(store);
+  }
 
   // Broadcast real-time message event to all connected clients
   broadcastRealtimeEvent('NEW_MESSAGE', {
     type: 'NEW_REPLY',
+    studentId: conv.studentId || (conv.sender && conv.sender.id) || null,
     conversationId: conv.id,
     message: newMsg,
     conversation: conv
@@ -1465,11 +2803,21 @@ app.post('/api/messages/:id/reply', (req, res) => {
 });
 
 // 9.4.1 GET /api/student/messages — Retrieve conversation threads specific to a student
-app.get('/api/student/messages', (req, res) => {
-  const sessionUser = resolveAuthenticatedUser(req);
-  const targetStudentId = req.query.studentId || sessionUser.studentId || 'student-1';
-  const store = loadMessagesFromFile();
-  
+app.get('/api/student/messages', async (req, res) => {
+  const targetStudentId = resolveScopedStudentId(req, res, req.query.studentId);
+  if (!targetStudentId) return;
+  let store;
+  if (supabaseAdmin) {
+    try {
+      store = await loadMessagesStoreFromDb();
+    } catch (sbErr) {
+      console.warn('[Student Messages] Supabase unavailable, falling back:', sbErr.message);
+      store = loadMessagesFromFile();
+    }
+  } else {
+    store = loadMessagesFromFile();
+  }
+
   const studentConvs = (store.conversations || []).filter((c) => {
     return c.studentId === targetStudentId || (c.sender && c.sender.id === targetStudentId);
   });
@@ -1481,64 +2829,292 @@ app.get('/api/student/messages', (req, res) => {
   });
 });
 
-// 9.4.2 GET /api/student/meetings — Retrieve 1-on-1 meetings specific to a student
-app.get('/api/student/meetings', (req, res) => {
+// 9.4.1b POST /api/student/messages — Student sends a direct message to their Faculty Mentor
+app.post('/api/student/messages', async (req, res) => {
+  const { studentId, conversationId, body, subject } = req.body || {};
+  const targetStudentId = resolveScopedStudentId(req, res, studentId);
+  if (!targetStudentId) return;
+
+  if (!body || typeof body !== 'string' || !body.trim()) {
+    return res.status(400).json({ success: false, message: 'Message body cannot be empty' });
+  }
+
   const sessionUser = resolveAuthenticatedUser(req);
-  const targetStudentId = req.query.studentId || sessionUser.studentId || 'student-1';
-  const meetings = loadMeetingsFromFile();
+  let store;
+  if (supabaseAdmin) {
+    try {
+      store = await loadMessagesStoreFromDb();
+    } catch (sbErr) {
+      console.warn('[POST /api/student/messages] Supabase unavailable, falling back:', sbErr.message);
+      store = loadMessagesFromFile();
+    }
+  } else {
+    store = loadMessagesFromFile();
+  }
+
+  if (!Array.isArray(store.conversations)) store.conversations = [];
+  let conv = store.conversations.find((c) =>
+    (conversationId && c.id === conversationId) ||
+    c.studentId === targetStudentId ||
+    (c.sender && c.sender.id === targetStudentId)
+  );
+
   const students = loadStudentsFromFile();
-  const student = students.find(s => s.id === targetStudentId) || students[0];
+  const studentObj = students.find((s) => s.id === targetStudentId);
+  const studentName = studentObj?.name || sessionUser.name || 'Student';
+  const studentInitials = studentObj?.initials || studentName.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  const cleanBody = body.trim();
 
-  const studentMeetings = meetings.filter((m) => {
-    return (m.name && student && m.name.toLowerCase().includes(student.name.toLowerCase())) ||
-           (m.studentId && m.studentId === targetStudentId);
-  });
-
-  return res.json({
-    success: true,
-    meetings: studentMeetings
-  });
-});
-
-// 9.4.3 POST /api/student/meetings/request — Student requests a 1-on-1 meeting slot with Faculty Mentor
-app.post('/api/student/meetings/request', (req, res) => {
-  const sessionUser = resolveAuthenticatedUser(req);
-  const { studentId, preferredTime, agenda, mode } = req.body || {};
-  const targetStudentId = studentId || sessionUser.studentId || 'student-1';
-  const students = loadStudentsFromFile();
-  const student = students.find(s => s.id === targetStudentId) || students[0];
-  const meetings = loadMeetingsFromFile();
-
-  const newMeeting = {
-    id: 'meet-' + Date.now(),
-    studentId: targetStudentId,
-    name: student ? student.name : 'Meera Nair',
-    initials: student ? student.initials : 'MN',
-    time: preferredTime || '12:00',
-    period: (preferredTime && preferredTime.includes('AM')) ? 'AM' : 'PM',
-    type: agenda || 'Form 4B & Attendance Review',
-    color: 'purple',
-    mode: mode || 'online',
-    duration: '15 min',
-    conflictSafe: true,
-    requestedByStudent: true,
-    status: 'CONFIRMED'
+  const newMsg = {
+    id: `msg-${Date.now()}`,
+    senderId: targetStudentId,
+    senderName: studentName,
+    senderRole: studentObj?.course || 'Student · Mentee',
+    senderType: 'student',
+    body: cleanBody,
+    timestamp: 'Just now',
+    read: true
   };
 
-  meetings.unshift(newMeeting);
-  saveMeetingsToFile(meetings);
+  if (!conv) {
+    conv = {
+      id: `conv-${Date.now()}`,
+      studentId: targetStudentId,
+      subject: subject || `Direct Check-in · ${studentName}`,
+      category: 'mentoring',
+      unread: true,
+      starred: false,
+      archived: false,
+      folder: 'inbox',
+      lastUpdated: 'Just now',
+      snippet: `${studentName.split(' ')[0]}: ${cleanBody.slice(0, 75)}`,
+      sender: {
+        id: targetStudentId,
+        name: studentName,
+        initials: studentInitials || 'ST',
+        role: studentObj?.course || 'Student · Mentee',
+        email: studentObj?.email || sessionUser.email || ''
+      },
+      messages: [newMsg]
+    };
+    store.conversations.unshift(conv);
+  } else {
+    if (!Array.isArray(conv.messages)) conv.messages = [];
+    conv.messages.push(newMsg);
+    conv.snippet = `${studentName.split(' ')[0]}: ${cleanBody.slice(0, 75)}${cleanBody.length > 75 ? '...' : ''}`;
+    conv.lastUpdated = 'Just now';
+    conv.unread = true;
+    conv.archived = false;
+  }
 
-  // Broadcast meeting update
-  broadcastRealtimeEvent('NEW_MEETING_BOOKED', {
-    meeting: newMeeting,
-    message: `${newMeeting.name} booked a 1-on-1 check-in at ${newMeeting.time} ${newMeeting.period}`
+  let savedToDb = false;
+  if (supabaseAdmin) {
+    try {
+      await Promise.all([
+        supabaseAdmin.from('conversations').upsert({
+          id: conv.id,
+          student_id: targetStudentId,
+          subject: conv.subject,
+          category: conv.category || 'mentoring',
+          snippet: conv.snippet,
+          unread: true,
+          last_updated_at: new Date().toISOString()
+        }),
+        supabaseAdmin.from('messages').insert({
+          id: newMsg.id,
+          conversation_id: conv.id,
+          sender_id: newMsg.senderId,
+          sender_name: newMsg.senderName,
+          sender_role: newMsg.senderRole,
+          sender_type: 'student',
+          body: newMsg.body,
+          is_read: true
+        })
+      ]);
+      savedToDb = true;
+    } catch (sbErr) {
+      console.warn('[POST /api/student/messages] Supabase write failed, saving locally:', sbErr.message);
+    }
+  }
+  if (!savedToDb) {
+    saveMessagesToFile(store);
+  }
+
+  broadcastRealtimeEvent('NEW_MESSAGE', {
+    type: 'NEW_REPLY',
+    studentId: targetStudentId,
+    conversationId: conv.id,
+    message: newMsg,
+    conversation: conv
   });
 
   return res.status(201).json({
     success: true,
-    message: 'Meeting scheduled successfully with Prof. Arjun Kumar',
-    meeting: newMeeting
+    message: newMsg,
+    conversation: conv
   });
+});
+
+// 9.4.2 GET /api/student/meetings — Retrieve 1-on-1 meetings, mentor profile & shared notes from Supabase
+app.get('/api/student/meetings', async (req, res) => {
+  try {
+    const targetStudentId = resolveScopedStudentId(req, res, req.query.studentId);
+    if (!targetStudentId) return;
+
+    if (supabaseAdmin) {
+      try {
+        const [{ data: studentRow, error: sErr }, { data: dbMeetings, error: mErr }, { data: dbNotes }] = await Promise.all([
+          supabaseAdmin.from('students').select('id, name, mentor_id').eq('id', targetStudentId).maybeSingle(),
+          supabaseAdmin.from('meetings').select('*').eq('student_id', targetStudentId).order('created_at', { ascending: false }),
+          supabaseAdmin.from('mentee_notes').select('*').eq('student_id', targetStudentId).order('created_at', { ascending: false }).limit(10)
+        ]);
+        if (sErr) throw sErr;
+        if (mErr) throw mErr;
+
+        let mentor = {
+          id: 'fac-001',
+          name: 'Prof. Arjun Kumar',
+          initials: 'AK',
+          department: 'Department of Computer Applications',
+          office: 'Cabin 204, Academic Block',
+          hours: 'Mon - Thu, 2:00 PM - 4:00 PM',
+          email: 'arjun.kumar@university.edu'
+        };
+
+        if (studentRow && studentRow.mentor_id) {
+          const { data: mentorUser } = await supabaseAdmin
+            .from('users')
+            .select('id, name, email, department')
+            .eq('id', studentRow.mentor_id)
+            .maybeSingle();
+          if (mentorUser && mentorUser.name) {
+            const initials = mentorUser.name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+            mentor = {
+              ...mentor,
+              id: mentorUser.id,
+              name: mentorUser.name,
+              initials: initials || 'AK',
+              email: mentorUser.email || mentor.email,
+              department: mentorUser.department || mentor.department
+            };
+          }
+        }
+
+        const meetings = (dbMeetings || []).map((m) => mapDbMeetingToApi(m, studentRow?.name || 'Student'));
+        const notes = (dbNotes || []).map((n) => ({
+          id: n.id,
+          author: n.author_name || mentor.name,
+          date: n.note_date || (n.created_at ? new Date(n.created_at).toISOString().slice(0, 10) : ''),
+          text: n.note_text || n.body || ''
+        }));
+
+        return res.json({ success: true, mentor, meetings, notes });
+      } catch (sbErr) {
+        console.warn('[Student Meetings] Supabase unavailable, falling back to local data:', sbErr.message);
+      }
+    }
+
+    const meetings = loadMeetingsFromFile();
+    const students = loadStudentsFromFile();
+    const student = students.find((s) => s.id === targetStudentId) || students[0];
+    const studentMeetings = meetings.filter((m) =>
+      (m.name && student && m.name.toLowerCase().includes(student.name.toLowerCase())) ||
+      (m.studentId && m.studentId === targetStudentId)
+    );
+    return res.json({ success: true, meetings: studentMeetings, notes: [] });
+  } catch (err) {
+    console.error('[Student Meetings Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to load mentor meetings' });
+  }
+});
+
+// 9.4.3 POST /api/student/meetings/request — Student books a 1-on-1 meeting slot in Supabase
+app.post('/api/student/meetings/request', async (req, res) => {
+  try {
+    const sessionUser = resolveAuthenticatedUser(req);
+    const { studentId, preferredTime, period, agenda, mode } = req.body || {};
+    const targetStudentId = resolveScopedStudentId(req, res, studentId);
+    if (!targetStudentId) return;
+    const cleanTime = String(preferredTime || '2:30 PM').trim();
+    const timeParts = cleanTime.split(/\s+/);
+    const timeLabel = timeParts[0] || '2:30';
+    const periodLabel = String(period || timeParts[1] || 'PM').toUpperCase();
+    const cleanMode = mode === 'in-person' ? 'in-person' : 'online';
+    const cleanAgenda = String(agenda || 'Attendance & Academic Check-in').trim();
+    const newId = `mtg-${Date.now()}`;
+
+    if (supabaseAdmin) {
+      const { data: studentRow } = await supabaseAdmin
+        .from('students')
+        .select('id, name, mentor_id')
+        .eq('id', targetStudentId)
+        .maybeSingle();
+
+      const mentorId = studentRow?.mentor_id || 'fac-001';
+      const studentName = studentRow?.name || sessionUser.name || 'Student';
+
+      const { data: inserted, error } = await supabaseAdmin
+        .from('meetings')
+        .insert({
+          id: newId,
+          student_id: targetStudentId,
+          mentor_id: mentorId,
+          time_label: `${timeLabel} ${periodLabel}`,
+          period_label: 'Upcoming',
+          mode: cleanMode,
+          meeting_type: cleanAgenda,
+          location: cleanMode === 'online' ? 'Menty Quick Sync Room' : 'Cabin 204, Academic Block',
+          status: 'scheduled',
+          notes: `Requested by student: ${cleanAgenda}`
+        })
+        .select()
+        .single();
+
+      if (error) {
+        return res.status(500).json({ success: false, message: error.message });
+      }
+
+      const newMeeting = mapDbMeetingToApi(inserted, studentName);
+      invalidateMentyAiCache();
+
+      broadcastRealtimeEvent('NEW_MEETING_BOOKED', {
+        meeting: newMeeting,
+        message: `${studentName} booked a 1-on-1 check-in at ${timeLabel} ${periodLabel}`
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: `Meeting scheduled at ${timeLabel} ${periodLabel}`,
+        meeting: newMeeting
+      });
+    }
+
+    const students = loadStudentsFromFile();
+    const student = students.find((s) => s.id === targetStudentId) || students[0];
+    const meetings = loadMeetingsFromFile();
+    const newMeeting = {
+      id: newId,
+      studentId: targetStudentId,
+      name: student ? student.name : 'Meera Nair',
+      initials: student ? student.initials : 'MN',
+      time: timeLabel,
+      period: periodLabel,
+      type: cleanAgenda,
+      color: 'purple',
+      mode: cleanMode,
+      duration: '15 min',
+      conflictSafe: true,
+      requestedByStudent: true,
+      status: 'scheduled'
+    };
+    meetings.unshift(newMeeting);
+    saveMeetingsToFile(meetings);
+    broadcastRealtimeEvent('NEW_MEETING_BOOKED', { meeting: newMeeting });
+    return res.status(201).json({ success: true, message: 'Meeting scheduled successfully', meeting: newMeeting });
+  } catch (err) {
+    console.error('[Student Meeting Request Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to schedule meeting' });
+  }
 });
 
 // 9.5 Patch Conversation Flags (Star, Archive, Mark Read/Unread)
@@ -1883,310 +3459,1472 @@ app.post('/api/meetings/:id/room-state', (req, res) => {
 // 11. Direction 2: Deep AI Assistant Workflows & Autonomous Co-pilot
 // ============================================================================
 
-// 11.1 Predictive Debarment & Dropout Risk Radar Engine
-app.get('/api/ai/cohort-risk-radar', (req, res) => {
-  const students = loadStudentsFromFile();
-  const meetings = loadMeetingsFromFile();
+// 11.0 Conversational Gemini Co-Pilot (Grounded in Live Supabase + Subject Logs + Action Tools)
+const MENTY_AI_WORKSPACE_CACHE = new Map();
+const MENTY_AI_CACHE_TTL_MS = 15000;
 
-  const analyzedStudents = students.map((s) => {
-    // 1. Calculate latest attendance & velocity slope
-    const history = s.attendanceHistory || [];
-    let currentAttn = 75;
-    let delta = 0;
-    if (history.length >= 2) {
-      currentAttn = history[history.length - 1].pct;
-      delta = currentAttn - history[history.length - 2].pct;
-    } else if (history.length === 1) {
-      currentAttn = history[0].pct;
+function invalidateMentyAiCache() {
+  MENTY_AI_WORKSPACE_CACHE.clear();
+}
+
+async function loadMentyAiWorkspaceData(user) {
+  const isStudent = user.role === 'Student';
+  const cacheKey = isStudent ? `student:${user.studentId || 'student-1'}` : 'mentor:all';
+  const cached = MENTY_AI_WORKSPACE_CACHE.get(cacheKey);
+  if (cached && Date.now() - cached.ts < MENTY_AI_CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  let students = [];
+  let meetings = [];
+  let courses = [];
+  let attendanceLogs = [];
+
+  if (supabaseAdmin) {
+    const [
+      { data: dbStudents },
+      { data: dbNotes },
+      { data: dbMeetings },
+      { data: dbCourses },
+      { data: dbLogs }
+    ] = await Promise.all([
+      supabaseAdmin.from('students').select('*').order('attendance_pct', { ascending: true }),
+      supabaseAdmin.from('mentee_notes').select('*').order('created_at', { ascending: false }).limit(30),
+      supabaseAdmin.from('meetings').select('*').order('created_at', { ascending: false }).limit(15),
+      supabaseAdmin.from('courses').select('*').order('semester', { ascending: false }).order('code', { ascending: true }),
+      supabaseAdmin.from('attendance_logs').select('student_id, course_id, session_date, status').order('session_date', { ascending: false }).limit(800)
+    ]);
+
+    const notesByStudent = new Map();
+    (dbNotes || []).forEach((n) => {
+      if (!notesByStudent.has(n.student_id)) notesByStudent.set(n.student_id, []);
+      notesByStudent.get(n.student_id).push(n);
+    });
+    students = (dbStudents || []).map((row) => mapDbStudentToApi(row, notesByStudent.get(row.id) || []));
+    const nameMap = new Map(students.map((s) => [s.id, s.name]));
+    meetings = (dbMeetings || []).map((m) => mapDbMeetingToApi(m, nameMap.get(m.student_id) || 'Student'));
+    courses = dbCourses || [];
+    attendanceLogs = dbLogs || [];
+  } else {
+    students = loadStudentsFromFile();
+    meetings = loadMeetingsFromFile();
+  }
+
+  const isStudentCheck = user.role === 'Student';
+  if (isStudentCheck) {
+    const targetId = user.studentId || 'student-1';
+    students = students.filter((s) => s.id === targetId);
+    meetings = meetings.filter((m) => m.studentId === targetId);
+    attendanceLogs = attendanceLogs.filter((l) => l.student_id === targetId);
+  }
+
+  const result = { students, meetings, courses, attendanceLogs, isStudent: isStudentCheck };
+  MENTY_AI_WORKSPACE_CACHE.set(cacheKey, { ts: Date.now(), data: result });
+  return result;
+}
+
+function calculateAttendanceRecovery(present, total, targetRatio = 0.75) {
+  if (!total || total <= 0) {
+    return { pct: 0, classesNeededFor75: 0, safeMissBuffer: 0, isAboveTarget: false };
+  }
+  const pct = Math.round((present / total) * 100);
+  const isAboveTarget = present / total >= targetRatio;
+  if (isAboveTarget) {
+    const safeMissBuffer = Math.max(0, Math.floor((present - targetRatio * total) / targetRatio));
+    return { pct, classesNeededFor75: 0, safeMissBuffer, isAboveTarget: true };
+  }
+  const classesNeededFor75 = Math.max(1, Math.ceil((targetRatio * total - present) / (1 - targetRatio)));
+  return { pct, classesNeededFor75, safeMissBuffer: 0, isAboveTarget: false };
+}
+
+function summarizeStudentSubjects(studentId, courses, attendanceLogs) {
+  const courseMap = new Map((courses || []).map((c) => [c.id, c]));
+  const perCourse = new Map();
+
+  for (const log of attendanceLogs || []) {
+    if (log.student_id !== studentId) continue;
+    let entry = perCourse.get(log.course_id);
+    if (!entry) {
+      const c = courseMap.get(log.course_id);
+      entry = {
+        courseId: log.course_id,
+        code: c ? c.code : log.course_id,
+        title: c ? c.title : log.course_id,
+        total: 0,
+        present: 0,
+        recentAbsences: []
+      };
+      perCourse.set(log.course_id, entry);
     }
-
-    // 2. Count missed assignments & lab practicals
-    const assignments = s.assignments || [];
-    const missedAssignments = assignments.filter((a) => a.status === 'missed').length;
-
-    // 3. Days since last faculty mentor contact
-    const studentMeetings = meetings.filter((m) => m.studentId === s.id);
-    let daysSinceContact = 14;
-    if (studentMeetings.length > 0) {
-      const latestMeeting = studentMeetings.sort((a, b) => new Date(b.date || b.time) - new Date(a.date || a.time))[0];
-      const mDate = new Date(latestMeeting.date || latestMeeting.time || Date.now());
-      daysSinceContact = Math.max(1, Math.round((Date.now() - mDate.getTime()) / (1000 * 60 * 60 * 24)));
+    entry.total += 1;
+    if (log.status === 'present') {
+      entry.present += 1;
+    } else if (entry.recentAbsences.length < 3) {
+      entry.recentAbsences.push(log.session_date);
     }
+  }
 
-    // 4. Composite Risk Score Formula (0 to 100):
-    // - Attendance deficit below 75%: weight 45%
-    // - Downward attendance velocity: weight 20%
-    // - Missed coursework/labs: weight 20%
-    // - Cadence decay (> 14 days without contact): weight 15%
-    const attnDeficit = Math.max(0, 75 - currentAttn);
-    const velocityFactor = delta < 0 ? Math.min(20, Math.abs(delta) * 3) : 0;
-    const courseworkFactor = Math.min(20, missedAssignments * 10);
-    const contactFactor = Math.min(15, Math.max(0, daysSinceContact - 7) * 2);
-
-    let compositeScore = Math.round((attnDeficit * 1.8) + velocityFactor + courseworkFactor + contactFactor);
-    compositeScore = Math.min(100, Math.max(5, compositeScore));
-
-    // Determine Tier
-    let riskTier = 'safe';
-    let riskLabel = 'Low Risk · Safe';
-    if (compositeScore >= 65 || currentAttn < 70) {
-      riskTier = 'critical';
-      riskLabel = 'Critical Debarment Risk';
-    } else if (compositeScore >= 40 || currentAttn < 75) {
-      riskTier = 'warning';
-      riskLabel = 'Watchlist · Moderate Risk';
-    }
-
+  return Array.from(perCourse.values()).map((e) => {
+    const recovery = calculateAttendanceRecovery(e.present, e.total, 0.75);
     return {
-      id: s.id,
-      name: s.name,
-      rollNo: s.rollNo || '22BCA000',
-      course: s.course,
-      attendance: currentAttn,
-      velocityDelta: delta,
-      missedCourseworkCount: missedAssignments,
-      daysSinceContact,
-      compositeScore,
-      riskTier,
-      riskLabel,
-      recommendedIntervention:
-        riskTier === 'critical'
-          ? 'Urgent 1-on-1 Academic Remediation & Lab Catch-Up plan'
-          : riskTier === 'warning'
-          ? 'Attendance Check-in before Mid-term Cutoff'
-          : 'Routine Monthly Mentoring Cadence'
+      ...e,
+      pct: recovery.pct,
+      classesNeededFor75: recovery.classesNeededFor75,
+      safeMissBuffer: recovery.safeMissBuffer,
+      isAboveTarget: recovery.isAboveTarget
     };
   });
+}
 
-  // Sort descending by risk score
-  analyzedStudents.sort((a, b) => b.compositeScore - a.compositeScore);
+async function buildMentyAiSystemInstruction({ user, activeStudentId, activeRoute, message, workspaceData }) {
+  const { students, meetings, courses, attendanceLogs, isStudent } =
+    workspaceData || (await loadMentyAiWorkspaceData(user));
 
-  const criticalCount = analyzedStudents.filter((s) => s.riskTier === 'critical').length;
-  const warningCount = analyzedStudents.filter((s) => s.riskTier === 'warning').length;
-  const safeCount = analyzedStudents.filter((s) => s.riskTier === 'safe').length;
+  const getAttn = (s) => (s.attendanceHistory && s.attendanceHistory.length ? s.attendanceHistory[s.attendanceHistory.length - 1].pct : 85);
+  const atRisk = students.filter((s) => getAttn(s) < 75);
+  const watch = students.filter((s) => getAttn(s) >= 75 && getAttn(s) < 85);
 
-  return res.json({
-    success: true,
-    cohortSize: analyzedStudents.length,
-    summary: {
-      criticalCount,
-      warningCount,
-      safeCount,
-      averageCohortRiskScore: Math.round(
-        analyzedStudents.reduce((acc, s) => acc + s.compositeScore, 0) / (analyzedStudents.length || 1)
-      ),
-      statutoryThresholdPct: 75
+  const lowerMsg = String(message || '').toLowerCase();
+  const focusedStudent =
+    students.find((s) => s.id === activeStudentId) ||
+    students.find((s) => lowerMsg.includes(String(s.name || '').toLowerCase())) ||
+    null;
+
+  const flaggedLines = atRisk.slice(0, 8).map((s) =>
+    `- ${s.name} (${s.rollNo}, ${s.course}): ${getAttn(s)}% attendance, ${s.missedLabs || 0} missed labs, status=${s.followUpStatus || s.status}, reason="${s.reason || ''}"`
+  ).join('\n');
+
+  const meetingLines = meetings.slice(0, 6).map((m) =>
+    `- ${m.name}: ${m.time} ${m.period} (${m.mode}, ${m.type}, status=${m.status || 'scheduled'})`
+  ).join('\n');
+
+  // Subject-level summary across cohort
+  const subjectStats = new Map();
+  for (const c of courses || []) {
+    subjectStats.set(c.id, { title: c.title, code: c.code, semester: c.semester, total: 0, present: 0 });
+  }
+  for (const l of attendanceLogs || []) {
+    const st = subjectStats.get(l.course_id);
+    if (!st) continue;
+    st.total += 1;
+    if (l.status === 'present') st.present += 1;
+  }
+  const subjectLines = Array.from(subjectStats.values())
+    .filter((s) => s.total > 0)
+    .map((s) => `- ${s.title} (${s.code}, Sem ${s.semester}): ${Math.round((s.present / s.total) * 100)}% (${s.present}/${s.total} logs)`)
+    .join('\n');
+
+  let focusedDetails = '';
+  const recoveryStudent = focusedStudent || (isStudent ? students[0] : null);
+  if (recoveryStudent) {
+    const studentSubjects = summarizeStudentSubjects(recoveryStudent.id, courses, attendanceLogs);
+    const totalP = studentSubjects.reduce((acc, s) => acc + s.present, 0);
+    const totalC = studentSubjects.reduce((acc, s) => acc + s.total, 0);
+    const overallRec = calculateAttendanceRecovery(totalP, totalC, 0.75);
+    const subjBreakdown = studentSubjects
+      .map((sub) => {
+        const recNote = sub.isAboveTarget
+          ? `safe buffer: ${sub.safeMissBuffer} class(es)`
+          : `needs ${sub.classesNeededFor75} consecutive class(es) for 75%`;
+        return `${sub.title}: ${sub.pct}% (${sub.present}/${sub.total}, ${recNote}${sub.recentAbsences.length ? `, absent: ${sub.recentAbsences.join(', ')}` : ''})`;
+      })
+      .join(' | ');
+    const overallNote = overallRec.isAboveTarget
+      ? `Safe above 75% (can miss ${overallRec.safeMissBuffer} class(es) and stay >=75%)`
+      : `Needs ${overallRec.classesNeededFor75} consecutive present class(es) overall to reach 75%`;
+    focusedDetails = `\nCURRENTLY FOCUSED STUDENT:\nName: ${recoveryStudent.name} (${recoveryStudent.rollNo}, ${recoveryStudent.course})\nAttendance: ${getAttn(recoveryStudent)}% (${totalP}/${totalC} logged classes)\nRecovery Math: ${overallNote}\nMissed Labs: ${recoveryStudent.missedLabs || 0}\nStatus: ${recoveryStudent.followUpStatus || recoveryStudent.status}\nBy Subject: ${subjBreakdown || 'No subject logs yet'}\nRecent Notes: ${(recoveryStudent.notes || []).slice(0, 3).map((n) => `[${n.date}] ${n.text}`).join(' | ') || 'None'}\n`;
+  }
+
+  return [
+    `You are Menty, a sharp, warm academic mentoring companion inside the Menty workspace.`,
+    `Active User: ${user.name || 'Prof. Arjun Kumar'} (${user.role || 'Faculty Mentor'}) | Active Page: ${activeRoute || '/mentor'}`,
+    `Voice & Style Rules:`,
+    `- Talk like a smart, supportive colleague sitting right beside the user — natural, direct, calm, and never robotic.`,
+    `- Lead immediately with the direct answer in 1-2 crisp sentences. Skip filler openers ("Certainly!", "Based on the data provided...", "As an AI...").`,
+    `- Only use short bullets when listing 3+ items or numbers; keep replies tight and scannable unless asked for detail.`,
+    `- Strictly ground every name, percentage, subject, and date in the live workspace data below — never invent numbers.`,
+    `- When helpful, close with ONE natural, brief follow-up offer (e.g., "Want me to book a quick check-in or draft a message?").`,
+    !isStudent
+      ? `You have action tools to look up per-subject attendance, schedule 1-on-1 meetings, log mentee notes, and send direct messages. Use them when asked and confirm clearly in one natural sentence what you did.`
+      : `The user is a student. Only discuss their own academic standing, subject attendance, study tips, and upcoming meetings.`,
+    !isStudent
+      ? `Cohort Summary: ${students.length} total mentees | ${atRisk.length} below 75% (critical) | ${watch.length} between 75-84% (support).`
+      : '',
+    !isStudent && flaggedLines ? `\nAT-RISK MENTEES (<75%):\n${flaggedLines}` : '',
+    subjectLines ? `\nSUBJECT ATTENDANCE BREAKDOWN:\n${subjectLines}` : '',
+    meetingLines ? `\nUPCOMING MEETINGS:\n${meetingLines}` : '',
+    focusedDetails
+  ].filter(Boolean).join('\n');
+}
+
+function getMentyAiTools(isStudent) {
+  const readOnlyTool = {
+    type: 'function',
+    name: 'get_student_subject_breakdown',
+    description: 'Look up a student\'s live per-subject attendance percentage, present/total class counts, and recent absent dates.',
+    parameters: {
+      type: 'object',
+      properties: {
+        studentQuery: {
+          type: 'string',
+          description: 'Student full name or roll number (e.g., "Meera Nair" or "22BCA041").'
+        }
+      },
+      required: ['studentQuery']
+    }
+  };
+
+  const policyTool = {
+    type: 'function',
+    name: 'search_policy_vault',
+    description: 'Search official university ordinances, attendance regulations, Form 4B condonation deadlines, and lab rules from the Semantic Knowledge Vault.',
+    parameters: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Policy question or ordinance reference (e.g., "medical condonation 65% attendance Form 4B").'
+        },
+        topK: {
+          type: 'number',
+          description: 'Number of policy clauses to return (default 4).'
+        }
+      },
+      required: ['query']
+    }
+  };
+
+  if (isStudent) return [readOnlyTool, policyTool];
+
+  return [
+    readOnlyTool,
+    policyTool,
+    {
+      type: 'function',
+      name: 'schedule_mentoring_meeting',
+      description: 'Schedule a 1-on-1 mentoring meeting with a student and save it to the workspace calendar.',
+      parameters: {
+        type: 'object',
+        properties: {
+          studentQuery: { type: 'string', description: 'Student name or roll number.' },
+          time: { type: 'string', description: 'Meeting time, e.g. "4:00 PM" or "10:30 AM".' },
+          dateLabel: { type: 'string', description: 'Date or day label, e.g. "Tomorrow", "2026-12-03", or "Fri, Dec 4".' },
+          mode: { type: 'string', enum: ['online', 'in-person'], description: 'Meeting mode.' },
+          topic: { type: 'string', description: 'Short agenda or reason for the check-in.' }
+        },
+        required: ['studentQuery', 'time', 'topic']
+      }
     },
-    students: analyzedStudents
-  });
-});
+    {
+      type: 'function',
+      name: 'log_mentee_note',
+      description: 'Save a mentoring check-in note for a student and optionally update their follow-up status.',
+      parameters: {
+        type: 'object',
+        properties: {
+          studentQuery: { type: 'string', description: 'Student name or roll number.' },
+          noteText: { type: 'string', description: 'The mentoring observation or action note to record.' },
+          followUpStatus: {
+            type: 'string',
+            enum: ['followed_up', 'needs_attention'],
+            description: 'Optional updated follow-up status.'
+          }
+        },
+        required: ['studentQuery', 'noteText']
+      }
+    },
+    {
+      type: 'function',
+      name: 'send_student_message',
+      description: 'Send a direct check-in message to a student in the workspace inbox.',
+      parameters: {
+        type: 'object',
+        properties: {
+          studentQuery: { type: 'string', description: 'Student name or roll number.' },
+          messageText: { type: 'string', description: 'Warm, concise check-in message to send to the student.' }
+        },
+        required: ['studentQuery', 'messageText']
+      }
+    }
+  ];
+}
 
-// 11.2 Direction 2 (Phase 2): Autonomous Intervention & Academic Recovery Plan Generator
-app.post('/api/ai/generate-interventions', (req, res) => {
-  const { studentIds, targetCohort } = req.body || {};
-  const students = loadStudentsFromFile();
-  const meetings = loadMeetingsFromFile();
+function findWorkspaceStudent(students, query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return null;
+  return (
+    students.find((s) => String(s.id || '').toLowerCase() === q) ||
+    students.find((s) => String(s.rollNo || '').toLowerCase() === q) ||
+    students.find((s) => String(s.name || '').toLowerCase() === q) ||
+    students.find((s) => String(s.name || '').toLowerCase().includes(q)) ||
+    null
+  );
+}
 
-  // Filter students requiring intervention (or specified IDs)
-  let targetStudents = [];
-  if (Array.isArray(studentIds) && studentIds.length > 0) {
-    targetStudents = students.filter((s) => studentIds.includes(s.id));
-  } else {
-    // Default: Auto-scan all students below statutory 75% cutoff or with status needs_attention
-    targetStudents = students.filter((s) => {
-      const history = s.attendanceHistory || [];
-      const currentAttn = history.length > 0 ? history[history.length - 1].pct : 70;
-      return currentAttn < 75 || s.status === 'needs_attention';
+async function executeMentyAiToolCall(name, args, { user, workspaceData, executedActions }) {
+  const { students, courses, attendanceLogs, isStudent } = workspaceData;
+  const student = findWorkspaceStudent(students, args?.studentQuery);
+
+  if (name === 'get_student_subject_breakdown') {
+    if (!student) {
+      return { ok: false, error: `Student "${args?.studentQuery || ''}" not found.` };
+    }
+    const subjects = summarizeStudentSubjects(student.id, courses, attendanceLogs);
+    const totalPresent = subjects.reduce((sum, s) => sum + s.present, 0);
+    const totalClasses = subjects.reduce((sum, s) => sum + s.total, 0);
+    const overallRecovery = calculateAttendanceRecovery(totalPresent, totalClasses, 0.75);
+    return {
+      ok: true,
+      student: {
+        id: student.id,
+        name: student.name,
+        rollNo: student.rollNo,
+        overallPct: student.attendanceHistory?.slice(-1)[0]?.pct ?? overallRecovery.pct,
+        totalPresent,
+        totalClasses,
+        classesNeededFor75: overallRecovery.classesNeededFor75,
+        safeMissBuffer: overallRecovery.safeMissBuffer
+      },
+      subjects
+    };
+  }
+
+  if (name === 'search_policy_vault') {
+    const query = String(args?.query || '').trim();
+    const topK = Math.max(1, Math.min(8, Number(args?.topK) || 4));
+    if (!query) {
+      return { ok: false, error: 'A policy search query is required.' };
+    }
+    const items = await ragOrchestrator.searchAsync({ query, topK });
+    return {
+      ok: true,
+      query,
+      citations: items.map((item) => ({
+        clauseId: item.chunk.chunkId,
+        referenceCode: item.chunk.referenceCode,
+        title: item.chunk.docTitle,
+        heading: item.chunk.heading,
+        effectiveDate: item.chunk.effectiveDate,
+        relevance: `${item.retrievalRelevancePct}%`,
+        excerpt: item.chunk.content
+      }))
+    };
+  }
+
+  if (isStudent) {
+    return { ok: false, error: 'Students cannot perform mentor write actions.' };
+  }
+
+  if (!student) {
+    return { ok: false, error: `Student "${args?.studentQuery || ''}" not found.` };
+  }
+
+  if (name === 'schedule_mentoring_meeting') {
+    const mode = args?.mode === 'in-person' ? 'in-person' : 'online';
+    const timeStr = String(args?.time || '4:00 PM').trim();
+    const dateLabel = String(args?.dateLabel || 'Tomorrow').trim();
+    const topic = String(args?.topic || 'Attendance & academic check-in').trim();
+    const newId = `mtg-ai-${Date.now()}`;
+
+    if (supabaseAdmin) {
+      const { error } = await supabaseAdmin.from('meetings').insert({
+        id: newId,
+        student_id: student.id,
+        mentor_id: user.id || 'user-mentor-1',
+        time_label: timeStr,
+        period_label: dateLabel,
+        mode,
+        meeting_type: topic,
+        location: mode === 'online' ? 'Menty Quick Sync Room' : 'Office 302',
+        status: 'scheduled',
+        notes: `Scheduled via Menty AI: ${topic}`
+      });
+      if (error) return { ok: false, error: error.message };
+    }
+
+    broadcastRealtimeEvent('NEW_MEETING_BOOKED', {
+      id: newId,
+      studentId: student.id,
+      studentName: student.name,
+      time: timeStr,
+      period: dateLabel,
+      mode,
+      type: topic
+    });
+
+    executedActions.push({
+      type: 'meeting_scheduled',
+      label: `Scheduled ${mode} sync with ${student.name} (${dateLabel} · ${timeStr})`,
+      studentId: student.id
+    });
+
+    return { ok: true, meetingId: newId, studentName: student.name, time: timeStr, dateLabel, mode, topic };
+  }
+
+  if (name === 'log_mentee_note') {
+    const noteText = String(args?.noteText || '').trim();
+    if (!noteText) return { ok: false, error: 'noteText is required.' };
+    const noteId = `note-ai-${Date.now()}`;
+
+    if (supabaseAdmin) {
+      const { error: noteErr } = await supabaseAdmin.from('mentee_notes').insert({
+        id: noteId,
+        student_id: student.id,
+        author_name: `${user.name || 'Prof. Arjun Kumar'} (via Menty AI)`,
+        note_text: noteText,
+        note_date: new Date().toISOString().slice(0, 10)
+      });
+      if (noteErr) return { ok: false, error: noteErr.message };
+
+      if (args?.followUpStatus === 'followed_up' || args?.followUpStatus === 'needs_attention') {
+        await supabaseAdmin
+          .from('students')
+          .update({ follow_up_status: args.followUpStatus, last_contact_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+          .eq('id', student.id);
+      }
+    }
+
+    executedActions.push({
+      type: 'note_logged',
+      label: `Logged note for ${student.name}`,
+      studentId: student.id
+    });
+
+    return { ok: true, noteId, studentName: student.name, noteText };
+  }
+
+  if (name === 'send_student_message') {
+    const messageText = String(args?.messageText || '').trim();
+    if (!messageText) return { ok: false, error: 'messageText is required.' };
+    const msgId = `msg-ai-${Date.now()}`;
+    let conversationId = `conv-${student.id}`;
+
+    if (supabaseAdmin) {
+      const { data: existingConv } = await supabaseAdmin
+        .from('conversations')
+        .select('id')
+        .eq('student_id', student.id)
+        .limit(1)
+        .maybeSingle();
+
+      if (existingConv && existingConv.id) {
+        conversationId = existingConv.id;
+      } else {
+        await supabaseAdmin.from('conversations').insert({
+          id: conversationId,
+          student_id: student.id,
+          mentor_id: user.id || 'user-mentor-1',
+          last_message: messageText,
+          last_message_at: new Date().toISOString(),
+          unread_count: 0
+        });
+      }
+
+      const { error: msgErr } = await supabaseAdmin.from('messages').insert({
+        id: msgId,
+        conversation_id: conversationId,
+        sender_id: user.id || 'user-mentor-1',
+        sender_role: 'mentor',
+        body: messageText,
+        sent_at: new Date().toISOString()
+      });
+      if (msgErr) return { ok: false, error: msgErr.message };
+
+      await supabaseAdmin
+        .from('conversations')
+        .update({ last_message: messageText, last_message_at: new Date().toISOString() })
+        .eq('id', conversationId);
+    }
+
+    broadcastRealtimeEvent('NEW_MESSAGE', {
+      conversationId,
+      studentId: student.id,
+      senderRole: 'mentor',
+      body: messageText
+    });
+
+    executedActions.push({
+      type: 'message_sent',
+      label: `Sent message to ${student.name}`,
+      studentId: student.id
+    });
+
+    return { ok: true, messageId: msgId, conversationId, studentName: student.name };
+  }
+
+  return { ok: false, error: `Unknown tool "${name}"` };
+}
+
+app.post('/api/ai/chat', async (req, res) => {
+  const { message, previousInteractionId, activeStudentId, activeRoute } = req.body || {};
+  if (!message || typeof message !== 'string' || !message.trim()) {
+    return res.status(400).json({ success: false, message: 'Message is required' });
+  }
+
+  if (!geminiClient) {
+    return res.json({
+      success: false,
+      fallback: true,
+      message: 'GEMINI_API_KEY is not configured yet.'
     });
   }
 
-  const generatedPlans = targetStudents.map((s) => {
-    const history = s.attendanceHistory || [];
-    const currentAttn = history.length > 0 ? history[history.length - 1].pct : 68;
-    const missedAssignments = (s.assignments || []).filter((a) => a.status === 'missed');
-    const missedSubjects = missedAssignments.map((a) => a.title).join(', ') || 'Lab Catch-Up practicals';
+  try {
+    const user = resolveAuthenticatedUser(req);
+    const workspaceData = await loadMentyAiWorkspaceData(user);
+    const systemInstruction = await buildMentyAiSystemInstruction({
+      user,
+      activeStudentId,
+      activeRoute,
+      message,
+      workspaceData
+    });
+    const tools = getMentyAiTools(workspaceData.isStudent);
 
-    // Conflict-safe slot identification based on currentClass & timetable
-    let conflictSafeSlot = 'Tomorrow at 02:00 PM (Faculty Cabin)';
-    if (s.currentClass && s.currentClass.name) {
-      conflictSafeSlot = 'Friday at 03:30 PM (Post-Lab Free Period)';
+    const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
+    let interaction = null;
+    let usedModel = modelsToTry[0];
+    let lastErr = null;
+
+    for (const candidateModel of modelsToTry) {
+      try {
+        const params = {
+          model: candidateModel,
+          input: message.trim(),
+          system_instruction: systemInstruction,
+          tools
+        };
+        if (previousInteractionId && typeof previousInteractionId === 'string' && candidateModel === modelsToTry[0]) {
+          params.previous_interaction_id = previousInteractionId;
+        }
+        interaction = await geminiClient.interactions.create(params);
+        usedModel = candidateModel;
+        break;
+      } catch (modelErr) {
+        lastErr = modelErr;
+        console.warn(`[Gemini AI] ${candidateModel} unavailable:`, modelErr?.message || modelErr);
+      }
     }
 
-    const recoveryTargetAttn = Math.min(85, currentAttn + 8);
-    const classesNeeded = Math.max(3, Math.ceil((75 - currentAttn) * 0.8));
+    if (!interaction) {
+      throw lastErr || new Error('All Gemini models failed');
+    }
 
-    const personalizedEmailDraft = {
-      subject: `Academic Mentoring Catch-Up & Attendance Recovery Plan · ${s.name}`,
-      recipientEmail: s.email || `${s.name.toLowerCase().replace(/\s+/g, '.')}@student.university.edu`,
-      body: `Dear ${s.name.split(' ')[0]},\n\nI hope this email finds you well. I am reviewing your academic standing in ${s.course || 'BCA'}. Your current attendance is recorded at ${currentAttn}%, which is currently below our 75% university statutory exam threshold.\n\nTo ensure you remain in good standing without risk of hall-ticket debarment, I have outlined an attendance recovery roadmap:\n1. Target Attendance Velocity: Aim for ${recoveryTargetAttn}% by attending the next consecutive ${classesNeeded} lecture hours without absence.\n2. Lab Practical Backlog: Please bring your submission for ${missedSubjects} to our sync.\n3. Conflict-Safe Review Sync: I would like to meet with you on ${conflictSafeSlot}. This schedule has been cross-checked to ensure zero overlap with your active lectures.\n\nPlease confirm if this time works for you, or let me know your preferred free period slot.\n\nBest regards,\nProf. Arjun Kumar\nFaculty Mentor · Department of Computer Applications`
-    };
+    // Handle up to 3 tool-calling hops
+    const executedActions = [];
+    for (let hop = 0; hop < 3; hop++) {
+      const steps = Array.isArray(interaction.steps)
+        ? interaction.steps
+        : (Array.isArray(interaction.outputs) ? interaction.outputs : []);
+      const functionCalls = steps.filter((s) => s && s.type === 'function_call');
+      if (functionCalls.length === 0) break;
 
-    const actionPlanItems = [
-      {
-        id: 'act-plan-1',
-        title: `Attend next ${classesNeeded} mandatory theory sessions`,
-        type: 'attendance',
-        dueDate: 'Within 10 Days',
-        status: 'pending'
-      },
-      {
-        id: 'act-plan-2',
-        title: `Submit backlog practical: ${missedSubjects}`,
-        type: 'coursework',
-        dueDate: 'By Friday',
-        status: 'pending'
-      },
-      {
-        id: 'act-plan-3',
-        title: 'Conduct conflict-safe faculty 1-on-1 milestone check',
-        type: 'mentoring',
-        dueDate: conflictSafeSlot,
-        status: 'scheduled'
+      const toolResults = [];
+      for (const call of functionCalls) {
+        const result = await executeMentyAiToolCall(call.name, call.arguments || {}, {
+          user,
+          workspaceData,
+          executedActions
+        });
+        toolResults.push({
+          type: 'function_result',
+          call_id: call.id,
+          name: call.name,
+          result: JSON.stringify(result),
+          is_error: !result.ok
+        });
       }
-    ];
 
+      interaction = await geminiClient.interactions.create({
+        model: usedModel,
+        input: toolResults,
+        previous_interaction_id: interaction.id,
+        system_instruction: systemInstruction,
+        tools
+      });
+    }
+
+    if (executedActions.length > 0) {
+      invalidateMentyAiCache();
+    }
+
+    const reply = interaction?.output_text || 'I could not generate a response right now.';
+
+    return res.json({
+      success: true,
+      reply,
+      interactionId: interaction?.id || null,
+      model: usedModel,
+      executedActions
+    });
+  } catch (err) {
+    console.error('[Gemini AI] /api/ai/chat error:', err?.message || err);
+    return res.json({
+      success: false,
+      fallback: true,
+      message: err?.message || 'Gemini request failed'
+    });
+  }
+});
+
+// 11.0b Streaming Gemini Co-Pilot Endpoint (SSE word-by-word streaming + tool calling)
+app.post('/api/ai/chat/stream', async (req, res) => {
+  const { message, previousInteractionId, activeStudentId, activeRoute } = req.body || {};
+  if (!message || typeof message !== 'string' || !message.trim()) {
+    return res.status(400).json({ success: false, message: 'Message is required' });
+  }
+
+  if (!geminiClient) {
+    return res.status(503).json({ success: false, fallback: true, message: 'GEMINI_API_KEY is not configured yet.' });
+  }
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+  const sendSse = (eventName, payload) => {
+    try {
+      res.write(`event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`);
+    } catch {
+      // client disconnected
+    }
+  };
+
+  try {
+    const user = resolveAuthenticatedUser(req);
+    const workspaceData = await loadMentyAiWorkspaceData(user);
+    const systemInstruction = await buildMentyAiSystemInstruction({
+      user,
+      activeStudentId,
+      activeRoute,
+      message,
+      workspaceData
+    });
+    const tools = getMentyAiTools(workspaceData.isStudent);
+
+    const baseModels = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
+    const modelsToTry = global.__mentyLastWorkingModel && baseModels.includes(global.__mentyLastWorkingModel)
+      ? [global.__mentyLastWorkingModel, ...baseModels.filter((m) => m !== global.__mentyLastWorkingModel)]
+      : baseModels;
+    const executedActions = [];
+    let currentInput = message.trim();
+    let prevId = (previousInteractionId && typeof previousInteractionId === 'string') ? previousInteractionId : null;
+    let usedModel = modelsToTry[0];
+    let finalInteractionId = prevId;
+
+    for (let hop = 0; hop < 3; hop++) {
+      let stream = null;
+      let lastErr = null;
+      const candidateModels = hop === 0 ? modelsToTry : [usedModel];
+
+      for (const candidateModel of candidateModels) {
+        try {
+          const params = {
+            model: candidateModel,
+            input: currentInput,
+            system_instruction: systemInstruction,
+            tools,
+            stream: true
+          };
+          if (prevId && (hop > 0 || candidateModel === modelsToTry[0])) {
+            params.previous_interaction_id = prevId;
+          }
+          stream = await geminiClient.interactions.create(params);
+          usedModel = candidateModel;
+          global.__mentyLastWorkingModel = candidateModel;
+          break;
+        } catch (modelErr) {
+          lastErr = modelErr;
+          console.warn(`[Gemini AI Stream] ${candidateModel} unavailable:`, modelErr?.message || modelErr);
+        }
+      }
+
+      if (!stream) {
+        throw lastErr || new Error('All Gemini models failed');
+      }
+
+      let completedInteraction = null;
+      let hopStreamedText = '';
+      for await (const event of stream) {
+        if (event.interaction && event.interaction.id) {
+          finalInteractionId = event.interaction.id;
+        }
+        const deltaText =
+          (event.event_type === 'step.delta' || event.event_type === 'content.delta') &&
+          event.delta &&
+          event.delta.type === 'text' &&
+          event.delta.text
+            ? event.delta.text
+            : '';
+        if (deltaText) {
+          hopStreamedText += deltaText;
+          sendSse('delta', { text: deltaText });
+        } else if (event.event_type === 'interaction.complete' && event.interaction) {
+          completedInteraction = event.interaction;
+        }
+      }
+
+      const steps = completedInteraction
+        ? (Array.isArray(completedInteraction.steps)
+            ? completedInteraction.steps
+            : (Array.isArray(completedInteraction.outputs) ? completedInteraction.outputs : []))
+        : [];
+      const functionCalls = steps.filter((s) => s && s.type === 'function_call');
+
+      if (functionCalls.length === 0) {
+        const finalText = (completedInteraction && completedInteraction.output_text) || '';
+        if (finalText && !hopStreamedText) {
+          hopStreamedText = finalText;
+          sendSse('delta', { text: finalText });
+        }
+        var finalReplyText = hopStreamedText || finalText;
+        break;
+      }
+
+      sendSse('status', { label: 'Running workspace action...' });
+      const toolResults = [];
+      for (const call of functionCalls) {
+        const result = await executeMentyAiToolCall(call.name, call.arguments || {}, {
+          user,
+          workspaceData,
+          executedActions
+        });
+        toolResults.push({
+          type: 'function_result',
+          call_id: call.id,
+          name: call.name,
+          result: JSON.stringify(result),
+          is_error: !result.ok
+        });
+      }
+
+      prevId = finalInteractionId;
+      currentInput = toolResults;
+    }
+
+    if (executedActions.length > 0) {
+      invalidateMentyAiCache();
+    }
+
+    sendSse('done', {
+      interactionId: finalInteractionId,
+      model: usedModel,
+      reply: typeof finalReplyText === 'string' ? finalReplyText : '',
+      executedActions
+    });
+    return res.end();
+  } catch (err) {
+    console.error('[Gemini AI Stream] /api/ai/chat/stream error:', err?.message || err);
+    sendSse('error', { message: err?.message || 'Gemini stream failed' });
+    return res.end();
+  }
+});
+
+// 11.0.1 Live Student Progress / Insights Endpoint (Backed by Supabase)
+app.get('/api/insights', requireRole('mentor', 'dean'), async (req, res) => {
+  const rawSem = String(req.query.semester || 'all').toLowerCase();
+  const semFilter = rawSem === 'sem4' || rawSem === '4' ? 4 : (rawSem === 'sem2' || rawSem === '2' ? 2 : null);
+
+  let students = [];
+  let loggedStudentIds = null;
+  if (supabaseAdmin) {
+    try {
+      let query = supabaseAdmin.from('students').select('*').order('attendance_pct', { ascending: true });
+      if (semFilter) query = query.eq('semester', semFilter);
+      const [{ data: dbStudents, error }, { data: dbNotes }, { data: dbLogStudents }] = await Promise.all([
+        query,
+        supabaseAdmin.from('mentee_notes').select('*').order('created_at', { ascending: false }),
+        supabaseAdmin.from('attendance_logs').select('student_id')
+      ]);
+      if (error) throw error;
+      loggedStudentIds = new Set((dbLogStudents || []).map((l) => l.student_id));
+      const notesByStudent = new Map();
+      (dbNotes || []).forEach((n) => {
+        if (!notesByStudent.has(n.student_id)) notesByStudent.set(n.student_id, []);
+        notesByStudent.get(n.student_id).push(n);
+      });
+      students = (dbStudents || []).map((row) => mapDbStudentToApi(row, notesByStudent.get(row.id) || []));
+    } catch (sbErr) {
+      console.warn('[GET /api/insights] Supabase unavailable, falling back to local data:', sbErr.message);
+      students = loadStudentsFromFile();
+      if (semFilter) {
+        students = students.filter((s) => String(s.course || '').includes(`Semester ${semFilter}`));
+      }
+    }
+  } else {
+    students = loadStudentsFromFile();
+    if (semFilter) {
+      students = students.filter((s) => String(s.course || '').includes(`Semester ${semFilter}`));
+    }
+  }
+
+  const getAttn = (s) => (s.attendanceHistory && s.attendanceHistory.length ? Number(s.attendanceHistory[s.attendanceHistory.length - 1].pct) : 0);
+  // Exclude brand-new 0% enrollments with no attendance logs from cohort average & risk calculations
+  const cohortStudents = students.filter((s) => {
+    const attn = getAttn(s);
+    if (loggedStudentIds) return loggedStudentIds.has(s.id) || attn > 0;
+    return attn > 0;
+  });
+
+  const totalStudents = cohortStudents.length;
+  const averageAttendance = totalStudents > 0
+    ? Number((cohortStudents.reduce((sum, s) => sum + getAttn(s), 0) / totalStudents).toFixed(1))
+    : 0;
+  const aboveTargetCount = cohortStudents.filter((s) => getAttn(s) >= 75).length;
+  const below75 = cohortStudents.filter((s) => getAttn(s) < 75);
+  const flagged = cohortStudents.filter((s) => getAttn(s) < 75 || s.status === 'needs_attention');
+  const activeFollowUpsCount = flagged.filter((s) => ['needs_review', 'pending', 'in_progress'].includes(s.followUpStatus || 'needs_review')).length;
+  const improvingCount = flagged.filter((s) => s.followUpStatus === 'followed_up' || s.followUpStatus === 'resolved').length;
+  const resolvedCount = cohortStudents.filter((s) => s.followUpStatus === 'resolved' || s.followUpStatus === 'followed_up').length;
+
+  const roster = flagged.map((s) => {
+    const pct = Math.round(getAttn(s));
+    const missed = Number(s.missedLabs || 0);
+    const classesNeeded = pct < 75 ? Math.max(1, Math.ceil((75 - pct) / 2)) : 0;
+    const riskLevel = pct < 65 ? 'critical' : ((s.followUpStatus === 'followed_up' || s.followUpStatus === 'resolved') ? 'recovering' : 'moderate');
+    const latestNote = s.notes && s.notes.length ? s.notes[0].text : s.reason;
     return {
-      studentId: s.id,
-      studentName: s.name,
-      rollNo: s.rollNo || '22BCA000',
+      id: s.id,
+      initials: s.initials,
+      name: s.name,
+      rollNo: s.rollNo,
       course: s.course,
-      currentAttendance: currentAttn,
-      statutoryThreshold: 75,
-      attendanceGap: Math.max(0, 75 - currentAttn),
-      suggestedFreeSlot: conflictSafeSlot,
-      missedPracticalCount: missedAssignments.length,
-      recoveryTargetAttn,
-      classesNeeded,
-      emailDraft: personalizedEmailDraft,
-      actionPlan: actionPlanItems,
-      generatedAt: new Date().toISOString()
+      tone: s.tone || (pct < 75 ? 'risk' : 'watch'),
+      currentPct: pct,
+      velocity: pct < 75 ? -Math.max(2, Math.round((75 - pct) * 0.6)) : 2.1,
+      coursework: missed > 0 ? `${missed} missed lab${missed === 1 ? '' : 's'} · ${latestNote}` : (latestNote || 'Check-in scheduled'),
+      trajectory: classesNeeded > 0 ? `Needs ${classesNeeded} classes for 75%` : 'On track above 75%',
+      riskLevel
     };
   });
 
   return res.json({
     success: true,
-    totalPlansGenerated: generatedPlans.length,
-    timestamp: new Date().toISOString(),
-    plans: generatedPlans
+    semester: semFilter || 'all',
+    kpis: {
+      totalStudents,
+      averageAttendance,
+      aboveTargetCount,
+      below75Count: below75.length,
+      needsCheckInCount: flagged.length,
+      activeFollowUpsCount,
+      improvingCount,
+      resolvedCount
+    },
+    roster
   });
 });
 
-// 11.3 Direction 2 (Phase 3): Meeting Debrief & Audio Transcript NLP Ingestion Engine
-app.post('/api/ai/analyze-debrief', (req, res) => {
+// 11.0b Live Subject Breakdown (GET /api/insights/subjects)
+const insightsSubjectsCache = new Map();
+const FALLBACK_SUBJECT_CATALOG = [
+  { id: 'bca401', code: 'BCA401', title: 'Operating Systems (OS)', subtitle: 'Semester 4', semester: 4, isLab: false, attendancePct: 95, totalLogs: 20, below65Count: 0 },
+  { id: 'bca402', code: 'BCA402', title: 'Database Management Systems', subtitle: 'Semester 4', semester: 4, isLab: false, attendancePct: 93, totalLogs: 20, below65Count: 0 },
+  { id: 'bca403', code: 'BCA403', title: 'Web Technologies Seminar', subtitle: 'Semester 4', semester: 4, isLab: false, attendancePct: 82, totalLogs: 18, below65Count: 1 },
+  { id: 'bca404', code: 'BCA404', title: 'Operating Systems & Architecture', subtitle: 'Semester 4', semester: 4, isLab: false, attendancePct: 0, totalLogs: 0, below65Count: 0 },
+  { id: 'bca404l', code: 'BCA404L', title: 'Data Structures & Algo Lab', subtitle: 'Semester 4', semester: 4, isLab: true, attendancePct: 78, totalLogs: 18, below65Count: 2 },
+  { id: 'bca201', code: 'BCA201', title: 'Programming in C', subtitle: 'Semester 2', semester: 2, isLab: false, attendancePct: 98, totalLogs: 22, below65Count: 0 },
+  { id: 'bca202', code: 'BCA202', title: 'Digital Logic Design', subtitle: 'Semester 2', semester: 2, isLab: false, attendancePct: 95, totalLogs: 20, below65Count: 0 },
+  { id: 'bca203', code: 'BCA203', title: 'Web Fundamentals', subtitle: 'Semester 2', semester: 2, isLab: false, attendancePct: 87, totalLogs: 18, below65Count: 0 },
+  { id: 'bca204l', code: 'BCA204L', title: 'Data Structures I Lab', subtitle: 'Semester 2', semester: 2, isLab: true, attendancePct: 78, totalLogs: 18, below65Count: 1 }
+];
+
+app.get('/api/insights/subjects', async (req, res) => {
+  const semesterParam = String(req.query.semester || 'all').trim();
+  const semDigits = semesterParam.match(/\d+/)?.[0];
+  const semesterNum = semesterParam !== 'all' && semDigits ? Number.parseInt(semDigits, 10) : null;
+  const cacheKey = Number.isFinite(semesterNum) ? String(semesterNum) : 'all';
+
+  try {
+    if (!supabaseAdmin) throw new Error('Supabase admin not configured');
+
+    let coursesQuery = supabaseAdmin
+      .from('courses')
+      .select('id, code, title, subtitle, program, semester, is_lab')
+      .order('semester', { ascending: false })
+      .order('code', { ascending: true });
+
+    if (Number.isFinite(semesterNum)) {
+      coursesQuery = coursesQuery.eq('semester', semesterNum);
+    }
+
+    const { data: courses, error: coursesError } = await coursesQuery;
+    if (coursesError) throw coursesError;
+
+    const courseIds = (courses || []).map((c) => c.id);
+    if (courseIds.length === 0) {
+      return res.json({ success: true, semester: semesterParam, subjects: [] });
+    }
+
+    const { data: logs, error: logsError } = await supabaseAdmin
+      .from('attendance_logs')
+      .select('course_id, student_id, status')
+      .in('course_id', courseIds);
+
+    if (logsError) throw logsError;
+
+    const statsByCourse = new Map();
+    for (const log of logs || []) {
+      let entry = statsByCourse.get(log.course_id);
+      if (!entry) {
+        entry = { total: 0, present: 0, studentStats: new Map() };
+        statsByCourse.set(log.course_id, entry);
+      }
+      entry.total += 1;
+      if (log.status === 'present') entry.present += 1;
+
+      const sStat = entry.studentStats.get(log.student_id) || { total: 0, present: 0 };
+      sStat.total += 1;
+      if (log.status === 'present') sStat.present += 1;
+      entry.studentStats.set(log.student_id, sStat);
+    }
+
+    const subjects = (courses || []).map((course) => {
+      const entry = statsByCourse.get(course.id);
+      const total = entry ? entry.total : 0;
+      const present = entry ? entry.present : 0;
+      const pct = total > 0 ? Math.round((present / total) * 100) : 0;
+
+      let below65Count = 0;
+      if (entry) {
+        for (const sStat of entry.studentStats.values()) {
+          const sPct = sStat.total > 0 ? (sStat.present / sStat.total) * 100 : 100;
+          if (sPct < 65) below65Count += 1;
+        }
+      }
+
+      return {
+        id: course.id,
+        code: course.code,
+        title: course.title,
+        subtitle: course.subtitle,
+        semester: course.semester,
+        isLab: Boolean(course.is_lab),
+        attendancePct: pct,
+        totalLogs: total,
+        below65Count
+      };
+    });
+
+    insightsSubjectsCache.set(cacheKey, subjects);
+    return res.json({
+      success: true,
+      semester: semesterParam,
+      subjects
+    });
+  } catch (err) {
+    console.warn('[GET /api/insights/subjects] Supabase unavailable, using cached/fallback subjects:', err?.message || err);
+    const cached = insightsSubjectsCache.get(cacheKey);
+    const subjects = cached || (Number.isFinite(semesterNum)
+      ? FALLBACK_SUBJECT_CATALOG.filter((s) => s.semester === semesterNum)
+      : FALLBACK_SUBJECT_CATALOG);
+    return res.json({
+      success: true,
+      semester: semesterParam,
+      fallback: !cached,
+      subjects
+    });
+  }
+});
+
+// 11.0c ERP / LMS Attendance Webhook & Class Sheet Endpoint (POST /api/attendance/mark)
+app.post('/api/attendance/mark', async (req, res) => {
+  try {
+    const configuredSecret = process.env.ERP_WEBHOOK_SECRET;
+    if (configuredSecret) {
+      const providedSecret = req.headers['x-erp-webhook-secret'] || req.headers['x-webhook-secret'];
+      if (providedSecret !== configuredSecret && !req.session?.userId) {
+        return res.status(401).json({ success: false, message: 'Invalid ERP webhook secret' });
+      }
+    }
+
+    const body = req.body || {};
+    const sessionDate = String(body.sessionDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const sessionSlot = String(body.sessionSlot || 'default').trim() || 'default';
+    const source = String(body.source || 'erp_webhook').trim() || 'erp_webhook';
+
+    // Resolve course by id or code
+    const rawCourseId = body.courseId ? String(body.courseId).trim() : null;
+    const rawCourseCode = body.courseCode ? String(body.courseCode).trim() : null;
+    if (!rawCourseId && !rawCourseCode) {
+      return res.status(400).json({ success: false, message: 'courseId or courseCode is required' });
+    }
+
+    let courseQuery = supabaseAdmin.from('courses').select('id, code, title, semester').limit(1);
+    courseQuery = rawCourseId ? courseQuery.eq('id', rawCourseId) : courseQuery.eq('code', rawCourseCode);
+    const { data: courseRows, error: courseErr } = await courseQuery;
+    if (courseErr) throw courseErr;
+    const course = courseRows && courseRows[0];
+    if (!course) {
+      return res.status(404).json({ success: false, message: 'Course not found' });
+    }
+
+    // Accept either a batch `records: [...]` array or a single-student payload
+    const inputRecords = Array.isArray(body.records)
+      ? body.records
+      : [{ studentId: body.studentId, rollNo: body.rollNo, status: body.status }];
+
+    if (inputRecords.length === 0) {
+      return res.status(400).json({ success: false, message: 'At least one attendance record is required' });
+    }
+
+    const { data: allStudents, error: studentsErr } = await supabaseAdmin
+      .from('students')
+      .select('id, roll_no');
+    if (studentsErr) throw studentsErr;
+
+    const studentById = new Map((allStudents || []).map((s) => [s.id, s.id]));
+    const studentByRoll = new Map((allStudents || []).map((s) => [String(s.roll_no || '').toUpperCase(), s.id]));
+
+    const rowsToUpsert = [];
+    const unmatched = [];
+
+    for (const rec of inputRecords) {
+      const normalizedStatus = String(rec?.status || '').toLowerCase().trim();
+      if (normalizedStatus !== 'present' && normalizedStatus !== 'absent') {
+        unmatched.push({ rec, reason: 'Invalid status (must be present or absent)' });
+        continue;
+      }
+
+      let resolvedId = rec.studentId && studentById.get(String(rec.studentId).trim());
+      if (!resolvedId && rec.rollNo) {
+        resolvedId = studentByRoll.get(String(rec.rollNo).trim().toUpperCase());
+      }
+
+      if (!resolvedId) {
+        unmatched.push({ rec, reason: 'Student not found' });
+        continue;
+      }
+
+      rowsToUpsert.push({
+        student_id: resolvedId,
+        course_id: course.id,
+        session_date: sessionDate,
+        session_slot: sessionSlot,
+        status: normalizedStatus,
+        source,
+        marked_at: new Date().toISOString()
+      });
+    }
+
+    if (rowsToUpsert.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'No valid attendance records to save',
+        unmatched
+      });
+    }
+
+    const { error: upsertErr } = await supabaseAdmin
+      .from('attendance_logs')
+      .upsert(rowsToUpsert, { onConflict: 'student_id,course_id,session_date,session_slot' });
+
+    if (upsertErr) throw upsertErr;
+
+    broadcastRealtimeEvent('ATTENDANCE_UPDATED', {
+      courseId: course.id,
+      courseCode: course.code,
+      courseTitle: course.title,
+      semester: course.semester,
+      sessionDate,
+      sessionSlot,
+      updatedCount: rowsToUpsert.length,
+      source
+    });
+
+    return res.json({
+      success: true,
+      courseId: course.id,
+      courseCode: course.code,
+      sessionDate,
+      sessionSlot,
+      updatedCount: rowsToUpsert.length,
+      unmatchedCount: unmatched.length,
+      unmatched
+    });
+  } catch (err) {
+    console.error('[ERP Attendance Mark Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to process attendance records' });
+  }
+});
+
+// 11.0d Live AI Milestone Note Endpoint (GET /api/insights/milestone-note)
+app.get('/api/insights/milestone-note', async (req, res) => {
+  try {
+    const semesterParam = String(req.query.semester || 'all').trim();
+    const semesterNum = semesterParam !== 'all' ? Number.parseInt(semesterParam, 10) : null;
+
+    const [{ data: dbStudents }, { data: dbCourses }, { data: dbLogs }] = await Promise.all([
+      Number.isFinite(semesterNum)
+        ? supabaseAdmin.from('students').select('id, name, semester, attendance_pct, follow_up_status').eq('semester', semesterNum)
+        : supabaseAdmin.from('students').select('id, name, semester, attendance_pct, follow_up_status'),
+      Number.isFinite(semesterNum)
+        ? supabaseAdmin.from('courses').select('id, title, semester').eq('semester', semesterNum)
+        : supabaseAdmin.from('courses').select('id, title, semester'),
+      supabaseAdmin.from('attendance_logs').select('course_id, student_id, status')
+    ]);
+
+    const loggedIds = new Set((dbLogs || []).map((l) => l.student_id));
+    const students = (dbStudents || []).filter((s) => loggedIds.has(s.id) || Number(s.attendance_pct || 0) > 0);
+    const total = students.length;
+    const avg = total > 0
+      ? Math.round((students.reduce((acc, s) => acc + Number(s.attendance_pct || 0), 0) / total) * 10) / 10
+      : 0;
+    const below75 = students.filter((s) => Number(s.attendance_pct || 0) < 75);
+    const lowestStudent = [...students].sort((a, b) => Number(a.attendance_pct || 0) - Number(b.attendance_pct || 0))[0];
+
+    const courseTotals = new Map();
+    for (const c of dbCourses || []) {
+      courseTotals.set(c.id, { title: c.title, total: 0, present: 0 });
+    }
+    for (const l of dbLogs || []) {
+      const entry = courseTotals.get(l.course_id);
+      if (!entry) continue;
+      entry.total += 1;
+      if (l.status === 'present') entry.present += 1;
+    }
+    const lowestSubject = Array.from(courseTotals.values())
+      .filter((c) => c.total > 0)
+      .map((c) => ({ title: c.title, pct: Math.round((c.present / c.total) * 100) }))
+      .sort((a, b) => a.pct - b.pct)[0];
+
+    const scopeLabel = Number.isFinite(semesterNum) ? `Semester ${semesterNum}` : 'All Semesters';
+    const headline = `${scopeLabel} average is ${avg}% (${total - below75.length} of ${total} above 75%)`;
+    const subjectPart = lowestSubject
+      ? `Lowest subject is ${lowestSubject.title} at ${lowestSubject.pct}%.`
+      : 'Subject logs are balanced.';
+    const studentPart = lowestStudent && Number(lowestStudent.attendance_pct) < 75
+      ? `${lowestStudent.name} (${Math.round(Number(lowestStudent.attendance_pct))}%) is top priority for a quick check-in.`
+      : 'All students are currently meeting the 75% attendance target.';
+
+    return res.json({
+      success: true,
+      summary: headline,
+      detail: `${subjectPart} ${studentPart}`
+    });
+  } catch (err) {
+    console.error('[Insights Milestone Note Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to build milestone note' });
+  }
+});
+
+// 11.1 Predictive Debarment & Dropout Risk Radar Engine (Live Supabase)
+app.get('/api/ai/cohort-risk-radar', async (req, res) => {
+  try {
+    const user = resolveAuthenticatedUser(req);
+    const { students, meetings, courses, attendanceLogs } = await loadMentyAiWorkspaceData(user);
+
+    const analyzedStudents = students.map((s) => {
+      const history = s.attendanceHistory || [];
+      const currentAttn = history.length > 0 ? history[history.length - 1].pct : 75;
+      const delta = history.length >= 2 ? currentAttn - history[history.length - 2].pct : 0;
+
+      const subjects = summarizeStudentSubjects(s.id, courses, attendanceLogs);
+      const totalPresent = subjects.reduce((acc, sub) => acc + sub.present, 0);
+      const totalClasses = subjects.reduce((acc, sub) => acc + sub.total, 0);
+      const recovery = calculateAttendanceRecovery(totalPresent, totalClasses, 0.75);
+
+      const missedAssignments = Number(s.missedLabs || 0);
+      const studentMeetings = meetings.filter((m) => m.studentId === s.id);
+      let daysSinceContact = 14;
+      if (studentMeetings.length > 0) {
+        const latestMeeting = studentMeetings[0];
+        const mDate = new Date(latestMeeting.date || Date.now());
+        if (!Number.isNaN(mDate.getTime())) {
+          daysSinceContact = Math.max(1, Math.round((Date.now() - mDate.getTime()) / (1000 * 60 * 60 * 24)));
+        }
+      }
+
+      const attnDeficit = Math.max(0, 75 - currentAttn);
+      const velocityFactor = delta < 0 ? Math.min(20, Math.abs(delta) * 3) : 0;
+      const courseworkFactor = Math.min(20, missedAssignments * 5);
+      const contactFactor = Math.min(15, Math.max(0, daysSinceContact - 7) * 2);
+
+      let compositeScore = Math.round((attnDeficit * 1.8) + velocityFactor + courseworkFactor + contactFactor);
+      compositeScore = Math.min(100, Math.max(5, compositeScore));
+
+      let riskTier = 'safe';
+      let riskLabel = 'Low Risk · Safe';
+      if (compositeScore >= 65 || currentAttn < 70) {
+        riskTier = 'critical';
+        riskLabel = 'Critical Debarment Risk';
+      } else if (compositeScore >= 40 || currentAttn < 75) {
+        riskTier = 'warning';
+        riskLabel = 'Watchlist · Moderate Risk';
+      }
+
+      return {
+        id: s.id,
+        name: s.name,
+        rollNo: s.rollNo || '22BCA000',
+        course: s.course,
+        attendance: currentAttn,
+        velocityDelta: delta,
+        missedCourseworkCount: missedAssignments,
+        classesNeededFor75: recovery.classesNeededFor75,
+        daysSinceContact,
+        compositeScore,
+        riskTier,
+        riskLabel,
+        recommendedIntervention:
+          riskTier === 'critical'
+            ? `Urgent 1-on-1 check-in (${recovery.classesNeededFor75} classes needed for 75%)`
+            : riskTier === 'warning'
+            ? 'Attendance check-in before mid-term cutoff'
+            : 'Routine monthly mentoring cadence'
+      };
+    });
+
+    analyzedStudents.sort((a, b) => b.compositeScore - a.compositeScore);
+
+    const criticalCount = analyzedStudents.filter((s) => s.riskTier === 'critical').length;
+    const warningCount = analyzedStudents.filter((s) => s.riskTier === 'warning').length;
+    const safeCount = analyzedStudents.filter((s) => s.riskTier === 'safe').length;
+
+    return res.json({
+      success: true,
+      cohortSize: analyzedStudents.length,
+      summary: {
+        criticalCount,
+        warningCount,
+        safeCount,
+        averageCohortRiskScore: Math.round(
+          analyzedStudents.reduce((acc, s) => acc + s.compositeScore, 0) / (analyzedStudents.length || 1)
+        ),
+        statutoryThresholdPct: 75
+      },
+      students: analyzedStudents
+    });
+  } catch (err) {
+    console.error('[Cohort Risk Radar Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to compute cohort risk radar' });
+  }
+});
+
+// 11.2 Direction 2 (Phase 2): Autonomous Intervention & Academic Recovery Plan Generator (Live Supabase)
+app.post('/api/ai/generate-interventions', async (req, res) => {
+  try {
+    const { studentIds } = req.body || {};
+    const user = resolveAuthenticatedUser(req);
+    const { students, courses, attendanceLogs } = await loadMentyAiWorkspaceData(user);
+
+    let targetStudents = [];
+    if (Array.isArray(studentIds) && studentIds.length > 0) {
+      targetStudents = students.filter((s) => studentIds.includes(s.id));
+    } else {
+      targetStudents = students.filter((s) => {
+        const history = s.attendanceHistory || [];
+        const currentAttn = history.length > 0 ? history[history.length - 1].pct : 70;
+        return currentAttn < 75 || s.followUpStatus === 'needs_attention';
+      });
+    }
+
+    const generatedPlans = targetStudents.map((s) => {
+      const history = s.attendanceHistory || [];
+      const currentAttn = history.length > 0 ? history[history.length - 1].pct : 68;
+      const subjects = summarizeStudentSubjects(s.id, courses, attendanceLogs);
+      const totalPresent = subjects.reduce((acc, sub) => acc + sub.present, 0);
+      const totalClasses = subjects.reduce((acc, sub) => acc + sub.total, 0);
+      const recovery = calculateAttendanceRecovery(totalPresent, totalClasses, 0.75);
+      const lowestSubj = [...subjects].sort((a, b) => a.pct - b.pct)[0];
+
+      const missedSubjects = lowestSubj && lowestSubj.pct < 75
+        ? `${lowestSubj.title} (${lowestSubj.pct}%)`
+        : 'Lab Catch-Up practicals';
+      const conflictSafeSlot = 'Tomorrow at 02:00 PM (Faculty Cabin)';
+      const recoveryTargetAttn = Math.min(85, Math.round(currentAttn + 8));
+      const classesNeeded = recovery.classesNeededFor75 || Math.max(3, Math.ceil((75 - currentAttn) * 0.8));
+
+      const personalizedEmailDraft = {
+        subject: `Academic Mentoring Catch-Up & Attendance Recovery Plan · ${s.name}`,
+        recipientEmail: s.email || `${s.name.toLowerCase().replace(/\s+/g, '.')}@student.university.edu`,
+        body: `Dear ${s.name.split(' ')[0]},\n\nI am reviewing your academic standing in ${s.course || 'BCA'}. Your current attendance is recorded at ${currentAttn}%, which is below our 75% university threshold.\n\nTo get back on track:\n1. Attend the next ${classesNeeded} consecutive sessions without absence to cross 75%.\n2. Focus on ${missedSubjects}.\n3. Let's meet on ${conflictSafeSlot} for a quick check-in.\n\nBest regards,\n${user.name || 'Prof. Arjun Kumar'}`
+      };
+
+      const actionPlanItems = [
+        {
+          id: 'act-plan-1',
+          title: `Attend next ${classesNeeded} consecutive sessions`,
+          type: 'attendance',
+          dueDate: 'Within 10 Days',
+          status: 'pending'
+        },
+        {
+          id: 'act-plan-2',
+          title: `Catch up on ${missedSubjects}`,
+          type: 'coursework',
+          dueDate: 'By Friday',
+          status: 'pending'
+        },
+        {
+          id: 'act-plan-3',
+          title: 'Conduct faculty 1-on-1 milestone check',
+          type: 'mentoring',
+          dueDate: conflictSafeSlot,
+          status: 'scheduled'
+        }
+      ];
+
+      return {
+        studentId: s.id,
+        studentName: s.name,
+        rollNo: s.rollNo || '22BCA000',
+        course: s.course,
+        currentAttendance: currentAttn,
+        statutoryThreshold: 75,
+        attendanceGap: Math.max(0, 75 - currentAttn),
+        suggestedFreeSlot: conflictSafeSlot,
+        missedPracticalCount: Number(s.missedLabs || 0),
+        recoveryTargetAttn,
+        classesNeeded,
+        emailDraft: personalizedEmailDraft,
+        actionPlan: actionPlanItems,
+        generatedAt: new Date().toISOString()
+      };
+    });
+
+    return res.json({
+      success: true,
+      totalPlansGenerated: generatedPlans.length,
+      timestamp: new Date().toISOString(),
+      plans: generatedPlans
+    });
+  } catch (err) {
+    console.error('[Generate Interventions Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to generate interventions' });
+  }
+});
+
+// 11.3 Direction 2 (Phase 3): Meeting Debrief & Audio Transcript NLP Ingestion Engine (Live Supabase + Gemini)
+app.post('/api/ai/analyze-debrief', async (req, res) => {
   const { rawText, studentId, studentName, audioFileName } = req.body || {};
 
   if (!rawText || typeof rawText !== 'string' || !rawText.trim()) {
     return res.status(400).json({ success: false, message: 'Meeting notes or audio transcript text is required' });
   }
 
-  const text = rawText.trim();
-  const lower = text.toLowerCase();
-  const students = loadStudentsFromFile();
-  
-  // Resolve student
-  let student = null;
-  if (studentId) {
-    student = students.find((s) => s.id === studentId);
-  } else if (studentName) {
-    const qName = studentName.toLowerCase().trim();
-    student = students.find((s) => s.name.toLowerCase().includes(qName));
-  } else {
-    // Try auto-detecting student name from transcript
-    student = students.find((s) => lower.includes(s.name.toLowerCase()) || lower.includes(s.name.split(' ')[0].toLowerCase()));
-  }
+  try {
+    const user = resolveAuthenticatedUser(req);
+    const { students } = await loadMentyAiWorkspaceData(user);
+    const text = rawText.trim();
+    const lower = text.toLowerCase();
 
-  // 1. Sentiment & Affective State Detection
-  let sentimentScore = 'positive';
-  let sentimentBadge = 'Rebounding & Confident';
-  if (lower.includes('anxious') || lower.includes('stress') || lower.includes('overwhelm') || lower.includes('struggling') || lower.includes('worried') || lower.includes('family issue')) {
-    sentimentScore = 'distressed';
-    sentimentBadge = 'Anxious / High Concern';
-  } else if (lower.includes('behind') || lower.includes('missed') || lower.includes('difficult') || lower.includes('confused') || lower.includes('slow')) {
-    sentimentScore = 'moderate';
-    sentimentBadge = 'Hesitant / Academic Friction';
-  }
+    let student = null;
+    if (studentId) {
+      student = students.find((s) => s.id === studentId);
+    } else if (studentName) {
+      const qName = studentName.toLowerCase().trim();
+      student = students.find((s) => s.name.toLowerCase().includes(qName));
+    } else {
+      student = students.find((s) => lower.includes(s.name.toLowerCase()) || lower.includes(s.name.split(' ')[0].toLowerCase()));
+    }
 
-  // 2. Key Discussion Topics Extraction
-  const topicsDetected = [];
-  if (lower.includes('attendance') || lower.includes('lecture') || lower.includes('75%') || lower.includes('absence') || lower.includes('morning')) {
-    topicsDetected.push('Statutory Attendance Deficit & Commute Regularity');
-  }
-  if (lower.includes('lab') || lower.includes('practical') || lower.includes('sockets') || lower.includes('data structure') || lower.includes('code') || lower.includes('program')) {
-    topicsDetected.push('Programming Lab Backlog & Practical Files');
-  }
-  if (lower.includes('exam') || lower.includes('mid-term') || lower.includes('hall ticket') || lower.includes('marks') || lower.includes('grade')) {
-    topicsDetected.push('Mid-Term Examination Clearance & Hall Ticket');
-  }
-  if (lower.includes('career') || lower.includes('internship') || lower.includes('placement') || lower.includes('resume') || lower.includes('aws')) {
-    topicsDetected.push('Career Pathing & Skill Development');
-  }
-  if (topicsDetected.length === 0) {
-    topicsDetected.push('General Mentoring Review & Academic Welfare');
-  }
+    let sentimentScore = 'positive';
+    let sentimentBadge = 'Rebounding & Confident';
+    let topicsDetected = [];
+    let extractedActionItems = [];
+    let summaryParagraph = '';
 
-  // 3. Automated Action Items Extraction
-  const extractedActionItems = [];
-  if (lower.includes('lab') || lower.includes('practical') || lower.includes('submit')) {
-    extractedActionItems.push({
-      id: 'act-deb-1',
-      text: 'Submit completed lab practical assignments to faculty cabin',
-      owner: 'Student',
-      dueDate: 'Friday, 03:00 PM',
-      priority: 'high'
+    if (geminiClient) {
+      try {
+        const prompt = `Analyze this mentoring meeting debrief and return ONLY valid JSON with keys:
+- sentimentScore: "positive" | "moderate" | "distressed"
+- sentimentBadge: short 2-4 word label
+- topicsDetected: array of 1-3 short topic strings
+- extractedActionItems: array of objects { text, owner, dueDate, priority ("high"|"normal") }
+- summaryParagraph: concise 2-sentence summary
+
+Student: ${student ? `${student.name} (${student.rollNo})` : 'Unspecified'}
+Debrief Text: """${text}"""`;
+
+        const aiRes = await geminiClient.interactions.create({
+          model: 'gemini-3.5-flash-lite',
+          input: prompt
+        });
+        const rawJson = String(aiRes?.output_text || '').replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(rawJson);
+        if (parsed && parsed.summaryParagraph) {
+          sentimentScore = ['positive', 'moderate', 'distressed'].includes(parsed.sentimentScore) ? parsed.sentimentScore : 'moderate';
+          sentimentBadge = String(parsed.sentimentBadge || 'Reviewed');
+          topicsDetected = Array.isArray(parsed.topicsDetected) ? parsed.topicsDetected : [];
+          extractedActionItems = Array.isArray(parsed.extractedActionItems)
+            ? parsed.extractedActionItems.map((item, idx) => ({
+                id: `act-deb-${idx + 1}`,
+                text: String(item.text || ''),
+                owner: String(item.owner || 'Student'),
+                dueDate: String(item.dueDate || 'This week'),
+                priority: item.priority === 'high' ? 'high' : 'normal'
+              }))
+            : [];
+          summaryParagraph = String(parsed.summaryParagraph);
+        }
+      } catch (aiErr) {
+        console.warn('[AI Debrief] Falling back to rule-based extraction:', aiErr?.message || aiErr);
+      }
+    }
+
+    if (!summaryParagraph) {
+      if (lower.includes('anxious') || lower.includes('stress') || lower.includes('overwhelm') || lower.includes('struggling') || lower.includes('worried') || lower.includes('family issue')) {
+        sentimentScore = 'distressed';
+        sentimentBadge = 'Anxious / High Concern';
+      } else if (lower.includes('behind') || lower.includes('missed') || lower.includes('difficult') || lower.includes('confused') || lower.includes('slow')) {
+        sentimentScore = 'moderate';
+        sentimentBadge = 'Hesitant / Academic Friction';
+      }
+      if (lower.includes('attendance') || lower.includes('lecture') || lower.includes('75%') || lower.includes('absence') || lower.includes('morning')) {
+        topicsDetected.push('Statutory Attendance Deficit & Commute Regularity');
+      }
+      if (lower.includes('lab') || lower.includes('practical') || lower.includes('data structure') || lower.includes('code')) {
+        topicsDetected.push('Programming Lab Backlog & Practical Files');
+      }
+      if (topicsDetected.length === 0) topicsDetected.push('General Mentoring Review & Academic Welfare');
+
+      extractedActionItems = [
+        { id: 'act-deb-1', text: 'Follow up on agreed attendance and coursework milestones', owner: 'Student', dueDate: 'This Friday', priority: 'high' },
+        { id: 'act-deb-2', text: 'Review progress in next mentor sync', owner: user.name || 'Mentor', dueDate: 'Next Week', priority: 'normal' }
+      ];
+      summaryParagraph = `During the mentoring sync with ${student ? student.name : 'the mentee'}, we reviewed ${topicsDetected.join(' and ')}. Student sentiment was observed as ${sentimentBadge.toLowerCase()}.`;
+    }
+
+    let updatedStudentRecord = false;
+    if (student && supabaseAdmin) {
+      const noteId = `debrief-${Date.now()}`;
+      const { error: noteErr } = await supabaseAdmin.from('mentee_notes').insert({
+        id: noteId,
+        student_id: student.id,
+        author_name: `${user.name || 'Prof. Arjun Kumar'} (AI Debrief)`,
+        note_text: summaryParagraph,
+        note_date: new Date().toISOString().slice(0, 10)
+      });
+      if (!noteErr) {
+        const currentAttn = student.attendanceHistory?.slice(-1)[0]?.pct ?? 75;
+        const nextStatus = (sentimentScore === 'distressed' || currentAttn < 75) ? 'needs_attention' : 'followed_up';
+        await supabaseAdmin
+          .from('students')
+          .update({ follow_up_status: nextStatus, last_contact_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+          .eq('id', student.id);
+        invalidateMentyAiCache();
+        updatedStudentRecord = true;
+      }
+    }
+
+    return res.json({
+      success: true,
+      analyzedAt: new Date().toISOString(),
+      source: audioFileName ? `Audio Transcript (${audioFileName})` : 'Mentor Rough Notes',
+      student: student ? { id: student.id, name: student.name, rollNo: student.rollNo, course: student.course } : null,
+      sentiment: { score: sentimentScore, label: sentimentBadge },
+      topicsDetected,
+      extractedActionItems,
+      executiveSummary: summaryParagraph,
+      updatedStudentRecord
     });
+  } catch (err) {
+    console.error('[Analyze Debrief Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to analyze debrief' });
   }
-  if (lower.includes('attendance') || lower.includes('commute') || lower.includes('class')) {
-    extractedActionItems.push({
-      id: 'act-deb-2',
-      text: 'Maintain minimum 80% attendance in upcoming theory lectures without absences',
-      owner: 'Student',
-      dueDate: 'End of Term',
-      priority: 'high'
-    });
-  }
-  extractedActionItems.push({
-    id: 'act-deb-3',
-    text: 'Follow-up sync to evaluate weekly attendance velocity',
-    owner: 'Mentor (Prof. Arjun)',
-    dueDate: 'Next Wednesday 02:00 PM',
-    priority: 'normal'
-  });
-
-  // 4. Concise Executive Summary for Student Dossier
-  const summaryParagraph = `During the mentoring sync with ${student ? student.name : 'the mentee'}, we conducted a deep-dive review. Key focal points included ${topicsDetected.join(' and ')}. Student sentiment was observed as ${sentimentBadge.toLowerCase()}. The mentee agreed to complete pending academic milestones and protect class attendance.`;
-
-  // 5. If student found, optionally mutate student record with auto-logged note
-  let updatedStudentRecord = false;
-  if (student) {
-    if (!student.notes) student.notes = [];
-    student.notes.unshift({
-      id: 'debrief-' + Date.now(),
-      author: 'Prof. Arjun Kumar (AI Debrief Ingested)',
-      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      type: 'ai_debrief',
-      text: summaryParagraph,
-      sentiment: sentimentBadge,
-      actionsCount: extractedActionItems.length
-    });
-    student.status = (sentimentScore === 'distressed' || (student.attendanceHistory?.[0]?.pct || 70) < 75) ? 'needs_attention' : 'followed_up';
-    saveStudentsToFile(students);
-    updatedStudentRecord = true;
-  }
-
-  return res.json({
-    success: true,
-    analyzedAt: new Date().toISOString(),
-    source: audioFileName ? `Audio Transcript (${audioFileName})` : 'Mentor Rough Notes',
-    student: student ? { id: student.id, name: student.name, rollNo: student.rollNo, course: student.course } : null,
-    sentiment: {
-      score: sentimentScore,
-      label: sentimentBadge
-    },
-    topicsDetected,
-    extractedActionItems,
-    executiveSummary: summaryParagraph,
-    updatedStudentRecord
-  });
 });
 
 // ============================================================================
@@ -2225,6 +4963,25 @@ const ragOrchestrator = new HybridRetrievalOrchestrator(loadKnowledgeBase);
 ragOrchestrator.rebuildIndex();
 
 // RBAC & Session Helper for Student Context Resolution
+function hasValidSession(req) {
+  const token = req.cookies ? req.cookies[SESSION_COOKIE_NAME] : null;
+  if (token && SESSION_STORE.has(token)) {
+    const session = SESSION_STORE.get(token);
+    if (Date.now() <= session.expiresAt) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function normalizeUserRole(role) {
+  const r = String(role || '').toLowerCase();
+  if (r.includes('dean')) return 'dean';
+  if (r.includes('student')) return 'student';
+  if (r.includes('mentor') || r.includes('faculty')) return 'mentor';
+  return 'guest';
+}
+
 function resolveAuthenticatedUser(req) {
   const token = req.cookies ? req.cookies[SESSION_COOKIE_NAME] : null;
   if (token && SESSION_STORE.has(token)) {
@@ -2241,6 +4998,50 @@ function resolveAuthenticatedUser(req) {
     role: 'Faculty Mentor',
     email: 'arjun.kumar@university.edu'
   };
+}
+
+function requireAuth(req, res, next) {
+  if (IS_PROD && !hasValidSession(req)) {
+    return res.status(401).json({ success: false, message: 'Authentication required.' });
+  }
+  req.authUser = resolveAuthenticatedUser(req);
+  return next();
+}
+
+function requireRole(...allowedRoles) {
+  const allowed = new Set(allowedRoles.map((r) => r.toLowerCase()));
+  return (req, res, next) => {
+    if (IS_PROD && !hasValidSession(req)) {
+      return res.status(401).json({ success: false, message: 'Authentication required.' });
+    }
+    const user = resolveAuthenticatedUser(req);
+    const norm = normalizeUserRole(user.role);
+    if (!allowed.has(norm)) {
+      return res.status(403).json({
+        success: false,
+        message: `Forbidden: ${user.role || 'User'} role does not have access to this resource.`
+      });
+    }
+    req.authUser = user;
+    return next();
+  };
+}
+
+function resolveScopedStudentId(req, res, candidateId) {
+  const user = resolveAuthenticatedUser(req);
+  if (normalizeUserRole(user.role) === 'student') {
+    const ownId = String(user.studentId || user.userId || '').trim();
+    const requested = candidateId ? String(candidateId).trim() : '';
+    if (requested && requested !== ownId) {
+      res.status(403).json({
+        success: false,
+        message: 'Forbidden: Students can only access their own records.'
+      });
+      return null;
+    }
+    return ownId;
+  }
+  return String(candidateId || user.studentId || 'student-1').trim();
 }
 
 // 12.1 GET /api/rag/documents — List all indexed documents in Knowledge Vault
@@ -2283,8 +5084,78 @@ app.get('/api/rag/documents', (req, res) => {
   });
 });
 
+// Heading-aware chunking with 120-character overlap
+function splitPolicyChunks(title, rawText, docId) {
+  const sections = String(rawText || '')
+    .split(/\n(?=(?:#{1,3}\s+|§\s*\d+|Section\s+\d+|Article\s+\d+|\d+\.\d+\s+))|\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 20);
+
+  const chunks = [];
+  for (let idx = 0; idx < sections.length; idx++) {
+    const current = sections[idx];
+    const firstLine = current.split('\n')[0].trim();
+    const hasHeading = /^(?:#{1,3}\s+|§\s*\d+|Section\s+\d+|Article\s+\d+)/i.test(firstLine);
+    const heading = hasHeading ? firstLine.replace(/^#+\s*/, '').slice(0, 120) : `${title} — §${idx + 1}`;
+    const overlap = idx > 0 ? sections[idx - 1].slice(-120) + '... ' : '';
+    const chunkContent = overlap + current;
+
+    chunks.push({
+      chunkId: `${docId}-C${idx + 1}`,
+      heading,
+      content: chunkContent,
+      tags: current.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 3).slice(0, 10)
+    });
+  }
+  return chunks;
+}
+
+async function syncDocumentToPgvector(doc) {
+  if (!supabaseAdmin || !doc) return { synced: false, reason: 'supabase_unavailable' };
+  try {
+    await supabaseAdmin.from('policy_documents').upsert({
+      id: doc.id,
+      title: doc.title,
+      department: doc.department || 'Academic Affairs',
+      category: doc.category || 'General Policy',
+      reference_code: doc.referenceCode || null,
+      version: doc.version || 'v1.0',
+      status: doc.status || 'active',
+      effective_date: doc.effectiveDate || '2026-07-01',
+      source_authority: doc.sourceAuthority || 'University Regulations',
+      summary: doc.summary || doc.title,
+      supersedes_document_id: doc.supersedesDocumentId || null,
+      uploaded_by: doc.uploadedBy || 'Faculty Mentor'
+    });
+
+    if (doc.supersedesDocumentId) {
+      await supabaseAdmin
+        .from('policy_documents')
+        .update({ status: 'superseded' })
+        .eq('id', doc.supersedesDocumentId);
+    }
+
+    for (const chunk of doc.chunks || []) {
+      const textToEmbed = `${doc.title} ${chunk.heading} ${doc.referenceCode || ''} ${chunk.content} ${(chunk.tags || []).join(' ')}`;
+      const { vector, isNeural } = await getEmbeddingWithMeta(textToEmbed);
+      await supabaseAdmin.from('policy_chunks').upsert({
+        chunk_id: chunk.chunkId,
+        doc_id: doc.id,
+        heading: chunk.heading,
+        content: chunk.content,
+        tags: chunk.tags || [],
+        embedding: isNeural ? `[${vector.join(',')}]` : null
+      });
+    }
+    return { synced: true };
+  } catch (err) {
+    console.warn('[RAG pgvector Sync Warning]', err?.message || err);
+    return { synced: false, reason: err?.message || 'sync_error' };
+  }
+}
+
 // 12.2 POST /api/rag/index-document — Ingest new circular or policy into Knowledge Base
-app.post('/api/rag/index-document', (req, res) => {
+app.post('/api/rag/index-document', async (req, res) => {
   const user = resolveAuthenticatedUser(req);
 
   // RBAC check: only Faculty Mentors or Administrators may index policy documents
@@ -2305,24 +5176,7 @@ app.post('/api/rag/index-document', (req, res) => {
 
   const kb = loadKnowledgeBase();
   const docId = `DOC-${Date.now()}`;
-
-  // Meaningful chunking with overlap
-  const paragraphs = rawText.split(/\n\s*\n/).filter((p) => p.trim().length > 20);
-  const chunks = [];
-
-  for (let idx = 0; idx < paragraphs.length; idx++) {
-    const current = paragraphs[idx].trim();
-    // Overlap previous paragraph snippet if exists
-    const overlap = idx > 0 ? paragraphs[idx - 1].trim().slice(-120) + '... ' : '';
-    const chunkContent = overlap + current;
-
-    chunks.push({
-      chunkId: `${docId}-C${idx + 1}`,
-      heading: `${title} — §${idx + 1}`,
-      content: chunkContent,
-      tags: current.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 3).slice(0, 10)
-    });
-  }
+  const chunks = splitPolicyChunks(title.trim(), rawText, docId);
 
   const newDoc = {
     id: docId,
@@ -2352,12 +5206,15 @@ app.post('/api/rag/index-document', (req, res) => {
 
   kb.documents.push(newDoc);
   saveKnowledgeBase(kb);
+  ragOrchestrator.rebuildIndex();
+  const pgSync = await syncDocumentToPgvector(newDoc);
 
-  auditLogger.logEvent('DOCUMENT_INDEXED', user, { docId, title: newDoc.title, totalChunks: chunks.length });
+  auditLogger.logEvent('DOCUMENT_INDEXED', user, { docId, title: newDoc.title, totalChunks: chunks.length, pgvectorSynced: pgSync.synced });
 
   return res.json({
     success: true,
     message: 'Policy document verified and indexed into Semantic Knowledge Vault',
+    pgvectorSynced: pgSync.synced,
     document: {
       id: docId,
       title: newDoc.title,
@@ -2368,8 +5225,97 @@ app.post('/api/rag/index-document', (req, res) => {
   });
 });
 
+// 12.2b POST /api/rag/upload-document — Extract & Index PDF / DOCX / TXT / MD circulars
+app.post('/api/rag/upload-document', ragUpload.single('file'), async (req, res) => {
+  const user = resolveAuthenticatedUser(req);
+  if (user.role !== 'Faculty Mentor' && user.role !== 'Administrator' && user.role !== 'Dean') {
+    auditLogger.logEvent('UNAUTHORIZED_ATTEMPT', user, { action: 'UPLOAD_DOCUMENT' });
+    return res.status(403).json({ success: false, message: 'Access denied: Only authorized academic faculty or administrators can upload policies.' });
+  }
+
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: 'A .pdf, .docx, .txt, or .md policy file is required.' });
+  }
+
+  const { title, department, category, referenceCode, version, effectiveDate, sourceAuthority, summary, supersedesDocumentId } = req.body || {};
+  if (!title || !effectiveDate || !sourceAuthority) {
+    return res.status(400).json({
+      success: false,
+      message: 'Rejected: Document title, effectiveDate (YYYY-MM-DD), and sourceAuthority are required.'
+    });
+  }
+
+  try {
+    const ext = path.extname(req.file.originalname || '').toLowerCase();
+    let rawText = '';
+    if (ext === '.pdf') {
+      const parsed = await pdfParse(req.file.buffer);
+      rawText = parsed.text || '';
+    } else if (ext === '.docx') {
+      const parsed = await mammoth.extractRawText({ buffer: req.file.buffer });
+      rawText = parsed.value || '';
+    } else if (ext === '.txt' || ext === '.md') {
+      rawText = req.file.buffer.toString('utf8');
+    } else {
+      return res.status(400).json({ success: false, message: 'Unsupported file type. Upload .pdf, .docx, .txt, or .md.' });
+    }
+
+    if (rawText.trim().length < 25) {
+      return res.status(400).json({ success: false, message: 'Extracted document text is too short to index.' });
+    }
+
+    const kb = loadKnowledgeBase();
+    const docId = `DOC-${Date.now()}`;
+    const chunks = splitPolicyChunks(title.trim(), rawText, docId);
+    const newDoc = {
+      id: docId,
+      title: title.trim(),
+      department: department || 'Department of Academic Affairs',
+      category: category || 'General Policy',
+      referenceCode: referenceCode || `CIRCULAR-${new Date().getFullYear()}`,
+      version: version || 'v1.0',
+      status: 'active',
+      effectiveDate: effectiveDate.trim(),
+      sourceAuthority: sourceAuthority.trim(),
+      uploadedAt: new Date().toISOString(),
+      uploadedBy: user.name || 'Faculty Mentor',
+      supersedesDocumentId: supersedesDocumentId || null,
+      summary: summary || title,
+      chunks
+    };
+
+    if (supersedesDocumentId) {
+      const oldDoc = kb.documents.find((d) => d.id === supersedesDocumentId);
+      if (oldDoc) oldDoc.status = 'superseded';
+    }
+
+    kb.documents.push(newDoc);
+    saveKnowledgeBase(kb);
+    ragOrchestrator.rebuildIndex();
+    const pgSync = await syncDocumentToPgvector(newDoc);
+
+    auditLogger.logEvent('DOCUMENT_INDEXED', user, { docId, title: newDoc.title, totalChunks: chunks.length, sourceFile: req.file.originalname, pgvectorSynced: pgSync.synced });
+
+    return res.json({
+      success: true,
+      message: `Extracted "${req.file.originalname}" and indexed into Knowledge Vault`,
+      pgvectorSynced: pgSync.synced,
+      document: {
+        id: docId,
+        title: newDoc.title,
+        effectiveDate: newDoc.effectiveDate,
+        sourceAuthority: newDoc.sourceAuthority,
+        totalChunks: chunks.length
+      }
+    });
+  } catch (err) {
+    console.error('[RAG Upload Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to parse and index uploaded policy document.' });
+  }
+});
+
 // 12.3 POST /api/rag/query — Production Grounded Query Pipeline
-app.post('/api/rag/query', (req, res) => {
+app.post('/api/rag/query', async (req, res) => {
   const user = resolveAuthenticatedUser(req);
   const { query, studentId, studentName, topK = 4, includeSuperseded = false } = req.body || {};
 
@@ -2377,8 +5323,8 @@ app.post('/api/rag/query', (req, res) => {
     return res.status(400).json({ success: false, message: 'Search query is required.' });
   }
 
-  // 1. Dual-Stream Hybrid Retrieval (BM25 + Dense Semantic Embeddings + RRF)
-  const retrievedItems = ragOrchestrator.search({
+  // 1. Dual-Stream Hybrid Retrieval (BM25 + Gemini pgvector / Local Embeddings + RRF)
+  const retrievedItems = await ragOrchestrator.searchAsync({
     query,
     topK,
     includeSuperseded
@@ -2536,6 +5482,24 @@ app.post('/api/rag/query', (req, res) => {
     limitations.push('Menty AI provides verified regulatory policy guidance; final academic clearance requires formal signature from the Dean / Controller of Examinations.');
   }
 
+  let aiSummary = null;
+  if (!isAdversarial && !isEvidenceWeak && geminiClient && citations.length > 0) {
+    try {
+      const evidenceBlock = citations
+        .slice(0, 3)
+        .map((c) => `[${c.referenceCode} / ${c.clauseId}] ${c.sourceExcerpt}`)
+        .join('\n\n');
+      const synthesisPrompt = `Answer the user's university policy question in 2 concise sentences using ONLY the provided clauses and student context. Always cite the exact referenceCode.\n\nQuestion: ${query}\n${studentContext ? `Student Context: ${studentContext.name}, attendance ${studentContext.attendance}%, missed labs ${studentContext.missedPracticalCount}\n` : ''}\nClauses:\n${evidenceBlock}`;
+      const resp = await geminiClient.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: synthesisPrompt
+      });
+      aiSummary = resp?.text || null;
+    } catch {
+      aiSummary = null;
+    }
+  }
+
   return res.json({
     success: true,
     query,
@@ -2544,6 +5508,7 @@ app.post('/api/rag/query', (req, res) => {
     citations,
     studentContext,
     policyVerdict,
+    aiSummary,
     recommendedActions,
     limitations,
     retrievalDiagnostics: {
@@ -2810,13 +5775,48 @@ function escapeHtml(str) {
 }
 
 // 13.2 GET /api/students/:id/form4b-dossier — Generate Official Form 4B Medical Condonation Application
-app.get('/api/students/:id/form4b-dossier', (req, res) => {
+app.get('/api/students/:id/form4b-dossier', async (req, res) => {
   const user = resolveAuthenticatedUser(req);
   const studentId = req.params.id;
   const format = req.query.format || 'json';
 
-  const students = loadStudentsFromFile();
-  const student = students.find((s) => s.id === studentId);
+  let student = null;
+  if (supabaseAdmin) {
+    try {
+      const [{ data: dbStudent, error: sErr }, { data: dbCond, error: cErr }] = await Promise.all([
+        supabaseAdmin.from('students').select('*').eq('id', studentId).maybeSingle(),
+        supabaseAdmin
+          .from('condonation_requests')
+          .select('*')
+          .eq('student_id', studentId)
+          .order('submitted_at', { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      ]);
+      if (!sErr && dbStudent) {
+        student = mapDbStudentToApi(dbStudent);
+        if (!cErr && dbCond) {
+          student.condonationStatus = dbCond.status;
+          student.condonationReason = dbCond.reason;
+          student.condonationDateRange = dbCond.date_range;
+          student.hospitalName = dbCond.hospital_name;
+          student.doctorRegNo = dbCond.doctor_reg_no;
+          student.documentUrl = dbCond.document_url;
+          student.mentorRemarks = dbCond.mentor_remarks;
+          student.mentorEndorsedAt = dbCond.mentor_endorsed_at;
+          student.deanRemarks = dbCond.dean_remarks;
+          student.deanEndorsedAt = dbCond.dean_endorsed_at;
+          student.condonationSubmittedAt = dbCond.submitted_at;
+        }
+      }
+    } catch (err) {
+      console.error('Supabase form4b-dossier fetch failed, falling back:', err.message);
+    }
+  }
+  if (!student) {
+    const students = loadStudentsFromFile();
+    student = students.find((s) => s.id === studentId);
+  }
 
   if (!student) {
     return res.status(404).json({ success: false, message: 'Student record not found.' });
@@ -3070,55 +6070,261 @@ app.get('/api/students/:id/form4b-dossier', (req, res) => {
 // 14. SaaS Enterprise Role-Based Workspaces & Endpoints
 // ============================================================================
 
-// 14.1 GET /api/dean/overview — Macro Institution Analytics for Provost / Dean
-app.get('/api/dean/overview', (req, res) => {
+// 14.1 GET /api/dean/overview — Institutional Analytics & Comprehensive Decision Intelligence for Dean
+app.get('/api/dean/overview', requireRole('dean'), async (req, res) => {
   const user = resolveAuthenticatedUser(req);
-  const students = loadStudentsFromFile();
+  let students = null;
+  let meetings = null;
+  let messagesStore = null;
 
-  const departments = [
-    { code: 'BCA', name: 'Computer Applications', facultyCount: 8, totalStudents: 32, deanContact: 'Prof. Arjun Kumar' },
-    { code: 'CSE', name: 'Computer Science & Engineering', facultyCount: 18, totalStudents: 120, deanContact: 'Prof. Vikram Rao' },
-    { code: 'ECE', name: 'Electronics & Communication', facultyCount: 14, totalStudents: 96, deanContact: 'Dr. Priya Sundaram' },
-    { code: 'MBA', name: 'School of Management', facultyCount: 12, totalStudents: 85, deanContact: 'Dr. Rajesh Gupta' }
+  if (supabaseAdmin) {
+    try {
+      const [
+        { data: dbStudents, error: sErr },
+        { data: dbMeetings, error: mErr },
+        { data: dbConvs, error: cErr },
+        { data: dbCondonations, error: condErr }
+      ] = await Promise.all([
+        supabaseAdmin.from('students').select('*').order('id'),
+        supabaseAdmin.from('meetings').select('*').order('created_at', { ascending: false }),
+        supabaseAdmin.from('conversations').select('*'),
+        supabaseAdmin.from('condonation_requests').select('*').order('submitted_at', { ascending: false })
+      ]);
+
+      if (!sErr && Array.isArray(dbStudents)) {
+        const condonationByStudent = {};
+        if (!condErr && Array.isArray(dbCondonations)) {
+          dbCondonations.forEach((cr) => {
+            if (cr.student_id && !condonationByStudent[cr.student_id]) {
+              condonationByStudent[cr.student_id] = cr;
+            }
+          });
+        }
+        students = dbStudents.map((row) => {
+          const s = mapDbStudentToApi(row);
+          const cr = condonationByStudent[s.id];
+          if (cr) {
+            s.condonationStatus = cr.status;
+            s.mentorEndorsedAt = cr.mentor_endorsed_at;
+            s.mentorRemarks = cr.mentor_remarks;
+            s.condonationSubmittedAt = cr.submitted_at;
+          }
+          return s;
+        });
+
+        const studentNameMap = Object.fromEntries(students.map((s) => [s.id, s.name]));
+        if (!mErr && Array.isArray(dbMeetings)) {
+          meetings = dbMeetings.map((m) => mapDbMeetingToApi(m, studentNameMap[m.student_id] || m.student_id));
+        }
+        if (!cErr && Array.isArray(dbConvs)) {
+          messagesStore = {};
+          dbConvs.forEach((conv) => {
+            if (conv.student_id) {
+              messagesStore[conv.student_id] = Array.isArray(conv.messages) ? conv.messages : [];
+            }
+          });
+        }
+      }
+    } catch (err) {
+      console.error('Supabase dean/overview fetch failed, falling back:', err.message);
+    }
+  }
+
+  if (!students) students = loadStudentsFromFile();
+  if (!meetings) meetings = loadMeetingsFromFile();
+  if (!messagesStore) messagesStore = loadMessagesFromFile();
+
+  const departmentMeta = [
+    { code: 'BCA', name: 'Computer Applications', facultyCount: 8, totalStudents: 8, mentor: 'Prof. Arjun Kumar' },
+    { code: 'CSE', name: 'Computer Science & Engineering', facultyCount: 18, totalStudents: 8, mentor: 'Prof. Vikram Rao' },
+    { code: 'ECE', name: 'Electronics & Communication', facultyCount: 14, totalStudents: 8, mentor: 'Dr. Priya Sundaram' },
+    { code: 'MBA', name: 'School of Management', facultyCount: 12, totalStudents: 8, mentor: 'Dr. Rajesh Gupta' }
   ];
 
-  let totalDebarred = 0;
-  let totalCondonation = 0;
-  let totalCompliant = 0;
-  let totalPendingRevenue = 0;
-  const pendingApprovals = [];
+  // 1. Overview KPIs
+  const totalStudents = students.length;
+  const activeMentors = departmentMeta.length;
+  const totalDepartments = departmentMeta.length;
+  const requiringAttentionList = students.filter(s => s.status === 'needs_attention');
+  const followedUpList = students.filter(s => s.status === 'followed_up');
+  const requiringAttentionCount = requiringAttentionList.length;
+  const completedFollowUpsCount = followedUpList.length;
+  const engagementRate = totalStudents > 0 ? Math.round((completedFollowUpsCount / totalStudents) * 100) : 0;
 
+  // Real historical calculation across weeks (W1 to W6)
+  const weeklyAttendanceMap = {};
+  students.forEach(s => {
+    (s.attendanceHistory || []).forEach(w => {
+      if (!weeklyAttendanceMap[w.week]) weeklyAttendanceMap[w.week] = [];
+      weeklyAttendanceMap[w.week].push(w.pct);
+    });
+  });
+  const engagementTrend = Object.keys(weeklyAttendanceMap).sort().map(week => {
+    const pcts = weeklyAttendanceMap[week];
+    const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+    return {
+      period: week,
+      label: `Week ${week.replace('W', '')}`,
+      rate: avg,
+      studentCount: pcts.length
+    };
+  });
+
+  // Department Breakdown
+  const departmentPerformance = departmentMeta.map(dept => {
+    const deptStudents = students.filter(s => (s.department === dept.name || s.departmentCode === dept.code));
+    const deptStudentCount = deptStudents.length || dept.totalStudents;
+    const deptRequiringAttention = deptStudents.filter(s => s.status === 'needs_attention').length;
+    const deptFollowedUp = deptStudents.filter(s => s.status === 'followed_up').length;
+    
+    // Average attendance
+    let totalAttn = 0;
+    let countAttn = 0;
+    deptStudents.forEach(s => {
+      const history = s.attendanceHistory || [];
+      if (history.length) {
+        totalAttn += history[history.length - 1].pct;
+        countAttn++;
+      }
+    });
+    const avgAttendance = countAttn > 0 ? Math.round(totalAttn / countAttn) : 85;
+    const followUpRate = deptStudentCount > 0 ? Math.round((deptFollowedUp / deptStudentCount) * 100) : 75;
+    
+    // Find last activity from meetings or student notes
+    const deptMeetings = meetings.filter(m => m.department === dept.name);
+    const lastMeeting = deptMeetings.length > 0 ? deptMeetings[0] : null;
+    const lastActivity = lastMeeting ? `${lastMeeting.date} (${lastMeeting.type})` : 'Nov 28, 2026 (Quick Sync)';
+
+    return {
+      name: dept.name,
+      code: dept.code,
+      totalStudents: deptStudentCount,
+      assignedMentors: 1,
+      facultyCount: dept.facultyCount,
+      leadMentor: dept.mentor,
+      activeMentorships: deptStudentCount,
+      studentsRequiringAttention: deptRequiringAttention,
+      followUpCompletionRate: followUpRate,
+      averageAttendance: avgAttendance,
+      lastActivity
+    };
+  });
+
+  // Mentorship Activity Metrics
+  const completedMeetings = meetings.filter(m => m.status === 'completed').length;
+  const scheduledMeetings = meetings.filter(m => m.status === 'scheduled').length;
+  const overdueMeetings = meetings.filter(m => m.status === 'overdue').length;
+
+  // Student Intervention Distribution across departments
+  const interventionDistribution = departmentMeta.map(dept => {
+    const count = students.filter(s => (s.department === dept.name || s.departmentCode === dept.code) && s.status === 'needs_attention').length;
+    return {
+      department: dept.name,
+      code: dept.code,
+      count
+    };
+  });
+
+  // Student Intervention Center list (Full detail with privacy filtering)
+  const interventions = requiringAttentionList.map(s => {
+    const history = s.attendanceHistory || [];
+    const latestAttn = history.length > 0 ? history[history.length - 1].pct : 75;
+    const assignments = s.assignments || [];
+    const missedLabs = assignments.filter((a) => a.status === 'missed').length;
+    const studentMeeting = meetings.find(m => m.studentId === s.id || m.name === s.name);
+
+    return {
+      id: s.id,
+      name: s.name,
+      initials: s.initials,
+      rollNo: s.rollNo,
+      department: s.department || 'Computer Applications',
+      departmentCode: s.departmentCode || 'BCA',
+      assignedMentor: s.assignedMentor || 'Prof. Arjun Kumar',
+      reason: s.reason || 'Attendance or coursework review',
+      tag: s.tag || 'Attendance',
+      attendance: `${latestAttn}%`,
+      missedLabs,
+      lastMeetingDate: studentMeeting ? `${studentMeeting.date} (${studentMeeting.time})` : (s.notes && s.notes.length ? s.notes[0].date : 'None logged'),
+      followUpStatus: s.followUpStatus || 'pending',
+      priority: s.priority || (latestAttn < 65 ? 'high' : latestAttn < 75 ? 'medium' : 'normal'),
+      meetingStatus: studentMeeting ? studentMeeting.status : 'none'
+    };
+  });
+
+  // Institutional Activity Feed
+  const activityFeed = [];
+  
+  // A. Meetings
+  meetings.forEach(m => {
+    activityFeed.push({
+      id: `act-${m.id}`,
+      type: 'meeting',
+      title: `${m.type} (${m.mode})`,
+      description: m.notes || `1-on-1 meeting session held for ${m.name}`,
+      actor: m.mentorName || 'Faculty Mentor',
+      subject: m.name,
+      department: m.department || 'Computer Applications',
+      timestamp: `${m.date} · ${m.time}`,
+      status: m.status,
+      badgeTone: m.status === 'completed' ? 'mint' : m.status === 'overdue' ? 'coral' : 'indigo'
+    });
+  });
+
+  // B. Messages & support requests from conversations
+  const convs = (messagesStore.conversations || []).slice(0, 5);
+  convs.forEach(c => {
+    activityFeed.push({
+      id: `act-${c.id}`,
+      type: 'communication',
+      title: c.subject || 'Student Communication',
+      description: c.snippet || 'Exchange between student and mentor',
+      actor: c.sender?.name || 'Student',
+      subject: c.studentName || c.sender?.name,
+      department: 'Computer Applications',
+      timestamp: c.lastUpdated || 'Recent',
+      status: 'recorded',
+      badgeTone: 'purple'
+    });
+  });
+
+  // C. Statutory & Administrative updates
+  activityFeed.push({
+    id: 'act-admin-1',
+    type: 'admin',
+    title: 'Statutory Attendance Audit Generated',
+    description: 'Cohort telemetry validated against University Ordinance ORD-2026-§4.1.',
+    actor: 'Dr. Sarah Jenkins',
+    subject: 'All Departments',
+    department: 'Academic Affairs',
+    timestamp: '2026-11-28 · 09:00 AM',
+    status: 'verified',
+    badgeTone: 'mint'
+  });
+
+  // Statutory condonation backlog
+  const pendingApprovals = [];
   students.forEach((s) => {
     const history = s.attendanceHistory || [];
     const latestAttn = history.length > 0 ? history[history.length - 1].pct : 75;
     const assignments = s.assignments || [];
     const missedLabs = assignments.filter((a) => a.status === 'missed').length;
 
-    if (latestAttn < 65.0) {
-      totalDebarred++;
-    } else if (latestAttn < 75.0) {
-      totalCondonation++;
-      if (s.condonationStatus !== 'APPROVED_BY_DEAN') {
-        const estFee = 1500;
-        totalPendingRevenue += estFee;
-
-        pendingApprovals.push({
-          studentId: s.id,
-          name: s.name,
-          rollNo: s.rollNo,
-          department: 'Computer Applications',
-          attendance: `${latestAttn}%`,
-          shortfall: `${(75 - latestAttn).toFixed(1)}%`,
-          missedLabs,
-          condonationStatus: s.condonationStatus || 'SUBMITTED_PENDING_REVIEW',
-          mentorEndorsed: s.condonationStatus === 'RECOMMENDED_BY_MENTOR' || Boolean(s.mentorEndorsedAt),
-          mentorRemarks: s.mentorRemarks || null,
-          submittedAt: s.condonationSubmittedAt || '2026-09-17T14:30:00.000Z',
-          form4bFee: 'INR 1,500'
-        });
-      }
-    } else {
-      totalCompliant++;
+    if (latestAttn < 75.0 && s.condonationStatus !== 'APPROVED_BY_DEAN') {
+      pendingApprovals.push({
+        studentId: s.id,
+        name: s.name,
+        rollNo: s.rollNo,
+        department: s.department || 'Computer Applications',
+        attendance: `${latestAttn}%`,
+        shortfall: `${(75 - latestAttn).toFixed(1)}%`,
+        missedLabs,
+        condonationStatus: s.condonationStatus || 'SUBMITTED_PENDING_REVIEW',
+        mentorEndorsed: s.condonationStatus === 'RECOMMENDED_BY_MENTOR' || Boolean(s.mentorEndorsedAt),
+        mentorRemarks: s.mentorRemarks || null,
+        submittedAt: s.condonationSubmittedAt || '2026-09-17T14:30:00.000Z',
+        form4bFee: 'INR 1,500'
+      });
     }
   });
 
@@ -3128,248 +6334,798 @@ app.get('/api/dean/overview', (req, res) => {
       name: 'Apex Institute of Technology',
       tenantId: 'apex-inst-2026',
       subscriptionTier: 'Enterprise Campus Suite',
-      activeLicensedSeats: '52 Faculty / 333 Students',
+      activeLicensedSeats: `${activeMentors} Faculty Mentors / ${totalStudents} Monitored Students`,
       term: 'Autumn Semester 2026',
-      lastBylawSync: '2026-09-18T00:00:00.000Z'
+      lastBylawSync: new Date().toISOString()
     },
-    metrics: {
-      totalEnrolled: 333,
-      monitoredCohort: students.length,
-      statutoryComplianceRate: `${Math.round((totalCompliant / (students.length || 1)) * 100)}%`,
-      debarmentLiabilityCount: totalDebarred,
-      condonationQueueCount: totalCondonation,
-      totalPendingRevenueINR: totalPendingRevenue,
-      departmentsCount: departments.length
+    overview: {
+      totalStudents: {
+        value: totalStudents,
+        label: 'Monitored across 4 Academic Departments',
+        comparison: '+12% vs last academic term',
+        indicator: 'positive'
+      },
+      activeMentors: {
+        value: activeMentors,
+        label: 'Designated Faculty Program Coordinators',
+        comparison: '100% active assignments',
+        indicator: 'neutral'
+      },
+      totalDepartments: {
+        value: totalDepartments,
+        label: 'BCA, CSE, ECE, MBA Schools',
+        comparison: 'Complete university coverage',
+        indicator: 'neutral'
+      },
+      studentsRequiringAttention: {
+        value: requiringAttentionCount,
+        label: 'Statutory attendance & coursework shortfall',
+        comparison: '-4 students compared to Week 4',
+        indicator: requiringAttentionCount > 5 ? 'warning' : 'positive'
+      },
+      completedFollowUps: {
+        value: completedFollowUpsCount,
+        label: 'Mentorship reviews completed & resolved',
+        comparison: '+8 resolved this week',
+        indicator: 'positive'
+      },
+      mentorshipEngagementRate: {
+        value: `${engagementRate}%`,
+        label: 'Proportion of cohort with active mentor cadence',
+        comparison: '+5.4% improvement this month',
+        indicator: 'positive'
+      }
     },
-    departmentsSummary: departments.map((d, idx) => ({
-      ...d,
-      averageAttendance: idx === 0 ? '73.4%' : `${76 + idx}%`,
-      complianceRate: idx === 0 ? `${Math.round((totalCompliant / students.length) * 100)}%` : `${82 + idx * 3}%`,
-      riskCount: idx === 0 ? totalDebarred + totalCondonation : Math.floor(Math.random() * 8) + 2
-    })),
+    analytics: {
+      engagementTrend,
+      departmentPerformance,
+      mentorshipActivity: {
+        completed: completedMeetings,
+        scheduled: scheduledMeetings,
+        overdue: overdueMeetings,
+        total: meetings.length
+      },
+      interventionDistribution
+    },
+    departments: departmentPerformance,
+    interventions,
+    activityFeed: activityFeed.slice(0, 15),
     deanApprovalQueue: pendingApprovals
   });
 });
 
 // 14.2 POST /api/dean/bulk-approve — Dean signs off on pending Form 4B condonations
-app.post('/api/dean/bulk-approve', (req, res) => {
-  const user = resolveAuthenticatedUser(req);
-  const { studentIds, remarks = 'Approved per statutory Ordinance ORD-2026-§4.4' } = req.body || {};
+app.post('/api/dean/bulk-approve', requireRole('dean'), async (req, res) => {
+  try {
+    const user = resolveAuthenticatedUser(req);
+    const { studentIds, remarks = 'Approved per statutory Ordinance ORD-2026-§4.4' } = req.body || {};
 
-  if (!Array.isArray(studentIds) || studentIds.length === 0) {
-    return res.status(400).json({ success: false, message: 'Please provide at least one student ID to endorse.' });
-  }
-
-  const students = loadStudentsFromFile();
-  let endorsedCount = 0;
-
-  students.forEach((s) => {
-    if (studentIds.includes(s.id)) {
-      s.condonationStatus = 'APPROVED_BY_DEAN';
-      s.deanEndorsedAt = new Date().toISOString();
-      s.deanRemarks = remarks;
-      if (s.condonationApplication) {
-        s.condonationApplication.status = 'APPROVED_BY_DEAN';
-        s.condonationApplication.deanRemarks = remarks;
-        s.condonationApplication.deanEndorsedAt = s.deanEndorsedAt;
-      }
-      endorsedCount++;
+    if (!Array.isArray(studentIds) || studentIds.length === 0) {
+      return res.status(400).json({ success: false, message: 'Please provide at least one student ID to endorse.' });
     }
-  });
 
-  saveStudentsToFile(students);
-  logSecurityEvent('DEAN_BULK_APPROVAL', user.email, req.ip, 'SUCCESS', { endorsedCount, studentIds });
+    const nowIso = new Date().toISOString();
+    let endorsedCount = 0;
 
-  return res.json({
-    success: true,
-    message: `Successfully approved and digitally sealed ${endorsedCount} Form 4B condonation dossier(s).`,
-    endorsedCount,
-    endorsedBy: user.name
-  });
+    if (supabaseAdmin) {
+      const { data: updatedRows, error } = await supabaseAdmin
+        .from('condonation_requests')
+        .update({
+          status: 'APPROVED_BY_DEAN',
+          dean_remarks: remarks,
+          dean_endorsed_at: nowIso,
+          updated_at: nowIso
+        })
+        .in('student_id', studentIds)
+        .select('id, student_id');
+
+      if (!error && Array.isArray(updatedRows)) {
+        endorsedCount = updatedRows.length;
+      }
+    }
+
+    if (endorsedCount === 0) {
+      const students = loadStudentsFromFile();
+      students.forEach((s) => {
+        if (studentIds.includes(s.id)) {
+          s.condonationStatus = 'APPROVED_BY_DEAN';
+          s.deanEndorsedAt = nowIso;
+          s.deanRemarks = remarks;
+          if (s.condonationApplication) {
+            s.condonationApplication.status = 'APPROVED_BY_DEAN';
+            s.condonationApplication.deanRemarks = remarks;
+            s.condonationApplication.deanEndorsedAt = nowIso;
+          }
+          endorsedCount++;
+        }
+      });
+      saveStudentsToFile(students);
+    }
+
+    broadcastRealtimeEvent('CONDONATION_UPDATED', { studentIds, status: 'APPROVED_BY_DEAN' });
+    logSecurityEvent('DEAN_BULK_APPROVAL', user.email, req.ip, 'SUCCESS', { endorsedCount, studentIds });
+
+    return res.json({
+      success: true,
+      message: `Successfully approved and digitally sealed ${endorsedCount} Form 4B condonation dossier(s).`,
+      endorsedCount,
+      endorsedBy: user.name
+    });
+  } catch (err) {
+    console.error('[Dean Bulk Approve Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to approve condonations' });
+  }
 });
 
 // 14.2.1 POST /api/mentor/endorse-condonation — Faculty Mentor verifies & forwards Form 4B to Dean
-app.post('/api/mentor/endorse-condonation', (req, res) => {
-  const user = resolveAuthenticatedUser(req);
-  const { studentId, remarks = 'Verified medical documentation and absence records. Strongly recommended for statutory condonation.' } = req.body || {};
+app.post('/api/mentor/endorse-condonation', requireRole('mentor', 'dean'), async (req, res) => {
+  try {
+    const user = resolveAuthenticatedUser(req);
+    const { studentId, remarks = 'Verified medical documentation and absence records. Strongly recommended for statutory condonation.' } = req.body || {};
 
-  if (!studentId) {
-    return res.status(400).json({ success: false, message: 'Please provide a student ID.' });
+    if (!studentId) {
+      return res.status(400).json({ success: false, message: 'Please provide a student ID.' });
+    }
+
+    const nowIso = new Date().toISOString();
+    const mentorName = user.name || 'Prof. Arjun Kumar';
+    let studentObj = null;
+
+    if (supabaseAdmin) {
+      const [{ data: dbStudent }, { data: latestReq }] = await Promise.all([
+        supabaseAdmin.from('students').select('*').eq('id', studentId).maybeSingle(),
+        supabaseAdmin.from('condonation_requests').select('id').eq('student_id', studentId).order('submitted_at', { ascending: false }).limit(1).maybeSingle()
+      ]);
+      if (dbStudent) {
+        studentObj = mapDbStudentToApi(dbStudent, []);
+      }
+      if (latestReq && latestReq.id) {
+        await supabaseAdmin
+          .from('condonation_requests')
+          .update({
+            status: 'RECOMMENDED_BY_MENTOR',
+            mentor_remarks: remarks,
+            mentor_endorsed_by: mentorName,
+            mentor_endorsed_at: nowIso,
+            updated_at: nowIso
+          })
+          .eq('id', latestReq.id);
+      }
+    }
+
+    if (!studentObj) {
+      const students = loadStudentsFromFile();
+      const student = students.find((s) => s.id === studentId);
+      if (!student) return res.status(404).json({ success: false, message: 'Student record not found.' });
+      student.condonationStatus = 'RECOMMENDED_BY_MENTOR';
+      student.mentorEndorsedAt = nowIso;
+      student.mentorRemarks = remarks;
+      student.mentorEndorsedBy = mentorName;
+      saveStudentsToFile(students);
+      studentObj = student;
+    }
+
+    broadcastRealtimeEvent('CONDONATION_UPDATED', { studentId, status: 'RECOMMENDED_BY_MENTOR' });
+    logSecurityEvent('MENTOR_CONDONATION_ENDORSED', studentObj.email, req.ip, 'SUCCESS', { studentId, remarks });
+    auditLogger.logEvent('MENTOR_CONDONATION_ENDORSED', user, { studentId, rollNo: studentObj.rollNo, studentName: studentObj.name });
+
+    return res.json({
+      success: true,
+      message: `Form 4B medical condonation for ${studentObj.name} officially verified and recommended to Dean Jenkins.`,
+      condonationStatus: 'RECOMMENDED_BY_MENTOR',
+      student: studentObj
+    });
+  } catch (err) {
+    console.error('[Mentor Endorse Condonation Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to endorse condonation' });
   }
-
-  const students = loadStudentsFromFile();
-  const student = students.find((s) => s.id === studentId);
-
-  if (!student) {
-    return res.status(404).json({ success: false, message: 'Student record not found.' });
-  }
-
-  student.condonationStatus = 'RECOMMENDED_BY_MENTOR';
-  student.mentorEndorsedAt = new Date().toISOString();
-  student.mentorRemarks = remarks;
-  student.mentorEndorsedBy = user.name || 'Prof. Arjun Kumar';
-
-  if (student.condonationApplication) {
-    student.condonationApplication.status = 'PENDING_DEAN_SIGNATURE';
-    student.condonationApplication.mentorRemarks = remarks;
-    student.condonationApplication.mentorEndorsedAt = student.mentorEndorsedAt;
-  }
-
-  saveStudentsToFile(students);
-  logSecurityEvent('MENTOR_CONDONATION_ENDORSED', student.email, req.ip, 'SUCCESS', { studentId, remarks });
-  auditLogger.logEvent('MENTOR_CONDONATION_ENDORSED', user, { studentId, rollNo: student.rollNo, studentName: student.name });
-
-  return res.json({
-    success: true,
-    message: `Form 4B medical condonation for ${student.name} officially verified and recommended to Dean Jenkins.`,
-    condonationStatus: student.condonationStatus,
-    student
-  });
 });
 
 // 14.2.2 POST /api/dean/request-revision — Dean requests revision/supplementary documentation
-app.post('/api/dean/request-revision', (req, res) => {
-  const user = resolveAuthenticatedUser(req);
-  const { studentId, remarks = 'Please submit additional hospital inpatient discharge slip and medical superintendent verification.' } = req.body || {};
+app.post('/api/dean/request-revision', requireRole('dean'), async (req, res) => {
+  try {
+    const user = resolveAuthenticatedUser(req);
+    const { studentId, remarks = 'Please submit additional hospital inpatient discharge slip and medical superintendent verification.' } = req.body || {};
 
-  if (!studentId) {
-    return res.status(400).json({ success: false, message: 'Please provide a student ID.' });
+    if (!studentId) {
+      return res.status(400).json({ success: false, message: 'Please provide a student ID.' });
+    }
+
+    const nowIso = new Date().toISOString();
+    let studentName = 'Student';
+
+    if (supabaseAdmin) {
+      const [{ data: dbStudent }, { data: latestReq }] = await Promise.all([
+        supabaseAdmin.from('students').select('id, name').eq('id', studentId).maybeSingle(),
+        supabaseAdmin.from('condonation_requests').select('id').eq('student_id', studentId).order('submitted_at', { ascending: false }).limit(1).maybeSingle()
+      ]);
+      if (dbStudent) studentName = dbStudent.name;
+      if (latestReq && latestReq.id) {
+        await supabaseAdmin
+          .from('condonation_requests')
+          .update({
+            status: 'REVISION_REQUESTED',
+            dean_remarks: remarks,
+            updated_at: nowIso
+          })
+          .eq('id', latestReq.id);
+      }
+    }
+
+    broadcastRealtimeEvent('CONDONATION_UPDATED', { studentId, status: 'REVISION_REQUESTED' });
+    logSecurityEvent('DEAN_REVISION_REQUESTED', user.email, req.ip, 'SUCCESS', { studentId, remarks });
+
+    return res.json({
+      success: true,
+      message: `Revision requested on Form 4B application for ${studentName}.`,
+      condonationStatus: 'REVISION_REQUESTED'
+    });
+  } catch (err) {
+    console.error('[Dean Request Revision Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to request revision' });
   }
-
-  const students = loadStudentsFromFile();
-  const student = students.find((s) => s.id === studentId);
-
-  if (!student) {
-    return res.status(404).json({ success: false, message: 'Student record not found.' });
-  }
-
-  student.condonationStatus = 'REVISION_REQUESTED';
-  student.deanRevisionRequestedAt = new Date().toISOString();
-  student.deanRemarks = remarks;
-
-  if (student.condonationApplication) {
-    student.condonationApplication.status = 'REVISION_REQUESTED';
-    student.condonationApplication.deanRemarks = remarks;
-  }
-
-  saveStudentsToFile(students);
-  logSecurityEvent('DEAN_REVISION_REQUESTED', user.email, req.ip, 'SUCCESS', { studentId, remarks });
-
-  return res.json({
-    success: true,
-    message: `Revision requested on Form 4B application for ${student.name}.`,
-    condonationStatus: student.condonationStatus
-  });
 });
 
-// 14.3 GET /api/student/portal-view — Dedicated student self-service portal data
-app.get('/api/student/portal-view', (req, res) => {
-  const user = resolveAuthenticatedUser(req);
-  const students = loadStudentsFromFile();
+// 14.3 GET /api/student/portal-view — Dedicated student self-service portal data (Live Supabase + Attendance Logs)
+app.get('/api/student/portal-view', async (req, res) => {
+  try {
+    const targetStudentId = resolveScopedStudentId(req, res, req.query.studentId);
+    if (!targetStudentId) return;
 
-  const targetStudentId = req.query.studentId || user.studentId || 'student-1';
-  const student = students.find((s) => s.id === targetStudentId) || students[0];
+    let student = null;
+    let courses = [];
+    let recentLogs = [];
+    let totalPresent = 0;
+    let totalClasses = 0;
 
-  const history = student.attendanceHistory || [];
-  const latestAttn = history.length > 0 ? history[history.length - 1].pct : 62;
-  const assignments = student.assignments || [];
-  const missedLabs = assignments.filter((a) => a.status === 'missed');
+    if (supabaseAdmin) {
+      try {
+        const { data: dbStudent, error: sErr } = await supabaseAdmin
+          .from('students')
+          .select('*')
+          .eq('id', targetStudentId)
+          .maybeSingle();
+        if (sErr) throw sErr;
 
-  let hallTicketStatus = 'ELIGIBLE';
-  let badgeTone = 'ok';
-  let barrierReason = 'Attendance & internal evaluation criteria satisfied.';
+        let resolvedRow = dbStudent;
+        if (!resolvedRow) {
+          const { data: firstRows, error: fErr } = await supabaseAdmin.from('students').select('*').limit(1);
+          if (fErr) throw fErr;
+          resolvedRow = firstRows && firstRows[0];
+        }
 
-  if (latestAttn < 65.0) {
-    hallTicketStatus = 'BLOCKED_DEBARRED';
-    badgeTone = 'risk';
-    barrierReason = `Attendance (${latestAttn}%) is below statutory 65.0% zero-discretion threshold. Debarred from exams under ORD-2026-§4.3.`;
-  } else if (latestAttn < 75.0) {
-    if (student.condonationStatus === 'APPROVED_BY_DEAN') {
-      hallTicketStatus = 'PROVISIONALLY_CLEARED';
-      badgeTone = 'ok';
-      barrierReason = 'Form 4B Medical Condonation officially approved and digitally sealed by Dean.';
-    } else if (student.condonationStatus === 'RECOMMENDED_BY_MENTOR') {
-      hallTicketStatus = 'CONDONATION_MENTOR_ENDORSED';
-      badgeTone = 'warn';
-      barrierReason = 'Form 4B verified and recommended by Faculty Mentor. Awaiting Dean Jenkins digital seal.';
-    } else if (student.condonationStatus === 'SUBMITTED_PENDING_REVIEW') {
-      hallTicketStatus = 'CONDONATION_UNDER_REVIEW';
-      badgeTone = 'warn';
-      barrierReason = 'Form 4B Medical Condonation submitted. Awaiting Faculty Mentor endorsement.';
-    } else if (student.condonationStatus === 'REVISION_REQUESTED') {
-      hallTicketStatus = 'CONDONATION_REVISION_NEEDED';
+        if (resolvedRow) {
+          student = mapDbStudentToApi(resolvedRow, []);
+          const sem = Number(resolvedRow.semester || 4);
+
+          const [{ data: dbCourses }, { data: dbLogs }, { data: dbCondonation }] = await Promise.all([
+            supabaseAdmin.from('courses').select('*').eq('semester', sem).order('code', { ascending: true }),
+            supabaseAdmin
+              .from('attendance_logs')
+              .select('course_id, session_date, status')
+              .eq('student_id', resolvedRow.id)
+              .order('session_date', { ascending: false }),
+            supabaseAdmin
+              .from('condonation_requests')
+              .select('*')
+              .eq('student_id', resolvedRow.id)
+              .order('submitted_at', { ascending: false })
+              .limit(1)
+              .maybeSingle()
+          ]);
+
+          if (dbCondonation) {
+            student.condonationStatus = dbCondonation.status;
+            student.deanRemarks = dbCondonation.dean_remarks || '';
+            student.condonationApplication = {
+              id: dbCondonation.id,
+              reason: dbCondonation.reason,
+              medicalLeaveDates: dbCondonation.date_range,
+              hospitalName: dbCondonation.hospital_name,
+              doctorRegNo: dbCondonation.doctor_reg_no,
+              documentUrl: dbCondonation.document_url,
+              status: dbCondonation.status,
+              mentorRemarks: dbCondonation.mentor_remarks,
+              deanRemarks: dbCondonation.dean_remarks,
+              submittedAt: dbCondonation.submitted_at
+            };
+          }
+
+          const logsByCourse = new Map();
+          for (const log of dbLogs || []) {
+            totalClasses += 1;
+            if (log.status === 'present') totalPresent += 1;
+            let entry = logsByCourse.get(log.course_id);
+            if (!entry) {
+              entry = { present: 0, total: 0, recentAbsences: [] };
+              logsByCourse.set(log.course_id, entry);
+            }
+            entry.total += 1;
+            if (log.status === 'present') {
+              entry.present += 1;
+            } else if (entry.recentAbsences.length < 3) {
+              entry.recentAbsences.push(log.session_date);
+            }
+          }
+
+          const courseTitleMap = new Map((dbCourses || []).map((c) => [c.id, c.title]));
+          recentLogs = (dbLogs || []).slice(0, 8).map((l) => ({
+            date: l.session_date,
+            courseId: l.course_id,
+            courseTitle: courseTitleMap.get(l.course_id) || l.course_id,
+            status: l.status
+          }));
+
+          courses = (dbCourses || []).map((c) => {
+            const st = logsByCourse.get(c.id) || { present: 0, total: 0, recentAbsences: [] };
+            const rec = calculateAttendanceRecovery(st.present, st.total, 0.75);
+            return {
+              id: c.id,
+              code: c.code,
+              name: c.title,
+              credits: c.is_lab ? 2 : 4,
+              attendance: `${rec.pct}%`,
+              attendancePct: rec.pct,
+              present: st.present,
+              total: st.total,
+              classesNeededFor75: rec.classesNeededFor75,
+              safeMissBuffer: rec.safeMissBuffer,
+              recentAbsences: st.recentAbsences,
+              faculty: c.subtitle || 'Faculty Mentor',
+              status: st.total === 0
+                ? 'No Classes Logged'
+                : (rec.pct < 75 ? (c.is_lab ? 'Make-up Lab Required' : 'Below 75% Target') : 'Cleared')
+            };
+          });
+        }
+      } catch (sbErr) {
+        console.warn('[Student Portal View] Supabase unavailable, falling back to local data:', sbErr.message);
+      }
+    }
+
+    if (!student) {
+      const students = loadStudentsFromFile();
+      student = students.find((s) => s.id === targetStudentId) || students[0];
+      if (courses.length === 0 && student) {
+        const attnPct = student.attendanceHistory?.length
+          ? Number(student.attendanceHistory[student.attendanceHistory.length - 1].pct)
+          : 78;
+        const defs = [
+          { id: 'c1', code: 'BCA401', name: 'Database Management Systems', credits: 4, total: 25, targetPct: Math.max(40, attnPct - 2), faculty: 'Prof. Arjun Kumar', isLab: false },
+          { id: 'c2', code: 'BCA402', name: 'Data Structures & Algorithms Lab', credits: 2, total: 24, targetPct: Math.max(35, attnPct - 12), faculty: 'Prof. Arjun Kumar', isLab: true },
+          { id: 'c3', code: 'BCA403', name: 'Web Technologies & Cloud', credits: 4, total: 25, targetPct: Math.max(40, attnPct - 2), faculty: 'Dr. Priya Nair', isLab: false },
+          { id: 'c4', code: 'BCA404', name: 'Operating Systems & Architecture', credits: 4, total: 23, targetPct: Math.min(96, attnPct + 16), faculty: 'Prof. Vikram Rao', isLab: false }
+        ];
+        courses = defs.map((d) => {
+          const present = Math.round(d.total * (d.targetPct / 100));
+          const rec = calculateAttendanceRecovery(present, d.total, 0.75);
+          totalPresent += present;
+          totalClasses += d.total;
+          return {
+            id: d.id,
+            code: d.code,
+            name: d.name,
+            credits: d.credits,
+            attendance: `${rec.pct}%`,
+            attendancePct: rec.pct,
+            present,
+            total: d.total,
+            classesNeededFor75: rec.classesNeededFor75,
+            safeMissBuffer: rec.safeMissBuffer,
+            recentAbsences: [],
+            faculty: d.faculty,
+            status: rec.pct < 75 ? (d.isLab ? 'Make-up Lab Required' : 'Below 75% Target') : 'Cleared'
+          };
+        });
+      }
+    }
+
+    const history = student.attendanceHistory || [];
+    const latestAttn = totalClasses > 0
+      ? Math.round((totalPresent / totalClasses) * 100)
+      : (history.length > 0 ? Number(history[history.length - 1].pct) : 0);
+    const overallRecovery = calculateAttendanceRecovery(totalPresent, totalClasses, 0.75);
+    const missedLabsCount = Number(student.missedLabs || 0);
+
+    let hallTicketStatus = 'ELIGIBLE';
+    let badgeTone = 'ok';
+    let barrierReason = totalClasses === 0
+      ? 'New enrollment — awaiting your first logged class session.'
+      : 'Attendance & internal evaluation criteria satisfied.';
+
+    if (totalClasses > 0 && latestAttn < 65.0) {
+      hallTicketStatus = 'BLOCKED_DEBARRED';
       badgeTone = 'risk';
-      barrierReason = `Revision requested on Form 4B: ${student.deanRemarks || 'Please submit updated medical proofs'}.`;
-    } else {
-      hallTicketStatus = 'ACTION_REQUIRED_CONDONATION';
-      badgeTone = 'warn';
-      barrierReason = `Attendance (${latestAttn}%) is below statutory 75%. Submit Form 4B Medical Condonation to unlock hall ticket.`;
+      barrierReason = `Attendance (${latestAttn}%) is below statutory 65.0% zero-discretion threshold. Debarred from exams under ORD-2026-§4.3.`;
+    } else if (totalClasses > 0 && latestAttn < 75.0) {
+      if (student.condonationStatus === 'APPROVED_BY_DEAN') {
+        hallTicketStatus = 'PROVISIONALLY_CLEARED';
+        badgeTone = 'ok';
+        barrierReason = 'Form 4B Medical Condonation officially approved and digitally sealed by Dean.';
+      } else if (student.condonationStatus === 'RECOMMENDED_BY_MENTOR') {
+        hallTicketStatus = 'CONDONATION_MENTOR_ENDORSED';
+        badgeTone = 'warn';
+        barrierReason = 'Form 4B verified and recommended by Faculty Mentor. Awaiting Dean Jenkins digital seal.';
+      } else if (student.condonationStatus === 'SUBMITTED_PENDING_REVIEW') {
+        hallTicketStatus = 'CONDONATION_UNDER_REVIEW';
+        badgeTone = 'warn';
+        barrierReason = 'Form 4B Medical Condonation submitted. Awaiting Faculty Mentor endorsement.';
+      } else if (student.condonationStatus === 'REVISION_REQUESTED') {
+        hallTicketStatus = 'CONDONATION_REVISION_NEEDED';
+        badgeTone = 'risk';
+        barrierReason = `Revision requested on Form 4B: ${student.deanRemarks || 'Please submit updated medical proofs'}.`;
+      } else {
+        hallTicketStatus = 'ACTION_REQUIRED_CONDONATION';
+        badgeTone = 'warn';
+        barrierReason = `Attendance (${latestAttn}%) is below statutory 75%. Attend ${overallRecovery.classesNeededFor75} consecutive classes or submit Form 4B.`;
+      }
     }
+
+    return res.json({
+      success: true,
+      student: {
+        id: student.id,
+        name: student.name,
+        rollNo: student.rollNo,
+        course: student.course,
+        email: student.email,
+        phone: student.phone,
+        attendance: latestAttn,
+        totalPresent,
+        totalClasses,
+        classesNeededFor75: overallRecovery.classesNeededFor75,
+        safeMissBuffer: overallRecovery.safeMissBuffer,
+        attendanceHistory: history,
+        hallTicketStatus,
+        badgeTone,
+        barrierReason,
+        missedLabsCount,
+        condonationStatus: student.condonationStatus || 'NOT_SUBMITTED',
+        condonationApplication: student.condonationApplication || null,
+        courses,
+        recentLogs
+      }
+    });
+  } catch (err) {
+    console.error('[Student Portal View Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to load student portal view' });
   }
-
-  const courses = [
-    { code: 'BCA-401', name: 'Database Management Systems', credits: 4, attendance: `${latestAttn + 4}%`, faculty: 'Prof. Arjun Kumar', status: 'Cleared' },
-    { code: 'BCA-402', name: 'Data Structures & Algorithms Lab', credits: 2, attendance: `${latestAttn - 5}%`, faculty: 'Prof. Arjun Kumar', status: missedLabs.length > 0 ? 'Make-up Lab Required' : 'Cleared' },
-    { code: 'BCA-403', name: 'Operating Systems & System Calls', credits: 4, attendance: `${latestAttn + 2}%`, faculty: 'Dr. Neha Varma', status: 'Cleared' },
-    { code: 'BCA-404', name: 'Web Technologies & Cloud Arch', credits: 3, attendance: `${latestAttn}%`, faculty: 'Prof. Sanjay Rao', status: 'Cleared' }
-  ];
-
-  return res.json({
-    success: true,
-    student: {
-      id: student.id,
-      name: student.name,
-      rollNo: student.rollNo,
-      course: student.course,
-      email: student.email,
-      phone: student.phone,
-      attendance: latestAttn,
-      attendanceHistory: history,
-      hallTicketStatus,
-      badgeTone,
-      barrierReason,
-      missedLabsCount: missedLabs.length,
-      condonationStatus: student.condonationStatus || 'NOT_SUBMITTED',
-      condonationApplication: student.condonationApplication || null,
-      courses
-    }
-  });
 });
 
-// 14.4 POST /api/student/apply-condonation — Student applies for medical condonation online
-app.post('/api/student/apply-condonation', (req, res) => {
-  const user = resolveAuthenticatedUser(req);
-  const { studentId, reason, medicalLeaveDates, hospitalName, doctorRegNo } = req.body || {};
+// 14.3b Student Engagement Persistence (Campus RSVPs, Club Memberships, Skills & Applications)
+app.get('/api/student/engagement', async (req, res) => {
+  try {
+    const targetStudentId = resolveScopedStudentId(req, res, req.query.studentId);
+    if (!targetStudentId) return;
+    if (supabaseAdmin) {
+      try {
+        const { data, error } = await supabaseAdmin
+          .from('student_engagement')
+          .select('kind, item_key, metadata, created_at')
+          .eq('student_id', targetStudentId)
+          .order('created_at', { ascending: true });
 
-  const targetId = studentId || user.studentId || 'student-1';
-  const students = loadStudentsFromFile();
-  const student = students.find((s) => s.id === targetId);
-
-  if (!student) {
-    return res.status(404).json({ success: false, message: 'Student record not found.' });
+        if (error) throw error;
+        const rows = data || [];
+        return res.json({
+          success: true,
+          eventRsvps: rows.filter((r) => r.kind === 'event_rsvp').map((r) => r.item_key),
+          clubMemberships: rows.filter((r) => r.kind === 'club_member').map((r) => r.item_key),
+          skills: rows.filter((r) => r.kind === 'skill').map((r) => ({ name: r.item_key, ...(r.metadata || {}) })),
+          opportunityApps: rows.filter((r) => r.kind === 'opportunity_app').map((r) => r.item_key)
+        });
+      } catch (sbErr) {
+        console.warn('[Student Engagement GET] Supabase unavailable, falling back:', sbErr.message);
+      }
+    }
+    return res.json({ success: true, eventRsvps: [], clubMemberships: [], skills: [], opportunityApps: [] });
+  } catch (err) {
+    console.error('[Student Engagement GET Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to load student engagement' });
   }
+});
 
-  student.condonationStatus = 'SUBMITTED_PENDING_REVIEW';
-  student.condonationSubmittedAt = new Date().toISOString();
-  student.condonationApplication = {
-    reason: reason || 'Medical absence due to acute viral illness and hospitalization',
-    medicalLeaveDates: medicalLeaveDates || '2026-09-02 to 2026-09-12 (10 calendar days)',
-    hospitalName: hospitalName || 'St. Luke University Teaching Hospital',
-    doctorRegNo: doctorRegNo || 'MED-REG-KA-99418',
-    submittedBy: user.name || student.name,
-    submittedAt: new Date().toISOString(),
-    status: 'PENDING_MENTOR_REVIEW'
-  };
+app.post('/api/student/engagement', async (req, res) => {
+  try {
+    const { studentId, kind, itemKey, metadata, action } = req.body || {};
+    const targetStudentId = resolveScopedStudentId(req, res, studentId);
+    if (!targetStudentId) return;
+    const validKinds = ['event_rsvp', 'club_member', 'skill', 'opportunity_app'];
+    if (!validKinds.includes(kind) || !itemKey || typeof itemKey !== 'string') {
+      return res.status(400).json({ success: false, message: 'Valid kind and itemKey are required' });
+    }
+    if (!supabaseAdmin) {
+      return res.json({ success: true });
+    }
 
-  saveStudentsToFile(students);
-  logSecurityEvent('CONDONATION_SUBMITTED', student.email, req.ip, 'SUCCESS', { studentId: targetId });
+    if (action === 'remove') {
+      const { error } = await supabaseAdmin
+        .from('student_engagement')
+        .delete()
+        .eq('student_id', targetStudentId)
+        .eq('kind', kind)
+        .eq('item_key', itemKey.trim());
+      if (error) throw error;
+      return res.json({ success: true, removed: true });
+    }
 
-  return res.json({
-    success: true,
-    message: 'Medical Condonation Form 4B application submitted successfully. Your Faculty Mentor and Dean have been notified.',
-    condonationStatus: student.condonationStatus,
-    application: student.condonationApplication
-  });
+    const { error } = await supabaseAdmin
+      .from('student_engagement')
+      .upsert(
+        {
+          student_id: targetStudentId,
+          kind,
+          item_key: itemKey.trim(),
+          metadata: metadata && typeof metadata === 'object' ? metadata : {}
+        },
+        { onConflict: 'student_id,kind,item_key' }
+      );
+    if (error) throw error;
+    return res.json({ success: true, saved: true });
+  } catch (err) {
+    console.error('[Student Engagement POST Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to save student engagement' });
+  }
+});
+
+// 14.3b GET/PUT/POST /api/student/productivity — Tasks, study notes, and Pomodoro focus streaks
+app.get('/api/student/productivity', async (req, res) => {
+  try {
+    const targetStudentId = resolveScopedStudentId(req, res, req.query.studentId);
+    if (!targetStudentId) return;
+    if (supabaseAdmin) {
+      try {
+        const { data, error } = await supabaseAdmin
+          .from('student_productivity')
+          .select('*')
+          .eq('student_id', targetStudentId)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (data) {
+          return res.json({
+            success: true,
+            studentId: targetStudentId,
+            tasks: Array.isArray(data.tasks) ? data.tasks : [],
+            notes: Array.isArray(data.notes) ? data.notes : [],
+            focusStreak: Number(data.focus_streak) || 0,
+            focusSessions: Number(data.focus_sessions) || 0,
+            focusMinutes: Number(data.focus_minutes) || 0,
+            lastFocusDate: data.last_focus_date || null,
+            updatedAt: data.updated_at || null
+          });
+        }
+      } catch (sbErr) {
+        console.warn('[Student Productivity GET] Supabase unavailable, falling back:', sbErr.message);
+      }
+    }
+
+    return res.json({
+      success: true,
+      studentId: targetStudentId,
+      tasks: null,
+      notes: null,
+      focusStreak: 0,
+      focusSessions: 0,
+      focusMinutes: 0,
+      lastFocusDate: null
+    });
+  } catch (err) {
+    console.error('[Student Productivity GET Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to load student productivity' });
+  }
+});
+
+app.put('/api/student/productivity', async (req, res) => {
+  try {
+    const body = req.body || {};
+    const targetStudentId = resolveScopedStudentId(req, res, body.studentId);
+    if (!targetStudentId) return;
+
+    if (!supabaseAdmin) {
+      return res.json({ success: true, studentId: targetStudentId, localOnly: true });
+    }
+
+    const { data: existing, error: fetchErr } = await supabaseAdmin
+      .from('student_productivity')
+      .select('*')
+      .eq('student_id', targetStudentId)
+      .maybeSingle();
+
+    if (fetchErr) throw fetchErr;
+
+    const payload = {
+      student_id: targetStudentId,
+      tasks: Array.isArray(body.tasks) ? body.tasks : (existing?.tasks || []),
+      notes: Array.isArray(body.notes) ? body.notes : (existing?.notes || []),
+      focus_streak: typeof body.focusStreak === 'number' ? body.focusStreak : (existing?.focus_streak || 0),
+      focus_sessions: typeof body.focusSessions === 'number' ? body.focusSessions : (existing?.focus_sessions || 0),
+      focus_minutes: typeof body.focusMinutes === 'number' ? body.focusMinutes : (existing?.focus_minutes || 0),
+      last_focus_date: body.lastFocusDate !== undefined ? body.lastFocusDate : (existing?.last_focus_date || null),
+      updated_at: new Date().toISOString()
+    };
+
+    const { data: saved, error: saveErr } = await supabaseAdmin
+      .from('student_productivity')
+      .upsert(payload, { onConflict: 'student_id' })
+      .select('*')
+      .single();
+
+    if (saveErr) throw saveErr;
+
+    return res.json({
+      success: true,
+      studentId: targetStudentId,
+      tasks: saved.tasks || [],
+      notes: saved.notes || [],
+      focusStreak: Number(saved.focus_streak) || 0,
+      focusSessions: Number(saved.focus_sessions) || 0,
+      focusMinutes: Number(saved.focus_minutes) || 0,
+      lastFocusDate: saved.last_focus_date || null,
+      updatedAt: saved.updated_at
+    });
+  } catch (err) {
+    console.error('[Student Productivity PUT Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to save student productivity' });
+  }
+});
+
+app.post('/api/student/productivity', async (req, res) => {
+  try {
+    const body = req.body || {};
+    const targetStudentId = resolveScopedStudentId(req, res, body.studentId);
+    if (!targetStudentId) return;
+
+    if (body.action !== 'complete_focus') {
+      return res.status(400).json({ success: false, message: 'Unsupported action' });
+    }
+
+    const minutesToAdd = Math.max(1, Math.min(180, Number(body.minutes) || 25));
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+    if (!supabaseAdmin) {
+      return res.json({
+        success: true,
+        studentId: targetStudentId,
+        focusStreak: 1,
+        focusSessions: 1,
+        focusMinutes: minutesToAdd,
+        lastFocusDate: today,
+        localOnly: true
+      });
+    }
+
+    const { data: existing, error: fetchErr } = await supabaseAdmin
+      .from('student_productivity')
+      .select('*')
+      .eq('student_id', targetStudentId)
+      .maybeSingle();
+
+    if (fetchErr) throw fetchErr;
+
+    const prevDate = existing?.last_focus_date ? String(existing.last_focus_date).slice(0, 10) : null;
+    let nextStreak = 1;
+    if (prevDate === today) {
+      nextStreak = Math.max(1, Number(existing?.focus_streak) || 1);
+    } else if (prevDate === yesterday) {
+      nextStreak = (Number(existing?.focus_streak) || 0) + 1;
+    }
+
+    const payload = {
+      student_id: targetStudentId,
+      tasks: Array.isArray(existing?.tasks) ? existing.tasks : [],
+      notes: Array.isArray(existing?.notes) ? existing.notes : [],
+      focus_streak: nextStreak,
+      focus_sessions: (Number(existing?.focus_sessions) || 0) + 1,
+      focus_minutes: (Number(existing?.focus_minutes) || 0) + minutesToAdd,
+      last_focus_date: today,
+      updated_at: new Date().toISOString()
+    };
+
+    const { data: saved, error: saveErr } = await supabaseAdmin
+      .from('student_productivity')
+      .upsert(payload, { onConflict: 'student_id' })
+      .select('*')
+      .single();
+
+    if (saveErr) throw saveErr;
+
+    return res.json({
+      success: true,
+      studentId: targetStudentId,
+      focusStreak: Number(saved.focus_streak) || 0,
+      focusSessions: Number(saved.focus_sessions) || 0,
+      focusMinutes: Number(saved.focus_minutes) || 0,
+      lastFocusDate: saved.last_focus_date || null,
+      updatedAt: saved.updated_at
+    });
+  } catch (err) {
+    console.error('[Student Productivity POST Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to record focus session' });
+  }
+});
+
+// 14.4 POST /api/student/apply-condonation — Student applies for medical condonation online (Supabase)
+app.post('/api/student/apply-condonation', async (req, res) => {
+  try {
+    const user = resolveAuthenticatedUser(req);
+    const { studentId, reason, medicalLeaveDates, hospitalName, doctorRegNo, documentUrl } = req.body || {};
+    const targetId = String(studentId || user.studentId || 'student-1').trim();
+    const cleanReason = String(reason || 'Medical absence due to acute viral illness and hospitalization').trim();
+    const cleanDates = String(medicalLeaveDates || '2026-09-02 to 2026-09-12').trim();
+    const cleanHospital = String(hospitalName || 'St. Luke University Teaching Hospital').trim();
+    const cleanDocReg = String(doctorRegNo || 'MED-REG-KA-99418').trim();
+    const cleanDocUrl = String(documentUrl || '').trim();
+
+    if (supabaseAdmin) {
+      const { data: inserted, error } = await supabaseAdmin
+        .from('condonation_requests')
+        .insert({
+          student_id: targetId,
+          reason: cleanReason,
+          date_range: cleanDates,
+          hospital_name: cleanHospital,
+          doctor_reg_no: cleanDocReg,
+          document_url: cleanDocUrl,
+          status: 'SUBMITTED_PENDING_REVIEW'
+        })
+        .select()
+        .single();
+
+      if (error) {
+        return res.status(500).json({ success: false, message: error.message });
+      }
+
+      broadcastRealtimeEvent('CONDONATION_UPDATED', { studentId: targetId, status: 'SUBMITTED_PENDING_REVIEW' });
+      logSecurityEvent('CONDONATION_SUBMITTED', user.email || targetId, req.ip, 'SUCCESS', { studentId: targetId });
+
+      return res.json({
+        success: true,
+        message: 'Medical Condonation Form 4B application submitted successfully. Your Faculty Mentor and Dean have been notified.',
+        condonationStatus: 'SUBMITTED_PENDING_REVIEW',
+        application: inserted
+      });
+    }
+
+    const students = loadStudentsFromFile();
+    const student = students.find((s) => s.id === targetId);
+    if (!student) {
+      return res.status(404).json({ success: false, message: 'Student record not found.' });
+    }
+
+    student.condonationStatus = 'SUBMITTED_PENDING_REVIEW';
+    student.condonationSubmittedAt = new Date().toISOString();
+    student.condonationApplication = {
+      reason: cleanReason,
+      medicalLeaveDates: cleanDates,
+      hospitalName: cleanHospital,
+      doctorRegNo: cleanDocReg,
+      submittedBy: user.name || student.name,
+      submittedAt: new Date().toISOString(),
+      status: 'PENDING_MENTOR_REVIEW'
+    };
+
+    saveStudentsToFile(students);
+    broadcastRealtimeEvent('CONDONATION_UPDATED', { studentId: targetId, status: 'SUBMITTED_PENDING_REVIEW' });
+    return res.json({
+      success: true,
+      message: 'Medical Condonation Form 4B application submitted successfully.',
+      condonationStatus: student.condonationStatus,
+      application: student.condonationApplication
+    });
+  } catch (err) {
+    console.error('[Apply Condonation Error]', err);
+    return res.status(500).json({ success: false, message: 'Failed to submit condonation' });
+  }
+});
+
+const server = http.createServer(app);
+attachRtcSignalling(app, server, {
+  SESSION_STORE,
+  SESSION_COOKIE_NAME,
+  loadStudentsFromFile,
+  logSecurityEvent
 });
 
 // Serve the React build and the legacy interaction scripts.
@@ -3382,8 +7138,9 @@ app.get('{*path}', (req, res) => {
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => {
+  server.listen(PORT, () => {
     console.log(`[Menty's Security Server] Running on http://localhost:${PORT}`);
+    console.log(`[WebRTC Signalling] Active at ws://localhost:${PORT}/ws/meetings`);
     console.log(`[Rate Limiting & Lockouts] Active (10 req/15min per IP, 5 attempts per account).`);
     console.log(`[Session Management] HttpOnly, SameSite=Strict cookies active.`);
   });

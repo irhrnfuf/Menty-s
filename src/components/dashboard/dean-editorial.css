@@ -1,0 +1,785 @@
+/* ==========================================================================
+   Dean Interface — Editorial Visual Overhaul (/impeccable + /better-interface)
+   Unifies /dean with Student & Mentor portals:
+   - 01..04 registration-hairline KPI strip (replaces boxed icon cards)
+   - Balanced 3x2 Institutional Overview grid (no 4+2 orphan row)
+   - Zero mint/teal/emerald/pink chrome; monochrome charcoal/cream + semantic coral/amber
+   - Fixes double select arrows, wrapped CTA buttons, and dark-mode contrast
+   ========================================================================== */
+
+/* Fix double downward arrows on topbar persona select & Dean selects */
+#personaRoleSelect,
+.dean-select-input {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: none;
+}
+
+#dean-console {
+  --astrix-success: var(--text-primary);
+  --astrix-success-soft: var(--background-tertiary);
+  --astrix-info: var(--text-secondary);
+  --astrix-info-soft: var(--background-tertiary);
+}
+
+#dean-console .astrix-home-shell,
+#dean-console .dean-single-page-host {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+/* ── 1. Executive Header ─────────────────────────────────────────────────── */
+#dean-console .astrix-page-title {
+  font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
+  font-size: clamp(28px, 2.8vw, 36px);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+#dean-console .astrix-page-subtitle {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+#dean-console .astrix-select-pill,
+#dean-console .astrix-btn-secondary,
+#dean-console .astrix-btn-primary {
+  height: 36px;
+  border-radius: 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#dean-console .astrix-btn-primary.is-pinned {
+  background: var(--text-primary);
+  color: var(--background-primary);
+}
+
+#dean-console .astrix-btn-secondary:focus-visible,
+#dean-console .astrix-btn-primary:focus-visible,
+#dean-console .dean-pill-btn:focus-visible {
+  outline: 2px solid var(--border-focus, var(--text-primary));
+  outline-offset: 2px;
+}
+
+/* ── 2. Unified 01..04 Registration-Hairline KPI Strip ───────────────────── */
+#dean-console .astrix-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 16px 0;
+  background: transparent !important;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  counter-reset: dean-kpi-idx;
+}
+
+#dean-console .astrix-metric-card,
+html.dark #dean-console .astrix-metric-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 1px solid var(--border-subtle) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 20px !important;
+  gap: 10px;
+  counter-increment: dean-kpi-idx;
+  min-width: 0;
+}
+
+#dean-console .astrix-metric-card:first-child,
+html.dark #dean-console .astrix-metric-card:first-child {
+  padding-left: 0 !important;
+  border-left: 0 !important;
+}
+
+#dean-console .astrix-metric-card:last-child,
+html.dark #dean-console .astrix-metric-card:last-child {
+  padding-right: 0 !important;
+}
+
+#dean-console .astrix-metric-icon {
+  display: none !important;
+}
+
+#dean-console .astrix-metric-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+#dean-console .astrix-metric-label::after {
+  content: "0" counter(dean-kpi-idx);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
+#dean-console .astrix-metric-bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#dean-console .astrix-metric-value {
+  font-family: var(--font-sans, inherit);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+#dean-console #astrixMetricAttention {
+  color: var(--status-danger, #d97962);
+}
+
+#dean-console .astrix-metric-delta {
+  padding: 0;
+  border-radius: 0;
+  background: transparent !important;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+#dean-console .astrix-metric-delta i,
+#dean-console .astrix-metric-delta svg {
+  display: none !important;
+}
+
+#dean-console .astrix-metric-delta.warning {
+  color: var(--status-danger, #d97962);
+}
+
+/* ── 3. Strip Mint / Teal / Pink Off-Palette Chrome Across Dean Modules ──── */
+#dean-console .astrix-status-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid var(--border-subtle);
+}
+
+#dean-console .astrix-status-pill.approved,
+#dean-console .astrix-status-pill.processing {
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+#dean-console .astrix-status-pill.needs-review {
+  background: rgba(217, 121, 98, 0.14);
+  color: #e59682;
+  border-color: rgba(217, 121, 98, 0.28);
+}
+
+:root[data-theme="light"] #dean-console .astrix-status-pill.needs-review {
+  background: rgba(154, 52, 18, 0.08);
+  color: #9a3412;
+  border-color: rgba(154, 52, 18, 0.22);
+}
+
+/* Balanced 3x2 Institutional Overview Grid (replaces uneven 4+2) */
+#dean-console .dean-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+#dean-console .dean-stat-card {
+  background: var(--background-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+#dean-console .dean-stat-icon.tone-accent,
+#dean-console .dean-stat-icon.tone-sage {
+  background: var(--background-tertiary);
+  color: var(--text-primary);
+}
+
+#dean-console .dean-stat-icon.tone-coral {
+  background: rgba(217, 121, 98, 0.14);
+  color: #d97962;
+}
+
+#dean-console .dean-stat-icon.tone-amber {
+  background: rgba(216, 173, 96, 0.14);
+  color: #d8ad60;
+}
+
+#dean-console .dean-stat-delta,
+#dean-console .dean-delta-positive {
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  padding-inline: 0;
+}
+
+/* Performance Analytics bars & charts: monochrome primary + neutral secondary */
+#dean-console .dean-bar-fill.tone-sage,
+#dean-console .dean-bar-fill.mint,
+#dean-console .dean-bar-fill.tone-accent,
+#dean-console .dean-bar-fill.blue {
+  background: var(--text-primary);
+}
+
+/* Intervention Centre & Department Management pills — calm contrast in dark & light */
+#dean-console .dean-pill-badge,
+#dean-console .dean-reason-pill,
+#dean-console .badge-danger,
+#dean-console .dean-risk-badge {
+  white-space: nowrap;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+#dean-console .dean-reason-pill,
+#dean-console .badge-danger {
+  background: rgba(217, 121, 98, 0.14) !important;
+  color: #e59682 !important;
+  border: 1px solid rgba(217, 121, 98, 0.28) !important;
+}
+
+:root[data-theme="light"] #dean-console .dean-reason-pill,
+:root[data-theme="light"] #dean-console .badge-danger {
+  background: rgba(154, 52, 18, 0.08) !important;
+  color: #9a3412 !important;
+  border-color: rgba(154, 52, 18, 0.22) !important;
+}
+
+#dean-console .dean-pill-badge.safe,
+#dean-console .dean-risk-zero,
+#dean-console .badge-success {
+  background: var(--background-tertiary) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+
+/* Activity & Seals buttons — monochrome high-contrast, never wrap to 2 lines */
+#dean-console #deanEndorseAllBtn,
+#dean-console .dean-seal-btn,
+#dean-console .dean-sign-btn,
+#dean-console .dean-endorse-btn,
+#dean-console [data-seal-student],
+#dean-console [data-sign-student] {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  background: var(--text-primary) !important;
+  color: var(--background-primary) !important;
+  border: 1px solid transparent !important;
+}
+
+/* Keep Security & Settings modal footer always reachable inside viewport */
+#securityGovernanceModal .modal,
+#securityGovernanceModal .security-modal {
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#securityGovernanceModal .modal-body,
+#securityGovernanceModal .security-modal-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+#dean-console #deanActivityFilter,
+#dean-console .dean-search-input {
+  min-width: 160px;
+}
+
+#dean-console .dean-panel-head {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ── 4. Dedicated Module Bar & Student Intervention Centre Polish ────────── */
+#dean-console .dean-single-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+#dean-console .dean-single-page-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+#dean-console .dean-module-display-title {
+  font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+#dean-console .dean-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#dean-console .dean-filter-pill {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+#dean-console .dean-filter-pill.active {
+  background: var(--text-primary);
+  color: var(--background-primary);
+  border-color: transparent;
+}
+
+#dean-console .dean-filter-pill:focus-visible {
+  outline: 2px solid var(--border-focus, var(--text-primary));
+  outline-offset: 2px;
+}
+
+/* Streamlined 6-column Intervention table cells */
+#deanInterventionsTable td {
+  padding: 14px 14px;
+  vertical-align: middle;
+}
+
+#deanInterventionsTable .dean-student-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+}
+
+#deanInterventionsTable .dean-iv-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--background-tertiary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#deanInterventionsTable .dean-iv-student-meta,
+#deanInterventionsTable .dean-iv-mentor-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#deanInterventionsTable .dean-iv-student-meta strong,
+#deanInterventionsTable .dean-iv-mentor-meta strong {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+#deanInterventionsTable .dean-iv-student-meta small,
+#deanInterventionsTable .dean-iv-mentor-meta small {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#deanInterventionsTable .dean-reason-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+#deanInterventionsTable .dean-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--background-tertiary) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+
+#deanInterventionsTable .dean-tag-pill.attendance {
+  background: rgba(217, 121, 98, 0.14) !important;
+  color: #e59682 !important;
+  border-color: rgba(217, 121, 98, 0.28) !important;
+}
+
+:root[data-theme="light"] #deanInterventionsTable .dean-tag-pill.attendance {
+  background: rgba(154, 52, 18, 0.08) !important;
+  color: #9a3412 !important;
+  border-color: rgba(154, 52, 18, 0.22) !important;
+}
+
+#deanInterventionsTable .dean-reason-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+#deanInterventionsTable .dean-iv-attendance {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#deanInterventionsTable .dean-iv-status-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+#deanInterventionsTable .dean-priority-badge {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#deanInterventionsTable .dean-prio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+#deanInterventionsTable .dean-priority-badge.high {
+  background: rgba(217, 121, 98, 0.14) !important;
+  color: #e59682 !important;
+  border: 1px solid rgba(217, 121, 98, 0.28) !important;
+}
+
+#deanInterventionsTable .dean-priority-badge.medium {
+  background: rgba(216, 173, 96, 0.14) !important;
+  color: #e0ba72 !important;
+  border: 1px solid rgba(216, 173, 96, 0.28) !important;
+}
+
+:root[data-theme="light"] #deanInterventionsTable .dean-priority-badge.high {
+  background: rgba(154, 52, 18, 0.08) !important;
+  color: #9a3412 !important;
+  border-color: rgba(154, 52, 18, 0.22) !important;
+}
+
+:root[data-theme="light"] #deanInterventionsTable .dean-priority-badge.medium {
+  background: rgba(146, 64, 14, 0.08) !important;
+  color: #92400e !important;
+  border-color: rgba(146, 64, 14, 0.22) !important;
+}
+
+#deanInterventionsTable .dean-status-text {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+#deanInterventionsTable .dean-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #deanInterventionsTable .dean-view-btn:hover,
+  #deanDepartmentsTable .dean-view-btn:hover {
+    background: var(--background-hover);
+    border-color: var(--border-secondary);
+  }
+}
+
+/* ── 5. Department Management Polish ─────────────────────────────────────── */
+#deanModDepartments .dean-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#deanModDepartments .dean-filter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#deanModDepartments .dean-search-box {
+  height: 34px;
+  min-width: 210px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--background-secondary);
+}
+
+#deanModDepartments .dean-search-box:focus-within {
+  border-color: var(--border-secondary);
+}
+
+#deanModDepartments #deanDeptSortSelect {
+  height: 34px;
+  padding: 0 28px 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  appearance: auto;
+  -webkit-appearance: auto;
+}
+
+#deanDepartmentsTable td {
+  padding: 14px 14px;
+  vertical-align: middle;
+}
+
+#deanDepartmentsTable th[data-sort] svg {
+  opacity: 0.45;
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+  margin-left: 3px;
+}
+
+#deanDepartmentsTable .dean-dept-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+}
+
+#deanDepartmentsTable .dean-dept-cell strong {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+#deanDepartmentsTable .dean-dept-cell .dean-sub-tag {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+#deanDepartmentsTable .dean-dept-stat-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#deanDepartmentsTable .dean-dept-stat-pair strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+#deanDepartmentsTable .dean-dept-stat-pair small {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+#deanDepartmentsTable .dean-dept-num {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#deanDepartmentsTable .dean-risk-badge {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#deanDepartmentsTable .dean-risk-badge .dean-prio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+#deanDepartmentsTable .dean-risk-badge.clean {
+  background: var(--background-tertiary) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+
+#deanDepartmentsTable .dean-risk-badge.alert {
+  background: rgba(217, 121, 98, 0.14) !important;
+  color: #e59682 !important;
+  border: 1px solid rgba(217, 121, 98, 0.28) !important;
+}
+
+:root[data-theme="light"] #deanDepartmentsTable .dean-risk-badge.alert {
+  background: rgba(154, 52, 18, 0.08) !important;
+  color: #9a3412 !important;
+  border-color: rgba(154, 52, 18, 0.22) !important;
+}
+
+#deanDepartmentsTable .dean-progress-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 130px;
+}
+
+#deanDepartmentsTable .dean-progress-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+#deanDepartmentsTable .dean-mini-fill {
+  background: var(--text-primary) !important;
+}
+
+#deanDepartmentsTable .dean-dept-last {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+#deanDepartmentsTable .dean-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1080px) {
+  #dean-console .astrix-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+
+  #dean-console .astrix-metric-card:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  #dean-console .dean-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  #dean-console .astrix-metric-grid,
+  #dean-console .dean-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #dean-console .astrix-metric-card {
+    padding: 10px 0;
+    border-left: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  #dean-console .astrix-metric-card:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dean-console * {
+    transition-duration: 1ms !important;
+  }
+}

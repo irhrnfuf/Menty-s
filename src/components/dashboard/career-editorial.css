@@ -1,0 +1,264 @@
+/* ==========================================================================
+   Career Services — Editorial Alignment Layout
+   Permanent layout overrides on .cs-root.cs-editorial:
+   - minmax(0, 1fr) on all grid tracks
+   - Responsive Pipeline (4 -> 2 -> 1 col, zero hidden horizontal scroll)
+   - Unified 4-column registration-hairline KPI strip with 01..04 indices
+   - Strict 12px (0.75rem) typography floor & unitless line-heights
+   - Flattened hairline-divided chrome (no box-inside-box / backing peel cards)
+   - Zero mint chrome, zero purple
+   ========================================================================== */
+
+/* ── 1. Editorial Command Band & 01..04 Hairline KPI Strip ───────────────── */
+.cs-root.cs-editorial {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+.cs-root.cs-editorial .cs-command-band {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  padding: 8px 0 20px;
+  border-bottom: 1px solid var(--cs-line);
+}
+
+.cs-root.cs-editorial .cs-title-group {
+  min-width: 0;
+}
+
+.cs-root.cs-editorial .cs-page-title {
+  font-size: clamp(1.85rem, 2.8vw, 2.35rem);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.cs-root.cs-editorial .cs-page-subtitle {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--cs-ink-muted);
+}
+
+/* 4-column registration-hairline strip matching Student & Mentor Overview */
+.cs-root.cs-editorial .cs-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--cs-line);
+  counter-reset: cs-kpi-idx;
+}
+
+.cs-root.cs-editorial .cs-kpi {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 2px 18px;
+  border-left: 1px solid var(--cs-line);
+  counter-increment: cs-kpi-idx;
+  min-width: 0;
+}
+
+.cs-root.cs-editorial .cs-kpi:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.cs-root.cs-editorial .cs-kpi + .cs-kpi::before {
+  display: none;
+}
+
+.cs-root.cs-editorial .cs-kpi-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--cs-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cs-ink-subtle);
+}
+
+.cs-root.cs-editorial .cs-kpi-label::after {
+  content: "0" counter(cs-kpi-idx);
+  font-variant-numeric: tabular-nums;
+  color: var(--cs-ink-subtle);
+  opacity: 0.75;
+}
+
+.cs-root.cs-editorial .cs-kpi-value {
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--cs-ink);
+}
+
+/* ── 2. minmax(0, 1fr) on all grid tracks ────────────────────────────────── */
+.cs-root.cs-editorial .cs-split {
+  grid-template-columns: minmax(300px, 36%) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.cs-root.cs-editorial .cs-role-row {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  min-width: 0;
+}
+
+.cs-root.cs-editorial .cs-role-row > *,
+.cs-root.cs-editorial .cs-dossier,
+.cs-root.cs-editorial .cs-resume-split > * {
+  min-width: 0;
+}
+
+.cs-root.cs-editorial .cs-role-meta-grid,
+.cs-root.cs-editorial .cs-dossier-facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cs-root.cs-editorial .cs-resume-split {
+  grid-template-columns: minmax(290px, 38%) minmax(0, 1fr);
+  gap: 28px;
+}
+
+/* ── 3. Responsive Pipeline (no hidden horizontal scroll) ────────────────── */
+.cs-root.cs-editorial .cs-pipeline-board,
+.cs-root.cs-editorial .cs-pipe-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  overflow-x: visible;
+}
+
+/* Flatten backing peel cards so Pipeline matches rest of Menty */
+.cs-root.cs-editorial .cs-pipe-stack {
+  padding-bottom: 0;
+}
+
+.cs-root.cs-editorial .cs-pipe-backing {
+  display: none;
+}
+
+.cs-root.cs-editorial .cs-pipe-stack:hover .cs-pipe-card {
+  transform: translateY(-1px);
+}
+
+/* ── 4. Flatten box-inside-box nested borders ────────────────────────────── */
+.cs-root.cs-editorial .cs-dossier {
+  gap: 16px;
+}
+
+.cs-root.cs-editorial .cs-dossier-facts {
+  padding: 14px 0;
+}
+
+.cs-root.cs-editorial .cs-ios-card-group {
+  border: 0;
+  border-bottom: 1px solid var(--cs-line);
+  border-radius: 0;
+  background: transparent;
+  margin-top: -16px;
+}
+
+.cs-root.cs-editorial .cs-ios-card-trigger {
+  padding: 14px 0;
+}
+
+.cs-root.cs-editorial .cs-ios-card-body {
+  padding: 0 0 14px;
+}
+
+.cs-root.cs-editorial .cs-note-bubble {
+  border-radius: 8px;
+  border-color: var(--cs-line);
+  background: transparent;
+}
+
+.cs-root.cs-editorial .cs-attach-chip {
+  border-color: var(--cs-line);
+  background: transparent;
+}
+
+/* ── 5. Strict 12px (0.75rem) typography floor ───────────────────────────── */
+.cs-root.cs-editorial .cs-seg-count,
+.cs-root.cs-editorial .cs-match-count,
+.cs-root.cs-editorial .cs-row-match-meta,
+.cs-root.cs-editorial .cs-note-bubble small,
+.cs-root.cs-editorial .cs-skill-demand,
+.cs-root.cs-editorial .cs-skill-roles,
+.cs-root.cs-editorial .cs-attach-size,
+.cs-root.cs-editorial .cs-row-apply-pill {
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.cs-root.cs-editorial .cs-paper .cs-paper-section-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+}
+
+.cs-root.cs-editorial .cs-dossier-summary,
+.cs-root.cs-editorial .cs-role-summary {
+  max-width: 68ch;
+  line-height: 1.55;
+}
+
+.cs-root.cs-editorial .cs-page-title,
+.cs-root.cs-editorial .cs-dossier-title {
+  text-wrap: balance;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1080px) {
+  .cs-root.cs-editorial .cs-pipeline-board,
+  .cs-root.cs-editorial .cs-pipe-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cs-root.cs-editorial .cs-split,
+  .cs-root.cs-editorial .cs-resume-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .cs-root.cs-editorial .cs-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+
+  .cs-root.cs-editorial .cs-kpi:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .cs-root.cs-editorial .cs-role-meta-grid,
+  .cs-root.cs-editorial .cs-dossier-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .cs-root.cs-editorial .cs-pipeline-board,
+  .cs-root.cs-editorial .cs-pipe-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-root.cs-editorial .cs-pipe-card {
+    transition-duration: 1ms !important;
+  }
+}

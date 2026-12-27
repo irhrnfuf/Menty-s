@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.git
+.gitignore
+menty-project.zip
+*.log

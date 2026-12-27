@@ -16,23 +16,42 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@astryxdesign/core": "^0.7.23",
+    "@astryxdesign/theme-neutral": "^0.7.23",
+    "@google/genai": "^3.6.1",
+    "@stylexjs/stylex": "^0.19.2",
+    "@supabase/supabase-js": "^2.120.0",
     "bcryptjs": "^3.0.3",
+    "cmdk": "^1.1.1",
     "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.0",
+    "gsap": "^3.15.1",
     "html-react-parser": "^6.1.9",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.73.0",
+    "mammoth": "^1.13.1",
+    "motion": "^15.0.3",
+    "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.5"
+    "react-router-dom": "^7.18.5",
+    "recharts": "^3.11.3",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "^0.7.23",
     "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
     "concurrently": "^10.0.7",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.14.0",
+    "shadcn": "^4.24.1",
+    "tailwindcss": "^4.3.5",
     "vite": "^8.3.8"
   }
 }

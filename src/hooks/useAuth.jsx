@@ -45,6 +45,17 @@ export function AuthProvider({ children }) {
     return nextUser;
   }, []);
 
+  const signInWithSso = useCallback(async (email) => {
+    const nextUser = await authService.loginWithSso(email);
+    setUser(nextUser);
+    try {
+      sessionStorage.setItem('mentys_auth_user', JSON.stringify(nextUser));
+    } catch {
+      // Session state remains available in memory if storage is disabled.
+    }
+    return nextUser;
+  }, []);
+
   const signOut = useCallback(async () => {
     let error = null;
     try {
@@ -66,8 +77,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, isLoading, signIn, signOut, updateUser }),
-    [user, isLoading, signIn, signOut, updateUser]
+    () => ({ user, isLoading, signIn, signInWithSso, signOut, updateUser }),
+    [user, isLoading, signIn, signInWithSso, signOut, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
