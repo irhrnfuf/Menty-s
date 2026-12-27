@@ -42,6 +42,8 @@ referenced-chatgpt-conversation-this-is-an/
 *.zip
 __pycache__/
 *.pyc
+promo-film/*.mp4
+promo-film/*.wav
 Menty-Preview/
 my-project/
 .agents/
