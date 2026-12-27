@@ -191,6 +191,66 @@ app.use('/api', apiLimiter);
 app.use('/api/rag/query', aiLimiter);
 app.use('/api/ai', aiLimiter);
 
+// Lightweight 30s TTL in-memory cache for read-heavy Supabase student endpoints
+// (auto-invalidated on any successful write to /api/student/*)
+const studentReadCache = new Map();
+const STUDENT_READ_CACHE_TTL_MS = 30 * 1000;
+const CACHEABLE_STUDENT_PATHS = new Set(['/portal-view', '/engagement', '/meetings', '/productivity']);
+
+function invalidateStudentReadCache(studentId) {
+  if (!studentId) {
+    studentReadCache.clear();
+    return;
+  }
+  const suffix = `::${studentId}`;
+  for (const key of studentReadCache.keys()) {
+    if (key.endsWith(suffix)) studentReadCache.delete(key);
+  }
+}
+
+app.use('/api/student', (req, res, next) => {
+  if (req.method !== 'GET') {
+    res.on('finish', () => {
+      if (res.statusCode < 400) {
+        const sid = req.body?.studentId || req.query?.studentId || '';
+        invalidateStudentReadCache(sid);
+      }
+    });
+    return next();
+  }
+  if (!CACHEABLE_STUDENT_PATHS.has(req.path)) return next();
+
+  const user = resolveAuthenticatedUser(req);
+  if (!user) return next();
+  const role = normalizeUserRole(user.role);
+  const requested = String(req.query?.studentId || '').trim();
+  const ownId = String(user.studentId || user.userId || '').trim();
+  if (role === 'student' && requested && requested !== ownId) {
+    return next(); // Let route handler return 403
+  }
+  const scopedId = role === 'student' ? ownId : (requested || ownId || 'student-1');
+  const cacheKey = `${role}::${req.path}::${scopedId}`;
+
+  const hit = studentReadCache.get(cacheKey);
+  if (hit && hit.expiresAt > Date.now()) {
+    res.setHeader('X-Menty-Cache', 'HIT');
+    return res.json(hit.body);
+  }
+
+  const origJson = res.json.bind(res);
+  res.json = (body) => {
+    if (res.statusCode >= 200 && res.statusCode < 300 && body && body.success !== false) {
+      studentReadCache.set(cacheKey, { body, expiresAt: Date.now() + STUDENT_READ_CACHE_TTL_MS });
+      if (studentReadCache.size > 500) {
+        const oldestKey = studentReadCache.keys().next().value;
+        if (oldestKey) studentReadCache.delete(oldestKey);
+      }
+    }
+    return origJson(body);
+  };
+  return next();
+});
+
 // ----------------------------------------------------------------------------
 // 4. Secure Credential Store & In-Memory Lockout Tracker (Requirement 4 & 3)
 // ----------------------------------------------------------------------------

@@ -56,6 +56,17 @@ function openAssistantWithPrompt(promptText) {
 
 const SPRING_LAYOUT = { type: 'spring', stiffness: 420, damping: 32, mass: 0.8 };
 
+const VALID_WIDGET_TYPES = new Set([
+  'project',
+  'task',
+  'note',
+  'calendar',
+  'forest',
+  'music',
+  'priorities',
+  'copilot'
+]);
+
 const WIDGET_PAGE_ROUTES = {
   project: '/student/projects',
   task: '/student/tasks',
@@ -902,7 +913,7 @@ export function WidgetGridContent({ target, title }) {
   const isFreeform = target === 'productivity' && isDesktop;
   const isUnifiedOverview = target === 'workspace';
   const rawWidgets = target === 'workspace' ? workspaceWidgets : productivityWidgets;
-  const widgets = rawWidgets.filter((w) => w.type !== 'attendance-rings');
+  const widgets = rawWidgets.filter((w) => w && VALID_WIDGET_TYPES.has(w.type));
 
   // When mounted on Student Overview, the entire #hubPanelHome acts as the drop workspace
   useEffect(() => {

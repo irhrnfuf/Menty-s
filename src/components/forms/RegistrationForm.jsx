@@ -10,7 +10,6 @@ import {
   Hash,
   LockKeyhole,
   Mail,
-  ShieldCheck,
   UserRound
 } from 'lucide-react';
 import { TextInput } from '@astryxdesign/core';
@@ -107,10 +106,10 @@ export default function RegistrationForm() {
   const metCount = passwordChecks.filter((c) => c.met).length;
   const strengthMeta =
     metCount >= 3
-      ? { label: 'Strong', color: 'var(--status-success)', activeSegments: 3 }
+      ? { label: 'Strong', color: '#6f9e7a', activeSegments: 3 }
       : metCount === 2
-        ? { label: 'Fair', color: 'var(--status-warning)', activeSegments: 2 }
-        : { label: 'Weak', color: 'var(--status-danger)', activeSegments: hasTypedPassword ? 1 : 0 };
+        ? { label: 'Fair', color: '#d8ad60', activeSegments: 2 }
+        : { label: 'Weak', color: '#d97962', activeSegments: hasTypedPassword ? 1 : 0 };
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -163,12 +162,8 @@ export default function RegistrationForm() {
         </div>
 
         <div className="auth-header">
-          <div className="security-badge" style={{ fontFamily: 'var(--font-mono)' }}>
-            <ShieldCheck className="lucide" />
-            <span>Student account registration</span>
-          </div>
           <h1>Create your student account</h1>
-          <p>Register with your student details to access the Menty student dashboard.</p>
+          <p>Enter your university details to open your student workspace</p>
         </div>
 
         {message && (
@@ -180,142 +175,183 @@ export default function RegistrationForm() {
 
         {registeredEmail ? (
           <div className="registration-success" role="status">
-            <p>Your account for <strong>{registeredEmail}</strong> has been created.</p>
+            <p>Your account for <strong>{registeredEmail}</strong> is ready.</p>
             <Link to="/login" className="auth-submit-btn">
               Continue to sign in <ArrowRight className="lucide" />
             </Link>
           </div>
         ) : (
           <form className="registration-form" onSubmit={handleSubmit} autoComplete="on" noValidate>
-            <div className="form-group">
-              <TextInput
-                id="registrationName"
-                name="name"
-                label="Full name"
-                isRequired
-                size="lg"
-                type="text"
-                autoComplete="name"
-                placeholder="Enter your full name"
-                maxLength={80}
-                startIcon={<UserRound className="lucide" size={16} />}
-                status={getFieldStatus('name', form.name)}
-                statusVariant="detached"
-                value={form.name}
-                onChange={(value) => setForm((current) => ({ ...current, name: value }))}
-                onBlur={() => markTouched('name')}
-              />
-            </div>
-
-            <div className="form-group">
-              <TextInput
-                id="registrationEmail"
-                name="email"
-                label="Student email"
-                isRequired
-                size="lg"
-                type="email"
-                autoComplete="email"
-                placeholder="name@university.edu"
-                maxLength={254}
-                startIcon={<Mail className="lucide" size={16} />}
-                status={getFieldStatus('email', form.email)}
-                statusVariant="detached"
-                value={form.email}
-                onChange={(value) => setForm((current) => ({ ...current, email: value }))}
-                onBlur={() => markTouched('email')}
-              />
-            </div>
-
-            <div className="form-group">
-              <TextInput
-                id="registrationRollNo"
-                name="rollNo"
-                label="Student ID / Roll number"
-                isRequired
-                size="lg"
-                type="text"
-                autoComplete="username"
-                placeholder="e.g. 22BCA041"
-                maxLength={32}
-                startIcon={<Hash className="lucide" size={16} />}
-                status={getFieldStatus('rollNo', form.rollNo)}
-                statusVariant="detached"
-                value={form.rollNo}
-                onChange={(value) => setForm((current) => ({ ...current, rollNo: value.toUpperCase() }))}
-                onBlur={() => markTouched('rollNo')}
-              />
-            </div>
-
-            <div className="form-group">
-              <TextInput
-                id="registrationDepartment"
-                name="department"
-                label="Department"
-                isRequired
-                size="lg"
-                type="text"
-                autoComplete="organization"
-                placeholder="Your department"
-                maxLength={100}
-                startIcon={<Building2 className="lucide" size={16} />}
-                status={getFieldStatus('department', form.department)}
-                statusVariant="detached"
-                value={form.department}
-                onChange={(value) => setForm((current) => ({ ...current, department: value }))}
-                onBlur={() => markTouched('department')}
-              />
-            </div>
-
-            <div className="form-group">
-              <TextInput
-                id="registrationCourse"
-                name="course"
-                label="Program / course"
-                isRequired
-                size="lg"
-                type="text"
-                autoComplete="organization-title"
-                placeholder="Program or course"
-                maxLength={100}
-                startIcon={<BookOpen className="lucide" size={16} />}
-                status={getFieldStatus('course', form.course)}
-                statusVariant="detached"
-                value={form.course}
-                onChange={(value) => setForm((current) => ({ ...current, course: value }))}
-                onBlur={() => markTouched('course')}
-              />
-            </div>
-
-            <div className="form-group">
-              <div style={{ position: 'relative' }}>
+            <div className="reg-grid">
+              <div className="form-group reg-span-2">
                 <TextInput
-                  id="registrationPassword"
-                  name="password"
-                  label="Password"
-                  isRequired
-                  size="lg"
-                  type={passwordVisible ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  placeholder="Create a password"
-                  maxLength={128}
-                  startIcon={<LockKeyhole className="lucide" size={16} />}
-                  status={passwordStatus}
-                  value={form.password}
-                  onChange={(value) => setForm((current) => ({ ...current, password: value }))}
+                  id="registrationName"
+                  name="name"
+                  label="Full name"
+                  size="md"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Meera Nair"
+                  maxLength={80}
+                  startIcon={<UserRound className="lucide" size={15} />}
+                  status={getFieldStatus('name', form.name)}
+                  statusVariant="detached"
+                  value={form.name}
+                  onChange={(value) => setForm((current) => ({ ...current, name: value }))}
+                  onBlur={() => markTouched('name')}
                 />
-                <button
-                  type="button"
-                  className="pwd-toggle-btn pwd-toggle-btn--input-bottom"
-                  style={{ right: hasTypedPassword ? '32px' : '10px' }}
-                  aria-label={passwordVisible ? 'Hide password' : 'Show password'}
-                  onClick={() => setPasswordVisible((visible) => !visible)}
-                >
-                  {passwordVisible ? <EyeOff className="lucide" /> : <Eye className="lucide" />}
-                </button>
+                {(touched.name || submitted) && fieldErrors.name && (
+                  <span className="reg-field-err">{fieldErrors.name}</span>
+                )}
               </div>
+
+              <div className="form-group">
+                <TextInput
+                  id="registrationEmail"
+                  name="email"
+                  label="Student email"
+                  size="md"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="name@university.edu"
+                  maxLength={254}
+                  startIcon={<Mail className="lucide" size={15} />}
+                  status={getFieldStatus('email', form.email)}
+                  statusVariant="detached"
+                  value={form.email}
+                  onChange={(value) => setForm((current) => ({ ...current, email: value }))}
+                  onBlur={() => markTouched('email')}
+                />
+                {(touched.email || submitted) && fieldErrors.email && (
+                  <span className="reg-field-err">{fieldErrors.email}</span>
+                )}
+              </div>
+
+              <div className="form-group">
+                <TextInput
+                  id="registrationRollNo"
+                  name="rollNo"
+                  label="Student ID"
+                  size="md"
+                  type="text"
+                  autoComplete="username"
+                  placeholder="22BCA041"
+                  maxLength={32}
+                  startIcon={<Hash className="lucide" size={15} />}
+                  status={getFieldStatus('rollNo', form.rollNo)}
+                  statusVariant="detached"
+                  value={form.rollNo}
+                  onChange={(value) => setForm((current) => ({ ...current, rollNo: value.toUpperCase() }))}
+                  onBlur={() => markTouched('rollNo')}
+                />
+                {(touched.rollNo || submitted) && fieldErrors.rollNo && (
+                  <span className="reg-field-err">{fieldErrors.rollNo}</span>
+                )}
+              </div>
+
+              <div className="form-group">
+                <TextInput
+                  id="registrationDepartment"
+                  name="department"
+                  label="Department"
+                  size="md"
+                  type="text"
+                  autoComplete="organization"
+                  placeholder="Computer Applications"
+                  maxLength={100}
+                  startIcon={<Building2 className="lucide" size={15} />}
+                  status={getFieldStatus('department', form.department)}
+                  statusVariant="detached"
+                  value={form.department}
+                  onChange={(value) => setForm((current) => ({ ...current, department: value }))}
+                  onBlur={() => markTouched('department')}
+                />
+                {(touched.department || submitted) && fieldErrors.department && (
+                  <span className="reg-field-err">{fieldErrors.department}</span>
+                )}
+              </div>
+
+              <div className="form-group">
+                <TextInput
+                  id="registrationCourse"
+                  name="course"
+                  label="Program"
+                  size="md"
+                  type="text"
+                  autoComplete="organization-title"
+                  placeholder="BCA Sem 4"
+                  maxLength={100}
+                  startIcon={<BookOpen className="lucide" size={15} />}
+                  status={getFieldStatus('course', form.course)}
+                  statusVariant="detached"
+                  value={form.course}
+                  onChange={(value) => setForm((current) => ({ ...current, course: value }))}
+                  onBlur={() => markTouched('course')}
+                />
+                {(touched.course || submitted) && fieldErrors.course && (
+                  <span className="reg-field-err">{fieldErrors.course}</span>
+                )}
+              </div>
+
+              <div className="form-group">
+                <div className="reg-pwd-wrap">
+                  <TextInput
+                    id="registrationPassword"
+                    name="password"
+                    label="Password"
+                    size="md"
+                    type={passwordVisible ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="8+ chars, number & symbol"
+                    maxLength={128}
+                    startIcon={<LockKeyhole className="lucide" size={15} />}
+                    status={passwordStatus}
+                    value={form.password}
+                    onChange={(value) => setForm((current) => ({ ...current, password: value }))}
+                  />
+                  <button
+                    type="button"
+                    className="pwd-toggle-btn pwd-toggle-btn--input-bottom"
+                    style={{ right: hasTypedPassword ? '32px' : '10px' }}
+                    aria-label={passwordVisible ? 'Hide password' : 'Show password'}
+                    onClick={() => setPasswordVisible((visible) => !visible)}
+                  >
+                    {passwordVisible ? <EyeOff className="lucide" size={15} /> : <Eye className="lucide" size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <div className="reg-pwd-wrap">
+                  <TextInput
+                    id="registrationConfirmPassword"
+                    name="confirmPassword"
+                    label="Confirm password"
+                    size="md"
+                    type={confirmPasswordVisible ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="Repeat password"
+                    maxLength={128}
+                    startIcon={<LockKeyhole className="lucide" size={15} />}
+                    status={confirmStatus}
+                    statusVariant="detached"
+                    value={form.confirmPassword}
+                    onChange={(value) => setForm((current) => ({ ...current, confirmPassword: value }))}
+                  />
+                  <button
+                    type="button"
+                    className="pwd-toggle-btn pwd-toggle-btn--input-bottom"
+                    style={{ right: hasTypedConfirm ? '32px' : '10px' }}
+                    aria-label={confirmPasswordVisible ? 'Hide confirmation password' : 'Show confirmation password'}
+                    onClick={() => setConfirmPasswordVisible((visible) => !visible)}
+                  >
+                    {confirmPasswordVisible ? <EyeOff className="lucide" size={15} /> : <Eye className="lucide" size={15} />}
+                  </button>
+                </div>
+              </div>
+
               <div
-                className={`pwd-checklist-collapse${hasTypedPassword ? ' is-open' : ''}`}
+                className={`pwd-checklist-collapse reg-span-2${hasTypedPassword ? ' is-open' : ''}`}
                 aria-hidden={!hasTypedPassword}
               >
                 <div className="pwd-checklist-inner">
@@ -339,8 +375,8 @@ export default function RegistrationForm() {
                       );
                     })}
                   </div>
-                  <div className="pwd-strength-estimate" style={{ fontFamily: 'var(--font-mono)' }}>
-                    Strength (estimate):{' '}
+                  <div className="pwd-strength-estimate">
+                    Strength:{' '}
                     <strong style={{ color: strengthMeta.color }}>
                       {strengthMeta.label}
                     </strong>
@@ -365,37 +401,7 @@ export default function RegistrationForm() {
               </div>
             </div>
 
-            <div className="form-group">
-              <div style={{ position: 'relative' }}>
-                <TextInput
-                  id="registrationConfirmPassword"
-                  name="confirmPassword"
-                  label="Confirm password"
-                  isRequired
-                  size="lg"
-                  type={confirmPasswordVisible ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  placeholder="Confirm your password"
-                  maxLength={128}
-                  startIcon={<LockKeyhole className="lucide" size={16} />}
-                  status={confirmStatus}
-                  statusVariant="detached"
-                  value={form.confirmPassword}
-                  onChange={(value) => setForm((current) => ({ ...current, confirmPassword: value }))}
-                />
-                <button
-                  type="button"
-                  className="pwd-toggle-btn pwd-toggle-btn--input-bottom"
-                  style={{ right: hasTypedConfirm ? '32px' : '10px' }}
-                  aria-label={confirmPasswordVisible ? 'Hide confirmation password' : 'Show confirmation password'}
-                  onClick={() => setConfirmPasswordVisible((visible) => !visible)}
-                >
-                  {confirmPasswordVisible ? <EyeOff className="lucide" /> : <Eye className="lucide" />}
-                </button>
-              </div>
-            </div>
-
-            <Button type="submit" className="auth-submit-btn" disabled={isSubmitting}>
+            <Button type="submit" className="auth-submit-btn reg-submit-btn" disabled={isSubmitting}>
               <span className="btn-text">{isSubmitting ? 'Creating account...' : 'Create account'}</span>
               <ArrowRight className="btn-icon lucide" />
             </Button>

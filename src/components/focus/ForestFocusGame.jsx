@@ -29,7 +29,7 @@ export default function ForestFocusGame({ inline = false } = {}) {
     focusMinutes: 0
   });
 
-  // Poll #forestFocusMount when rendered as a primary Overview card (not inline in a widget tile)
+  // Mount immediately into #forestFocusMount via MutationObserver (zero 350ms empty-box delay)
   useEffect(() => {
     if (inline) return undefined;
     const syncHost = () => {
@@ -43,8 +43,16 @@ export default function ForestFocusGame({ inline = false } = {}) {
       }
     };
     syncHost();
-    const id = setInterval(syncHost, 350);
-    return () => clearInterval(id);
+    let observer = null;
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      observer = new MutationObserver(syncHost);
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+    const id = setInterval(syncHost, 1200);
+    return () => {
+      observer?.disconnect();
+      clearInterval(id);
+    };
   }, [inline]);
 
   // Load persisted focus streak & sync with backend
