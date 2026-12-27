@@ -21,23 +21,6 @@
   isolation: isolate;
 }
 
-/* Subtle warm archival dot-grid wash — zero neon, zero purple */
-.mcp-ambient {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(280px 180px at 18% 12%, rgba(216, 173, 96, 0.075), transparent 72%),
-    radial-gradient(240px 160px at 88% 85%, rgba(217, 121, 98, 0.055), transparent 74%);
-}
-
-:root[data-theme="light"] .mcp-ambient {
-  background:
-    radial-gradient(280px 180px at 18% 12%, rgba(140, 94, 17, 0.06), transparent 72%),
-    radial-gradient(240px 160px at 88% 85%, rgba(154, 52, 18, 0.045), transparent 74%);
-}
-
 /* ── Top Meta Bar ────────────────────────────────────────────────────────── */
 .mcp-head {
   display: flex;
@@ -52,15 +35,6 @@
   align-items: center;
   gap: 7px;
   min-width: 0;
-}
-
-.mcp-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--status-warning, #d8ad60);
-  box-shadow: 0 0 0 3px rgba(216, 173, 96, 0.16);
-  flex-shrink: 0;
 }
 
 .mcp-eyebrow {
@@ -160,6 +134,14 @@
 .mcp-eye-well .eyt {
   width: 82px;
   height: 82px;
+}
+
+/* Place the poke chat bubble cleanly BELOW the EyeTracker so it never covers the headline/copy */
+.mcp-eye-well .eyt-say {
+  left: 0;
+  top: calc(100% + 8px);
+  transform-origin: top left;
+  z-index: 20;
 }
 
 .mcp-copy {

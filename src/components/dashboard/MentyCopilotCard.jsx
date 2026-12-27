@@ -72,11 +72,8 @@ export default function MentyCopilotCard({
 
   return (
     <div className="mcp-card">
-      <div className="mcp-ambient" aria-hidden="true" />
-
       <header className="mcp-head">
         <div className="mcp-eyebrow-group">
-          <span className="mcp-dot" aria-hidden="true" />
           <span className="mcp-eyebrow">{cfg.eyebrow}</span>
           <span className="mcp-sep" aria-hidden="true">·</span>
           <span className="mcp-status">{cfg.status}</span>
