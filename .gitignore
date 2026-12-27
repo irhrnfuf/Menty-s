@@ -40,6 +40,8 @@ referenced-chatgpt-conversation-this-is-an/
 
 # Local archives, previews & agent tooling
 *.zip
+__pycache__/
+*.pyc
 Menty-Preview/
 my-project/
 .agents/
