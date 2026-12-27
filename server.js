@@ -240,8 +240,95 @@ const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 // Secure Server-Side Session Store & Audit Logger (Requirement 5)
 // ----------------------------------------------------------------------------
 const SESSION_STORE = new Map();
+const REVOKED_SESSION_TOKENS = new Map(); // token -> expiresAtMs
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
 const SESSION_COOKIE_NAME = 'mentys_session';
+const SESSION_SIGNING_SECRET =
+  process.env.SESSION_SECRET ||
+  (IS_PROD
+    ? crypto.randomBytes(32).toString('hex')
+    : 'menty-local-dev-session-secret-change-in-prod');
+
+if (IS_PROD && !process.env.SESSION_SECRET) {
+  console.warn('[Auth] WARNING: SESSION_SECRET env var is not set — set a shared SESSION_SECRET across all production replicas for stateless sessions.');
+}
+
+function signStatelessSession(sessionData) {
+  const payload = {
+    u: sessionData.userId,
+    n: sessionData.name,
+    d: sessionData.department || '',
+    r: sessionData.role,
+    e: sessionData.email,
+    s: sessionData.studentId || null,
+    o: sessionData.rollNo || null,
+    iat: sessionData.createdAt || Date.now(),
+    exp: sessionData.expiresAt || Date.now() + SESSION_TTL_MS,
+    jti: crypto.randomBytes(12).toString('hex')
+  };
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SESSION_SIGNING_SECRET)
+    .update(encoded)
+    .digest('base64url');
+  return `v1.${encoded}.${sig}`;
+}
+
+function verifyStatelessSession(token) {
+  if (!token || typeof token !== 'string' || !token.startsWith('v1.')) return null;
+  if (REVOKED_SESSION_TOKENS.has(token)) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [, encoded, sig] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', SESSION_SIGNING_SECRET)
+    .update(encoded)
+    .digest('base64url');
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+    if (!payload || typeof payload.exp !== 'number' || Date.now() > payload.exp) {
+      return null;
+    }
+    return {
+      userId: payload.u,
+      name: payload.n,
+      department: payload.d,
+      role: payload.r,
+      email: payload.e,
+      studentId: payload.s || null,
+      rollNo: payload.o || null,
+      createdAt: payload.iat || Date.now(),
+      expiresAt: payload.exp
+    };
+  } catch {
+    return null;
+  }
+}
+
+function getActiveSessionFromToken(token) {
+  if (!token) return null;
+  if (REVOKED_SESSION_TOKENS.has(token)) return null;
+
+  const cached = SESSION_STORE.get(token);
+  if (cached) {
+    if (Date.now() <= cached.expiresAt) return cached;
+    SESSION_STORE.delete(token);
+    return null;
+  }
+
+  // Stateless HMAC fallback: works seamlessly across multiple replicas without shared RAM
+  const verified = verifyStatelessSession(token);
+  if (verified) {
+    SESSION_STORE.set(token, verified);
+    return verified;
+  }
+  return null;
+}
 
 function persistSessionToDb(token, sessionData) {
   if (!supabaseAdmin || !token || !sessionData) return;
@@ -577,8 +664,7 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
   deleteLockoutFromDb(cleanIdentifier);
   logSecurityEvent('LOGIN', cleanIdentifier, req.ip, 'SUCCESS');
 
-  // Requirement 5: Create a server-side session with high-entropy token
-  const sessionToken = generateSecureToken();
+  // Requirement 5: Create a stateless HMAC-signed session token (works across replicas)
   const sessionData = {
     userId: user.id,
     name: user.name,
@@ -591,9 +677,9 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
     createdAt: Date.now(),
     expiresAt: Date.now() + SESSION_TTL_MS
   };
+  const sessionToken = signStatelessSession(sessionData);
 
   SESSION_STORE.set(sessionToken, sessionData);
-  persistSessionToDb(sessionToken, sessionData);
   persistSessionToDb(sessionToken, sessionData);
 
   // Requirement 5: Set HttpOnly, Secure, SameSite=Strict cookie
@@ -660,7 +746,6 @@ app.post('/api/auth/sso', authLimiter, async (req, res) => {
   deleteLockoutFromDb(cleanEmail);
   logSecurityEvent('SSO_LOGIN', cleanEmail, req.ip, 'SUCCESS', { provider: 'University Portal SSO' });
 
-  const sessionToken = generateSecureToken();
   const sessionData = {
     userId: user.id,
     name: user.name,
@@ -673,6 +758,7 @@ app.post('/api/auth/sso', authLimiter, async (req, res) => {
     createdAt: Date.now(),
     expiresAt: Date.now() + SESSION_TTL_MS
   };
+  const sessionToken = signStatelessSession(sessionData);
 
   SESSION_STORE.set(sessionToken, sessionData);
   persistSessionToDb(sessionToken, sessionData);
@@ -1049,7 +1135,7 @@ app.get('/api/auth/me', (req, res) => {
     return res.status(401).json({ success: false, message: 'No active session' });
   }
 
-  const session = SESSION_STORE.get(token);
+  const session = getActiveSessionFromToken(token);
 
   if (!session || Date.now() > session.expiresAt) {
     if (token) {
@@ -1121,8 +1207,7 @@ app.post('/api/auth/switch-persona', (req, res) => {
     return res.status(404).json({ success: false, message: 'Requested demo persona not found in SaaS tenant registry.' });
   }
 
-  // Issue new active session for the switched persona
-  const sessionToken = generateSecureToken();
+  // Issue new active stateless HMAC-signed session for the switched persona
   const sessionData = {
     userId: user.id,
     name: user.name,
@@ -1135,6 +1220,7 @@ app.post('/api/auth/switch-persona', (req, res) => {
     createdAt: Date.now(),
     expiresAt: Date.now() + SESSION_TTL_MS
   };
+  const sessionToken = signStatelessSession(sessionData);
 
   SESSION_STORE.set(sessionToken, sessionData);
   persistSessionToDb(sessionToken, sessionData);
@@ -5037,13 +5123,7 @@ ragOrchestrator.rebuildIndex();
 // RBAC & Session Helper for Student Context Resolution
 function hasValidSession(req) {
   const token = req.cookies ? req.cookies[SESSION_COOKIE_NAME] : null;
-  if (token && SESSION_STORE.has(token)) {
-    const session = SESSION_STORE.get(token);
-    if (Date.now() <= session.expiresAt) {
-      return true;
-    }
-  }
-  return false;
+  return Boolean(getActiveSessionFromToken(token));
 }
 
 function normalizeUserRole(role) {
@@ -5056,12 +5136,8 @@ function normalizeUserRole(role) {
 
 function resolveAuthenticatedUser(req) {
   const token = req.cookies ? req.cookies[SESSION_COOKIE_NAME] : null;
-  if (token && SESSION_STORE.has(token)) {
-    const session = SESSION_STORE.get(token);
-    if (Date.now() <= session.expiresAt) {
-      return session;
-    }
-  }
+  const session = getActiveSessionFromToken(token);
+  if (session) return session;
   // Default fallback user for development/demo (Faculty Mentor Prof. Arjun)
   return {
     userId: 'fac-001',
