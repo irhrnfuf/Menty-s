@@ -12,7 +12,6 @@ import {
   Music2,
   NotebookPen,
   Plus,
-  Sparkles,
   SquareCheck,
   X
 } from 'lucide-react';
@@ -20,14 +19,29 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useStudentProductivity } from '../../hooks/useStudentProductivity.js';
 import { useWidgetEditMode } from '../../hooks/useWidgetEditMode.js';
 
+function StaticEyeTrackerIcon({ size = 18 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect x="6.5" y="7.5" width="4" height="9" rx="2" fill="currentColor" />
+      <rect x="13.5" y="7.5" width="4" height="9" rx="2" fill="currentColor" />
+    </svg>
+  );
+}
+
 const GALLERY_ITEMS = [
   {
     type: 'copilot',
     title: 'Menty Co-Pilot',
     subtitle: 'AI study & attendance assistant',
     size: 'md',
-    accent: '#242321',
-    icon: Sparkles
+    accent: '#f1f0ed',
+    icon: StaticEyeTrackerIcon
   },
   {
     type: 'priorities',
@@ -178,8 +192,11 @@ export function WidgetGalleryDrawer({ open, onClose }) {
                   >
                     <div className="wg-card-top">
                       <div className="wg-card-meta">
-                        <span className="wg-card-icon" style={{ background: item.accent }}>
-                          <Icon size={15} strokeWidth={2.2} />
+                        <span
+                          className={`wg-card-icon ${item.type === 'copilot' ? 'wg-card-icon--copilot' : ''}`}
+                          style={item.type === 'copilot' ? undefined : { background: item.accent }}
+                        >
+                          <Icon size={item.type === 'copilot' ? 18 : 15} strokeWidth={2.2} />
                         </span>
                         <div>
                           <strong>{item.title}</strong>

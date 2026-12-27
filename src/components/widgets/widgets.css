@@ -1558,6 +1558,16 @@
   flex-shrink: 0;
 }
 
+.wg-card-icon--copilot {
+  background: #f1f0ed;
+  color: #171717;
+}
+
+:root[data-theme="light"] .wg-card-icon--copilot {
+  background: #171717;
+  color: #f1f0ed;
+}
+
 .wg-card-meta strong {
   display: block;
   font-size: 13.5px;
