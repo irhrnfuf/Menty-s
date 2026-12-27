@@ -12,7 +12,6 @@ import {
   Mail,
   UserRound
 } from 'lucide-react';
-import { TextInput } from '@astryxdesign/core';
 import { Link } from 'react-router-dom';
 import Button from '../common/Button.jsx';
 import MentyLogo from '../common/MentyLogo.jsx';
@@ -184,135 +183,127 @@ export default function RegistrationForm() {
           <form className="registration-form" onSubmit={handleSubmit} autoComplete="on" noValidate>
             <div className="reg-grid">
               <div className="form-group reg-span-2">
-                <TextInput
-                  id="registrationName"
-                  name="name"
-                  label="Full name"
-                  size="md"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Meera Nair"
-                  maxLength={80}
-                  startIcon={<UserRound className="lucide" size={15} />}
-                  status={getFieldStatus('name', form.name)}
-                  statusVariant="detached"
-                  value={form.name}
-                  onChange={(value) => setForm((current) => ({ ...current, name: value }))}
-                  onBlur={() => markTouched('name')}
-                />
+                <label htmlFor="registrationName">Full name</label>
+                <div className={`input-wrap${(touched.name || submitted) && fieldErrors.name ? ' is-invalid' : ''}`}>
+                  <UserRound className="input-icon lucide" size={15} />
+                  <input
+                    id="registrationName"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Meera Nair"
+                    maxLength={80}
+                    value={form.name}
+                    onChange={updateField}
+                    onBlur={() => markTouched('name')}
+                  />
+                </div>
                 {(touched.name || submitted) && fieldErrors.name && (
                   <span className="reg-field-err">{fieldErrors.name}</span>
                 )}
               </div>
 
               <div className="form-group">
-                <TextInput
-                  id="registrationEmail"
-                  name="email"
-                  label="Student email"
-                  size="md"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="name@university.edu"
-                  maxLength={254}
-                  startIcon={<Mail className="lucide" size={15} />}
-                  status={getFieldStatus('email', form.email)}
-                  statusVariant="detached"
-                  value={form.email}
-                  onChange={(value) => setForm((current) => ({ ...current, email: value }))}
-                  onBlur={() => markTouched('email')}
-                />
+                <label htmlFor="registrationEmail">Student email</label>
+                <div className={`input-wrap${(touched.email || submitted) && fieldErrors.email ? ' is-invalid' : ''}`}>
+                  <Mail className="input-icon lucide" size={15} />
+                  <input
+                    id="registrationEmail"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="name@university.edu"
+                    maxLength={254}
+                    value={form.email}
+                    onChange={updateField}
+                    onBlur={() => markTouched('email')}
+                  />
+                </div>
                 {(touched.email || submitted) && fieldErrors.email && (
                   <span className="reg-field-err">{fieldErrors.email}</span>
                 )}
               </div>
 
               <div className="form-group">
-                <TextInput
-                  id="registrationRollNo"
-                  name="rollNo"
-                  label="Student ID"
-                  size="md"
-                  type="text"
-                  autoComplete="username"
-                  placeholder="22BCA041"
-                  maxLength={32}
-                  startIcon={<Hash className="lucide" size={15} />}
-                  status={getFieldStatus('rollNo', form.rollNo)}
-                  statusVariant="detached"
-                  value={form.rollNo}
-                  onChange={(value) => setForm((current) => ({ ...current, rollNo: value.toUpperCase() }))}
-                  onBlur={() => markTouched('rollNo')}
-                />
+                <label htmlFor="registrationRollNo">Student ID</label>
+                <div className={`input-wrap${(touched.rollNo || submitted) && fieldErrors.rollNo ? ' is-invalid' : ''}`}>
+                  <Hash className="input-icon lucide" size={15} />
+                  <input
+                    id="registrationRollNo"
+                    name="rollNo"
+                    type="text"
+                    autoComplete="username"
+                    placeholder="22BCA041"
+                    maxLength={32}
+                    value={form.rollNo}
+                    onChange={(e) => setForm((current) => ({ ...current, rollNo: e.target.value.toUpperCase() }))}
+                    onBlur={() => markTouched('rollNo')}
+                  />
+                </div>
                 {(touched.rollNo || submitted) && fieldErrors.rollNo && (
                   <span className="reg-field-err">{fieldErrors.rollNo}</span>
                 )}
               </div>
 
               <div className="form-group">
-                <TextInput
-                  id="registrationDepartment"
-                  name="department"
-                  label="Department"
-                  size="md"
-                  type="text"
-                  autoComplete="organization"
-                  placeholder="Computer Applications"
-                  maxLength={100}
-                  startIcon={<Building2 className="lucide" size={15} />}
-                  status={getFieldStatus('department', form.department)}
-                  statusVariant="detached"
-                  value={form.department}
-                  onChange={(value) => setForm((current) => ({ ...current, department: value }))}
-                  onBlur={() => markTouched('department')}
-                />
+                <label htmlFor="registrationDepartment">Department</label>
+                <div className={`input-wrap${(touched.department || submitted) && fieldErrors.department ? ' is-invalid' : ''}`}>
+                  <Building2 className="input-icon lucide" size={15} />
+                  <input
+                    id="registrationDepartment"
+                    name="department"
+                    type="text"
+                    autoComplete="organization"
+                    placeholder="Computer Applications"
+                    maxLength={100}
+                    value={form.department}
+                    onChange={updateField}
+                    onBlur={() => markTouched('department')}
+                  />
+                </div>
                 {(touched.department || submitted) && fieldErrors.department && (
                   <span className="reg-field-err">{fieldErrors.department}</span>
                 )}
               </div>
 
               <div className="form-group">
-                <TextInput
-                  id="registrationCourse"
-                  name="course"
-                  label="Program"
-                  size="md"
-                  type="text"
-                  autoComplete="organization-title"
-                  placeholder="BCA Sem 4"
-                  maxLength={100}
-                  startIcon={<BookOpen className="lucide" size={15} />}
-                  status={getFieldStatus('course', form.course)}
-                  statusVariant="detached"
-                  value={form.course}
-                  onChange={(value) => setForm((current) => ({ ...current, course: value }))}
-                  onBlur={() => markTouched('course')}
-                />
+                <label htmlFor="registrationCourse">Program</label>
+                <div className={`input-wrap${(touched.course || submitted) && fieldErrors.course ? ' is-invalid' : ''}`}>
+                  <BookOpen className="input-icon lucide" size={15} />
+                  <input
+                    id="registrationCourse"
+                    name="course"
+                    type="text"
+                    autoComplete="organization-title"
+                    placeholder="BCA Sem 4"
+                    maxLength={100}
+                    value={form.course}
+                    onChange={updateField}
+                    onBlur={() => markTouched('course')}
+                  />
+                </div>
                 {(touched.course || submitted) && fieldErrors.course && (
                   <span className="reg-field-err">{fieldErrors.course}</span>
                 )}
               </div>
 
               <div className="form-group">
-                <div className="reg-pwd-wrap">
-                  <TextInput
+                <label htmlFor="registrationPassword">Password</label>
+                <div className={`input-wrap${submitted && !allPasswordRulesMet ? ' is-invalid' : ''}`}>
+                  <LockKeyhole className="input-icon lucide" size={15} />
+                  <input
                     id="registrationPassword"
                     name="password"
-                    label="Password"
-                    size="md"
                     type={passwordVisible ? 'text' : 'password'}
                     autoComplete="new-password"
                     placeholder="8+ chars, number & symbol"
                     maxLength={128}
-                    startIcon={<LockKeyhole className="lucide" size={15} />}
-                    status={passwordStatus}
                     value={form.password}
-                    onChange={(value) => setForm((current) => ({ ...current, password: value }))}
+                    onChange={updateField}
                   />
                   <button
                     type="button"
-                    className="pwd-toggle-btn pwd-toggle-btn--input-bottom"
-                    style={{ right: hasTypedPassword ? '32px' : '10px' }}
+                    className="pwd-toggle-btn"
                     aria-label={passwordVisible ? 'Hide password' : 'Show password'}
                     onClick={() => setPasswordVisible((visible) => !visible)}
                   >
@@ -322,26 +313,22 @@ export default function RegistrationForm() {
               </div>
 
               <div className="form-group">
-                <div className="reg-pwd-wrap">
-                  <TextInput
+                <label htmlFor="registrationConfirmPassword">Confirm password</label>
+                <div className={`input-wrap${hasTypedConfirm && !passwordsMatch ? ' is-invalid' : ''}`}>
+                  <LockKeyhole className="input-icon lucide" size={15} />
+                  <input
                     id="registrationConfirmPassword"
                     name="confirmPassword"
-                    label="Confirm password"
-                    size="md"
                     type={confirmPasswordVisible ? 'text' : 'password'}
                     autoComplete="new-password"
                     placeholder="Repeat password"
                     maxLength={128}
-                    startIcon={<LockKeyhole className="lucide" size={15} />}
-                    status={confirmStatus}
-                    statusVariant="detached"
                     value={form.confirmPassword}
-                    onChange={(value) => setForm((current) => ({ ...current, confirmPassword: value }))}
+                    onChange={updateField}
                   />
                   <button
                     type="button"
-                    className="pwd-toggle-btn pwd-toggle-btn--input-bottom"
-                    style={{ right: hasTypedConfirm ? '32px' : '10px' }}
+                    className="pwd-toggle-btn"
                     aria-label={confirmPasswordVisible ? 'Hide confirmation password' : 'Show confirmation password'}
                     onClick={() => setConfirmPasswordVisible((visible) => !visible)}
                   >

@@ -4965,6 +4965,8 @@ body:has(#authScreen:not([hidden])) {
 }
 
 .registration-form label {
+  display: block;
+  margin-bottom: 6px;
   color: var(--text-primary) !important;
   font-size: 12.5px;
   font-weight: 500;
@@ -5205,23 +5207,33 @@ body:has(#authScreen:not([hidden])) {
 
 .input-wrap input {
   width: 100%;
-  height: 42px;
+  height: 40px;
   box-sizing: border-box;
   border: 1px solid var(--border-primary);
   border-radius: 10px;
-  padding: 0 42px 0 40px !important;
+  padding: 0 38px 0 38px !important;
   font-family: var(--font-sans, var(--font-body));
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--text-primary);
   background: var(--background-primary);
   outline: none;
+  box-shadow: none;
   line-height: 1;
-  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .input-wrap input:focus {
   border-color: var(--text-secondary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-primary) 8%, transparent);
+  box-shadow: none;
+  outline: none;
+}
+
+.input-wrap.is-invalid input {
+  border-color: #d97962;
+}
+
+:root[data-theme="light"] .input-wrap.is-invalid input {
+  border-color: #a93535;
 }
 
 @media (max-width: 640px) {
