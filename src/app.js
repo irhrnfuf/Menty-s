@@ -7186,21 +7186,76 @@ function renderCohortDetailPane(student) {
 
   const history = Array.isArray(student.attendanceHistory) && student.attendanceHistory.length > 0
     ? student.attendanceHistory.slice(-6)
-    : [{ label: 'Now', pct: latestPct }];
+    : [];
 
-  const barsHtml = history
-    .map((pt, idx) => {
-      const val = Math.max(8, Math.min(100, Number(pt.pct) || 0));
-      const isLatest = idx === history.length - 1;
-      const lbl = pt.month || pt.label || pt.week || `M${idx + 1}`;
-      return `
-        <div class="cd-bar-col" title="${escapeHtml(String(lbl))}: ${val}%">
-          <div class="cd-bar-rect ${isLatest ? `is-latest ${toneClass}` : ''}" style="height: ${val}%"></div>
-          <span class="cd-bar-lbl">${escapeHtml(String(lbl).slice(0, 3))}</span>
+  let historySectionHtml = '';
+  if (history.length >= 2) {
+    const svgW = 300;
+    const svgH = 74;
+    const padX = 12;
+    const padY = 10;
+    const plotW = svgW - padX * 2;
+    const plotH = svgH - padY * 2;
+    const toY = (v) => padY + plotH * (1 - Math.max(0, Math.min(100, v)) / 100);
+    const pts = history.map((pt, i) => {
+      const val = Math.max(0, Math.min(100, Number(pt.pct) || 0));
+      const x = padX + (plotW * i) / (history.length - 1);
+      const y = toY(val);
+      const lbl = String(pt.month || pt.label || pt.week || `M${i + 1}`).slice(0, 3);
+      return { x, y, val, lbl };
+    });
+    const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(svgH - padY).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(svgH - padY).toFixed(1)} Z`;
+    const cutoffY = toY(75).toFixed(1);
+    const firstVal = pts[0].val;
+    const trendDiff = latestPct - firstVal;
+    const trendCopy = trendDiff > 0 ? `+${trendDiff}% over term` : trendDiff < 0 ? `${trendDiff}% over term` : 'Steady over term';
+
+    historySectionHtml = `
+      <div class="cd-trend">
+        <div class="cd-section-head">
+          <span class="cd-section-label">Attendance trend</span>
+          <span class="cd-section-meta">${trendCopy}</span>
         </div>
-      `;
-    })
-    .join('');
+        <div class="cd-spark-wrap">
+          <svg class="cd-spark-svg ${toneClass}" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="${padX}" y1="${cutoffY}" x2="${svgW - padX}" y2="${cutoffY}" class="cd-spark-cutoff" />
+            <path d="${areaPath}" class="cd-spark-area" />
+            <path d="${linePath}" class="cd-spark-line" />
+            ${pts.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === pts.length - 1 ? 3.5 : 2.2}" class="cd-spark-node ${i === pts.length - 1 ? 'is-latest' : ''}" />`).join('')}
+          </svg>
+          <div class="cd-spark-labels">
+            ${pts.map((p) => `<span>${escapeHtml(p.lbl)}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    const marginText = delta >= 0 ? `+${delta}%` : `${delta}%`;
+    const bufferClasses = delta >= 0 ? `${Math.max(1, Math.floor(delta / 3))} classes buffer` : `${Math.max(1, Math.ceil(Math.abs(delta) / 2.5))} classes to recover`;
+    historySectionHtml = `
+      <div class="cd-trend">
+        <div class="cd-section-head">
+          <span class="cd-section-label">Term snapshot</span>
+          <span class="cd-section-meta">${bufferClasses}</span>
+        </div>
+        <div class="cd-snapshot-grid">
+          <div class="cd-snap-cell">
+            <span class="cd-snap-lbl">Current</span>
+            <strong class="cd-snap-val ${toneClass}">${latestPct}%</strong>
+          </div>
+          <div class="cd-snap-cell">
+            <span class="cd-snap-lbl">Cutoff</span>
+            <strong class="cd-snap-val">75%</strong>
+          </div>
+          <div class="cd-snap-cell">
+            <span class="cd-snap-lbl">Margin</span>
+            <strong class="cd-snap-val ${toneClass}">${marginText}</strong>
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   pane.innerHTML = `
     <div class="cd-detail-top">
@@ -7228,10 +7283,7 @@ function renderCohortDetailPane(student) {
         </div>
       </div>
 
-      <div class="cd-trend">
-        <span class="cd-section-label">Attendance history</span>
-        <div class="cd-bars">${barsHtml}</div>
-      </div>
+      ${historySectionHtml}
 
       <div class="cd-kv-list">
         <div class="cd-kv-row">
