@@ -382,6 +382,66 @@ const SPHERE_ITEMS = [
     kind: 'poster',
     title: 'Mewtwo Cel Frame',
     src: '/images/campus/campus-15-mewtwo-cel.jpg'
+  },
+  {
+    id: 'campus-16',
+    kind: 'poster',
+    title: 'Beanheadkid — Gold Grill Beanie',
+    src: '/images/campus/campus-16-gold-grill-beanie.jpg'
+  },
+  {
+    id: 'campus-17',
+    kind: 'poster',
+    title: 'Odimbu — Prism Visor Portrait',
+    src: '/images/campus/campus-17-prism-visor-sketch.jpg'
+  },
+  {
+    id: 'campus-18',
+    kind: 'poster',
+    title: 'Got That Dawg in Me',
+    src: '/images/campus/campus-18-dawg-in-me.jpg'
+  },
+  {
+    id: 'campus-19',
+    kind: 'poster',
+    title: 'Freedom / Creativity — Sketchbook',
+    src: '/images/campus/campus-19-freedom-creativity-sketchbook.jpg'
+  },
+  {
+    id: 'campus-20',
+    kind: 'poster',
+    title: 'Full Fury of My Terrifying Anger',
+    src: '/images/campus/campus-20-gumball-fury.jpg'
+  },
+  {
+    id: 'campus-21',
+    kind: 'poster',
+    title: 'Chop',
+    src: '/images/campus/campus-21-chop-puppy.jpg'
+  },
+  {
+    id: 'campus-22',
+    kind: 'poster',
+    title: 'Campus Plaza Skate Session',
+    src: '/images/campus/campus-22-campus-skate-session.jpg'
+  },
+  {
+    id: 'campus-23',
+    kind: 'poster',
+    title: 'Lo-Fi Skateboard Stance',
+    src: '/images/campus/campus-23-grainy-skateboard-deck.jpg'
+  },
+  {
+    id: 'campus-24',
+    kind: 'poster',
+    title: 'Black Cat — Sign of the Times',
+    src: '/images/campus/campus-24-cat-sign-of-the-times.jpg'
+  },
+  {
+    id: 'campus-25',
+    kind: 'poster',
+    title: 'Everything Is So Clear Now',
+    src: '/images/campus/campus-25-darwin-so-clear.jpg'
   }
 ];
 
