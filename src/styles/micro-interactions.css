@@ -1,0 +1,229 @@
+/* ==========================================================================
+   Menty Global Micro-Interactions Layer
+   Fast (<260ms), interruptible, composite-only, hover-gated, reduced-motion safe.
+   ========================================================================== */
+
+:root {
+  --mi-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --mi-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ── 1. Universal Tactile Press Feedback (0.97 scale on :active) ────────── */
+button:not(:disabled),
+a.auth-submit-btn,
+.primary-button,
+.secondary-button,
+.ghost-button,
+.text-button,
+.cancel-btn,
+.hub-alert-btn,
+.hub-link-btn,
+.mw-chip-btn,
+.mw-link-btn,
+.mw-icon-round,
+.mw-preset-pill,
+.aw-pill-btn,
+.wg-add-btn,
+.wg-launcher-pill,
+.sso-account-btn,
+.sso-btn,
+.auth-submit-btn {
+  transition:
+    transform 120ms var(--mi-ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.primary-button:active:not(:disabled),
+.secondary-button:active:not(:disabled),
+.ghost-button:active:not(:disabled),
+.cancel-btn:active:not(:disabled),
+.hub-alert-btn:active:not(:disabled),
+.mw-chip-btn:active:not(:disabled),
+.mw-preset-pill:active:not(:disabled),
+.aw-pill-btn:active:not(:disabled),
+.wg-add-btn:active:not(:disabled),
+.wg-launcher-pill:active:not(:disabled),
+.sso-account-btn:active:not(:disabled),
+.sso-btn:active:not(:disabled),
+.auth-submit-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.mw-icon-round:active:not(:disabled),
+.icon-button:active:not(:disabled) {
+  transform: scale(0.93);
+}
+
+/* ── 2. Directional Icon Nudges on Fine-Pointer Hover ───────────────────── */
+@media (hover: hover) and (pointer: fine) {
+  /* Right arrow / chevron nudge */
+  button svg,
+  a svg,
+  button i[data-lucide],
+  a i[data-lucide] {
+    transition: transform 160ms var(--mi-ease-out);
+  }
+
+  button:hover:not(:disabled) .lucide-arrow-right,
+  button:hover:not(:disabled) .lucide-chevron-right,
+  a:hover .lucide-arrow-right,
+  a:hover .lucide-chevron-right {
+    transform: translateX(3px);
+  }
+
+  /* External / diagonal arrow nudge */
+  button:hover:not(:disabled) .lucide-arrow-up-right,
+  a:hover .lucide-arrow-up-right {
+    transform: translate(2px, -2px);
+  }
+
+  /* Send arrow-up subtle lift */
+  .mp-send-btn:hover:not(:disabled) svg,
+  .compose-send-btn:hover:not(:disabled) svg {
+    transform: translateY(-1.5px);
+  }
+
+  /* Plus icon crisp quarter-turn on Add buttons */
+  .wg-add-btn:hover:not(:disabled) svg,
+  .mw-chip-btn:hover:not(:disabled) .lucide-plus {
+    transform: rotate(90deg);
+  }
+
+  /* Back arrow nudge left */
+  button:hover:not(:disabled) .lucide-arrow-left,
+  a:hover .lucide-arrow-left {
+    transform: translateX(-3px);
+  }
+}
+
+/* ── 3. Subtle Interactive Card & Row Hover Polish ──────────────────────── */
+@media (hover: hover) and (pointer: fine) {
+  .metric-card,
+  .triage-card,
+  .meeting-card,
+  .sso-account-btn,
+  .wg-card:not(.is-added) {
+    transition:
+      transform 180ms var(--mi-ease-out),
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .metric-card:hover,
+  .triage-card:hover,
+  .meeting-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-secondary, #47443f);
+  }
+
+  .wg-card:not(.is-added):hover {
+    transform: translateY(-1.5px);
+    border-color: var(--border-secondary, #47443f);
+  }
+
+  .sso-account-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+/* ── 4. Checkmark Spring Pop on Task / Priority Completion ──────────────── */
+@keyframes miCheckPop {
+  0% { transform: scale(0.75); }
+  55% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.mw-check-item.is-done .mw-check-dot,
+.dw-today-row.is-done .dw-today-check,
+.pwd-checklist-dot.is-met {
+  animation: miCheckPop 220ms var(--mi-ease-out);
+}
+
+.mw-check-item,
+.dw-today-row {
+  transition: background-color 140ms ease, opacity 160ms ease, transform 120ms var(--mi-ease-out);
+}
+
+.mw-check-item:active,
+.dw-today-row:active {
+  transform: scale(0.985);
+}
+
+/* ── 5. Modal & Backdrop Crisp Entrances ────────────────────────────────── */
+@keyframes miModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes miBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-backdrop:not([hidden]) {
+  animation: miBackdropFade 160ms ease-out;
+}
+
+.modal-backdrop:not([hidden]) > .metric-modal,
+.modal-backdrop:not([hidden]) > .compose-modal,
+.modal-backdrop:not([hidden]) > .modal-card {
+  animation: miModalIn 220ms var(--mi-ease-out);
+}
+
+/* ── 6. Student Telemetry Strip Micro-Interactions ──────────────────────── */
+@media (hover: hover) and (pointer: fine) {
+  .so-brief-cell:hover {
+    background: color-mix(in srgb, var(--text-primary, #f1f0ed) 4.5%, transparent);
+  }
+  .so-brief-cell:hover .so-brief-idx {
+    color: var(--text-primary, #f1f0ed);
+  }
+}
+
+.so-brief-cell:active {
+  transform: scale(0.985);
+}
+
+/* ── 7. Accessible Focus Rings Across Controls ──────────────────────────── */
+.primary-button:focus-visible,
+.secondary-button:focus-visible,
+.ghost-button:focus-visible,
+.cancel-btn:focus-visible,
+.hub-alert-btn:focus-visible,
+.so-brief-cell:focus-visible,
+.so-brief-btn:focus-visible,
+.mw-chip-btn:focus-visible,
+.mw-link-btn:focus-visible,
+.aw-pill-btn:focus-visible,
+.wg-add-btn:focus-visible,
+.wg-launcher-pill:focus-visible {
+  outline: 2px solid #d8ad60;
+  outline-offset: 2px;
+}
+
+/* ── 8. Reduced Motion Respect ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+  }
+  .modal-backdrop:not([hidden]),
+  .modal-backdrop:not([hidden]) > .metric-modal,
+  .modal-backdrop:not([hidden]) > .compose-modal,
+  .modal-backdrop:not([hidden]) > .modal-card,
+  .mw-check-item.is-done .mw-check-dot,
+  .dw-today-row.is-done .dw-today-check,
+  .pwd-checklist-dot.is-met {
+    animation: none !important;
+  }
+}

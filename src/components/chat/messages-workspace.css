@@ -584,6 +584,24 @@
   transform: scale(0.92);
 }
 
+.mp-tab {
+  position: relative;
+  overflow: hidden;
+}
+
+.mp-tab-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--background-tertiary, rgba(241, 240, 237, 0.1));
+  z-index: 0;
+}
+
+.mp-tab-label {
+  position: relative;
+  z-index: 1;
+}
+
 @media (max-width: 720px) {
   .mp-shell {
     grid-template-columns: 1fr;

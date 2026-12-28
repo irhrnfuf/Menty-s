@@ -7324,6 +7324,25 @@ function renderCohortDetailPane(student) {
     openStudentDrawer(student.id);
   });
 
+  // Smoothly roll attendance percentage when switching mentees (respects reduced motion)
+  const pctEl = pane.querySelector('.cd-standing-pct');
+  const reduceMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (pctEl && !reduceMotion) {
+    const startVal = Math.max(0, latestPct - 18);
+    const t0 = performance.now();
+    const dur = 240;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      pctEl.textContent = `${Math.round(startVal + (latestPct - startVal) * eased)}%`;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   pane.querySelector('[data-cd-sync]')?.addEventListener('click', () => {
     closeAllMetricModals();
     if (typeof launchVirtualRoom === 'function') {

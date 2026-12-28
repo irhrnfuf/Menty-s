@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { motion } from 'motion/react';
 import {
   ArrowUp,
   Calendar,
@@ -427,7 +428,14 @@ export default function MessagesWorkspacePanel() {
                 aria-pressed={tab === k}
                 onClick={() => setTab(k)}
               >
-                {k.charAt(0).toUpperCase() + k.slice(1)}
+                {tab === k && (
+                  <motion.span
+                    layoutId="mp-tab-active-bg"
+                    className="mp-tab-bg"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  />
+                )}
+                <span className="mp-tab-label">{k.charAt(0).toUpperCase() + k.slice(1)}</span>
               </button>
             ))}
           </div>
@@ -533,9 +541,15 @@ export default function MessagesWorkspacePanel() {
                       idx < group.items.length - 1 ? 'is-grouped-bot' : ''
                     ].join(' ');
                     return (
-                      <div key={msg.id || idx} className={cls}>
+                      <motion.div
+                        key={msg.id || idx}
+                        className={cls}
+                        initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                      >
                         {msg.body || msg.text || msg.content}
-                      </div>
+                      </motion.div>
                     );
                   })}
                   <span className="mp-msg-meta">

@@ -12,6 +12,7 @@ import './styles/shadcn.css';
 import './styles/components.css';
 import './styles/dashboard.css';
 import './styles/cohort-directory.css';
+import './styles/micro-interactions.css';
 import { initElasticOverscroll } from './utils/elasticOverscroll.js';
 
 initElasticOverscroll();
