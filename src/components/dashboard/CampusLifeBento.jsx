@@ -259,13 +259,6 @@ const SPHERE_ITEMS = [
     sourceUrl: 'https://www.cosmos.so/e/342269535'
   },
   {
-    id: 'cosmos-30',
-    kind: 'poster',
-    title: 'Concert Crowd Raised Phones',
-    src: 'https://cdn.cosmos.so/2cdba769-fa88-4cfe-911f-9df1558f757d?format=webp',
-    sourceUrl: 'https://www.cosmos.so/e/1056258887'
-  },
-  {
     id: 'cosmos-31',
     kind: 'poster',
     title: 'Sunset Music Festival Confetti',
