@@ -29,7 +29,7 @@ import './dean-analytics-orb.css';
 const STORAGE_KEY = 'menty_dean_analytics_orbs_v1';
 const ORB_SIZE = 44;
 const ORB_R = ORB_SIZE / 2;
-const FAN_RADIUS = 126;
+const FAN_RADIUS = 138;
 const BEAT = 42;
 
 /* Six radial orbs emerging from the Performance Analytics node:
@@ -109,14 +109,14 @@ function saveStackedStats(list) {
 /* Compute radial arc coordinates fanning to the right of the sidebar node,
    clamped inside the viewport so orbs never clip off top or bottom. */
 function computeOrbSpot(index, total, anchorY, viewportH) {
-  const startDeg = -64;
-  const endDeg = 64;
+  const startDeg = -68;
+  const endDeg = 68;
   const deg = total <= 1 ? 0 : startDeg + (index / (total - 1)) * (endDeg - startDeg);
   const rad = (deg * Math.PI) / 180;
-  const x = Math.cos(rad) * FAN_RADIUS + 28;
+  const x = Math.cos(rad) * FAN_RADIUS + 30;
   let y = Math.sin(rad) * FAN_RADIUS;
 
-  // Keep below the 70px topbar and within vertical viewport bounds
+  // Keep below the 72px topbar and within vertical viewport bounds
   const absY = anchorY + y;
   if (absY < 96) y = 96 - anchorY;
   if (absY > viewportH - 48) y = viewportH - 48 - anchorY;

@@ -9,12 +9,13 @@
   display: contents;
 }
 
-/* ── Focus-Lock Layer & Scrim ────────────────────────────────────────────── */
+/* ── Focus-Lock Layer & Scrim ──────────────────────────────────────────────
+   display: contents prevents .dan-layer from creating a z-index:0 stacking
+   context in Chromium, so .dan-scrim (1990), .sidebar (2000), and
+   .dan-origin (2500) all stack directly in the root stacking context above
+   the scenic day card and topbar. */
 .dan-layer {
-  position: fixed;
-  inset: 0;
-  z-index: auto;
-  pointer-events: none;
+  display: contents;
   font-family: var(--font-sans, inherit);
 }
 
