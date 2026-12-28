@@ -2552,68 +2552,76 @@
       </section>
     </div>
 
-    <!-- Metric Modal 1: Active Mentees -->
-    <div class="modal-backdrop" id="metricModalActiveMentees" hidden>
-      <section class="metric-modal cohort-directory-modal" role="dialog" aria-modal="true" aria-labelledby="activeMenteesTitle">
-        <button class="modal-close" data-close-metric-modal aria-label="Close modal">
-          <i data-lucide="x"></i>
-        </button>
-
-        <header class="cohort-directory-header">
-          <div class="cohort-header-left">
-            <div class="cohort-icon-box">
-              <i data-lucide="users"></i>
-            </div>
-            <div>
-              <div class="cohort-badge-row">
-                <span class="cohort-badge">COHORT INTELLIGENCE</span>
-              </div>
-              <h2 id="activeMenteesTitle">Cohort Mentee Directory</h2>
-              <p class="cohort-sub">Track attendance stability, active coursework status, and initiate instant mentoring interventions.</p>
-            </div>
+    <!-- Metric Modal 1: Active Mentees (Editorial Master-Detail Cohort Directory) -->
+    <div class="modal-backdrop cd-backdrop" id="metricModalActiveMentees" hidden>
+      <section class="cd-shell" role="dialog" aria-modal="true" aria-labelledby="activeMenteesTitle">
+        <header class="cd-header">
+          <div class="cd-title-block">
+            <h2 id="activeMenteesTitle">Cohort Directory</h2>
+            <p class="cd-summary" id="cohortDirectorySummary">32 assigned · 2 need action · 4 below 75%</p>
           </div>
-
-          <!-- Interactive Sliding Segmented Filter Switcher -->
-          <div class="cohort-slider-tabs" role="tablist" id="cohortSliderTabs" aria-label="Cohort Filter Tabs">
-            <div class="cohort-slider-indicator" id="cohortSliderIndicator"></div>
-            <button type="button" class="cohort-slider-tab active" data-filter="all" id="tabCohortAll" role="tab" aria-selected="true">
-              <span class="slider-tab-label">Total Assigned</span>
-              <span class="slider-tab-count" id="rosterTotalCount">32</span>
-            </button>
-            <button type="button" class="cohort-slider-tab attention" data-filter="needs_attention" id="tabCohortAttention" role="tab" aria-selected="false">
-              <span class="slider-status-dot coral"></span>
-              <span class="slider-tab-label">Need Action</span>
-              <span class="slider-tab-count coral-count" id="rosterAttentionCount">6</span>
-            </button>
-            <button type="button" class="cohort-slider-tab resolved" data-filter="followed_up" id="tabCohortFollowed" role="tab" aria-selected="false">
-              <span class="slider-status-dot mint"></span>
-              <span class="slider-tab-label">Followed Up</span>
-              <span class="slider-tab-count mint-count" id="rosterResolvedCount">26</span>
-            </button>
-          </div>
+          <button type="button" class="cd-close-btn" data-close-metric-modal aria-label="Close cohort directory" title="Close (Esc)">
+            <i data-lucide="x"></i>
+          </button>
         </header>
 
-        <!-- Search Toolbar -->
-        <div class="cohort-toolbar">
-          <div class="cohort-search-wrap">
-            <i data-lucide="search" class="cohort-search-icon"></i>
-            <input type="text" id="rosterSearchInput" placeholder="Search by mentee name, roll number, course or tag..." autocomplete="off" />
-            <button type="button" class="cohort-search-clear" id="rosterSearchClear" hidden title="Clear search">
-              <i data-lucide="x"></i>
+        <div class="cd-bar">
+          <div class="cd-tabs" role="tablist" id="cohortSliderTabs" aria-label="Filter mentees">
+            <button type="button" class="cd-tab cohort-slider-tab active" data-filter="all" id="tabCohortAll" role="tab" aria-selected="true">
+              <span>All</span>
+              <span class="cd-tab-count" id="rosterTotalCount">32</span>
             </button>
+            <button type="button" class="cd-tab cohort-slider-tab" data-filter="needs_attention" id="tabCohortAttention" role="tab" aria-selected="false">
+              <span>Need action</span>
+              <span class="cd-tab-count is-danger" id="rosterAttentionCount">2</span>
+            </button>
+            <button type="button" class="cd-tab cohort-slider-tab" data-filter="below_75" id="tabCohortBelow75" role="tab" aria-selected="false">
+              <span>Below 75%</span>
+              <span class="cd-tab-count is-warn" id="rosterBelow75Count">4</span>
+            </button>
+            <button type="button" class="cd-tab cohort-slider-tab" data-filter="followed_up" id="tabCohortFollowed" role="tab" aria-selected="false">
+              <span>Followed up</span>
+              <span class="cd-tab-count" id="rosterResolvedCount">30</span>
+            </button>
+          </div>
+
+          <div class="cd-controls">
+            <div class="cd-search-box">
+              <i data-lucide="search" class="cd-search-icon" aria-hidden="true"></i>
+              <input type="text" id="rosterSearchInput" placeholder="Search name, roll no., course..." autocomplete="off" aria-label="Search mentees" />
+              <button type="button" class="cd-search-clear" id="rosterSearchClear" hidden aria-label="Clear search">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+
+            <label class="cd-sort-wrap" for="rosterSortSelect">
+              <span class="cd-sort-label">Sort</span>
+              <select id="rosterSortSelect" class="cd-sort-select" aria-label="Sort mentees">
+                <option value="attendance_asc">Lowest attendance</option>
+                <option value="name_asc">Name A–Z</option>
+                <option value="course_asc">Course</option>
+              </select>
+            </label>
           </div>
         </div>
 
-        <!-- Directory Grid / List -->
-        <div class="cohort-grid-container" id="activeMenteesRosterList"></div>
+        <div class="cd-split">
+          <div class="cd-list-pane">
+            <div class="cd-list-head" aria-hidden="true">
+              <span>Student</span>
+              <span>Attendance</span>
+              <span>Status</span>
+              <span>Availability</span>
+            </div>
+            <div class="cd-list-body" id="activeMenteesRosterList" role="listbox" aria-label="Mentee list"></div>
+          </div>
 
-        <!-- Clean Pagination Footer -->
-        <div class="cohort-directory-footer" id="activeMenteesExpandFooter" style="display: none;">
-          <div class="cohort-footer-info" id="cohortFooterInfo">Showing 6 of 32 mentees</div>
-          <button type="button" class="cohort-view-toggle-btn" id="activeMenteesExpandToggleBtn">
-            <span id="activeMenteesExpandToggleText">Show all 32 mentees</span>
-            <i data-lucide="chevron-down" id="activeMenteesExpandToggleIcon"></i>
-          </button>
+          <aside class="cd-detail-pane" id="cohortDetailPane" aria-label="Selected mentee details"></aside>
+        </div>
+
+        <div id="activeMenteesExpandFooter" hidden>
+          <span id="cohortFooterInfo"></span>
+          <button type="button" id="activeMenteesExpandToggleBtn"><span id="activeMenteesExpandToggleText"></span></button>
         </div>
       </section>
     </div>

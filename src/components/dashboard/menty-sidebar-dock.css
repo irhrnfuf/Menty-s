@@ -16,6 +16,13 @@ body.is-campus-immersive .sidebar.has-apple-dock {
   display: none !important;
 }
 
+/* Smoothly retract sidebar while Cohort Mentee Directory is open, restore on close */
+body.is-cohort-directory-open .sidebar.has-apple-dock {
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .app-shell.has-apple-dock {
   grid-template-columns: 64px minmax(0, 1fr) !important;
 }
@@ -39,6 +46,15 @@ body.is-campus-immersive .sidebar.has-apple-dock {
   justify-content: flex-start;
   overflow: visible !important;
   box-shadow: none !important;
+  transition:
+    transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar.has-apple-dock {
+    transition: none;
+  }
 }
 
 .app-shell.has-apple-dock.sidebar-collapsed .sidebar.has-apple-dock {

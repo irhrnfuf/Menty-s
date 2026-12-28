@@ -7057,6 +7057,9 @@ const METRIC_MODAL_IDS = {
 
 let currentActiveFilter = 'all';
 let currentActiveSearch = '';
+let currentActiveSort = 'attendance_asc';
+let selectedCohortStudentId = null;
+let lastRenderedCohortIds = [];
 let isActiveRosterExpanded = false;
 const ACTIVE_ROSTER_COLLAPSED_COUNT = 8;
 
@@ -7089,19 +7092,23 @@ function openMetricModal(metricType) {
   if (metricType === 'active-mentees') {
     currentActiveFilter = 'all';
     currentActiveSearch = '';
+    currentActiveSort = 'attendance_asc';
+    selectedCohortStudentId = null;
     isActiveRosterExpanded = false;
     const searchInput = document.querySelector('#rosterSearchInput');
     if (searchInput) searchInput.value = '';
+    const sortSelect = document.querySelector('#rosterSortSelect');
+    if (sortSelect) sortSelect.value = 'attendance_asc';
     document.querySelectorAll('.cohort-slider-tab').forEach((tab) => {
       const isActive = tab.getAttribute('data-filter') === 'all';
       tab.classList.toggle('active', isActive);
       tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
+    document.body.classList.add('is-cohort-directory-open');
     renderActiveMenteesModal();
     if (getStudents().length <= 1 && typeof syncWithServer === 'function') {
       syncWithServer();
     }
-    // Position slider indicator after DOM render
     requestAnimationFrame(() => {
       updateCohortSliderIndicator('all');
     });
@@ -7126,38 +7133,199 @@ function closeAllMetricModals() {
     if (modal) modal.hidden = true;
   });
   document.body.classList.remove('modal-open');
+  document.body.classList.remove('is-cohort-directory-open');
+}
+
+function getStudentLatestPct(student) {
+  return student?.attendanceHistory && student.attendanceHistory.length > 0
+    ? Number(student.attendanceHistory[student.attendanceHistory.length - 1].pct) || 0
+    : 88;
+}
+
+function getStudentToneClass(pct) {
+  if (pct < 75) return 'is-danger';
+  if (pct < 85) return 'is-warn';
+  return 'is-safe';
+}
+
+function renderCohortDetailPane(student) {
+  const pane = document.querySelector('#cohortDetailPane');
+  if (!pane) return;
+
+  if (!student) {
+    pane.innerHTML = `
+      <div class="cd-empty">
+        <strong>No student selected</strong>
+        <p>Select a student from the list to inspect attendance and actions.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const latestPct = getStudentLatestPct(student);
+  const toneClass = getStudentToneClass(latestPct);
+  const delta = latestPct - 75;
+  const deltaCopy =
+    delta < 0
+      ? `${Math.abs(delta)}% below 75% cutoff`
+      : delta === 0
+        ? 'Right at 75% cutoff'
+        : `+${delta}% above 75% cutoff`;
+
+  const isNeedsAttention = student.status === 'needs_attention';
+  const statusCopy = isNeedsAttention
+    ? 'Action needed'
+    : latestPct < 75
+      ? 'Followed up · below 75%'
+      : 'Followed up';
+
+  const inClass = Boolean(student.currentClass && student.currentClass.inSession);
+  const availCopy = inClass
+    ? `In class · ${student.currentClass.name || 'Live session'}`
+    : 'Free for sync';
+
+  const history = Array.isArray(student.attendanceHistory) && student.attendanceHistory.length > 0
+    ? student.attendanceHistory.slice(-6)
+    : [{ label: 'Now', pct: latestPct }];
+
+  const barsHtml = history
+    .map((pt, idx) => {
+      const val = Math.max(8, Math.min(100, Number(pt.pct) || 0));
+      const isLatest = idx === history.length - 1;
+      const lbl = pt.month || pt.label || pt.week || `M${idx + 1}`;
+      return `
+        <div class="cd-bar-col" title="${escapeHtml(String(lbl))}: ${val}%">
+          <div class="cd-bar-rect ${isLatest ? `is-latest ${toneClass}` : ''}" style="height: ${val}%"></div>
+          <span class="cd-bar-lbl">${escapeHtml(String(lbl).slice(0, 3))}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  pane.innerHTML = `
+    <div class="cd-detail-top">
+      <div class="cd-detail-identity">
+        <div class="cd-detail-monogram">${escapeHtml(student.initials || 'ST')}</div>
+        <div style="min-width: 0;">
+          <h3 class="cd-detail-name">${escapeHtml(student.name)}</h3>
+          <p class="cd-detail-meta">${escapeHtml(student.course || 'BCA')}${student.rollNo ? ` · ${escapeHtml(student.rollNo)}` : ''}</p>
+        </div>
+      </div>
+
+      <div class="cd-standing">
+        <div class="cd-standing-row">
+          <span class="cd-standing-pct ${toneClass}">${latestPct}%</span>
+          <span class="cd-standing-delta">${deltaCopy}</span>
+        </div>
+        <div class="cd-standing-track" aria-hidden="true">
+          <div class="cd-track-fill ${toneClass}" style="width: ${Math.max(4, Math.min(100, latestPct))}%"></div>
+          <span class="cd-track-cutoff" title="75% threshold"></span>
+        </div>
+        <div class="cd-standing-scale">
+          <span>0%</span>
+          <span>75% cutoff</span>
+          <span>100%</span>
+        </div>
+      </div>
+
+      <div class="cd-trend">
+        <span class="cd-section-label">Attendance history</span>
+        <div class="cd-bars">${barsHtml}</div>
+      </div>
+
+      <div class="cd-kv-list">
+        <div class="cd-kv-row">
+          <span class="cd-kv-key">Status</span>
+          <span class="cd-kv-val">${escapeHtml(statusCopy)}</span>
+        </div>
+        <div class="cd-kv-row">
+          <span class="cd-kv-key">Availability</span>
+          <span class="cd-kv-val">${escapeHtml(availCopy)}</span>
+        </div>
+        <div class="cd-kv-row">
+          <span class="cd-kv-key">Mentoring note</span>
+          <span class="cd-kv-val">${escapeHtml(student.reason || 'On track with coursework')}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cd-detail-actions">
+      <button type="button" class="cd-btn-primary" data-cd-profile="${escapeHtml(student.id)}">
+        <span>Open full profile</span>
+        <i data-lucide="arrow-right"></i>
+      </button>
+      <div class="cd-btn-row">
+        <button type="button" class="cd-btn-secondary" data-cd-sync="${escapeHtml(student.id)}">
+          <i data-lucide="video"></i>
+          <span>5-min sync</span>
+        </button>
+        <button type="button" class="cd-btn-secondary" data-cd-mail="${escapeHtml(student.id)}">
+          <i data-lucide="message-square"></i>
+          <span>Message</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  pane.querySelector('[data-cd-profile]')?.addEventListener('click', () => {
+    closeAllMetricModals();
+    openStudentDrawer(student.id);
+  });
+
+  pane.querySelector('[data-cd-sync]')?.addEventListener('click', () => {
+    closeAllMetricModals();
+    if (typeof launchVirtualRoom === 'function') {
+      launchVirtualRoom(student.id);
+    }
+  });
+
+  pane.querySelector('[data-cd-mail]')?.addEventListener('click', () => {
+    closeAllMetricModals();
+    if (typeof openComposeModal === 'function') {
+      openComposeModal({
+        recipientId: student.id,
+        recipientName: student.name,
+        recipientRole: `${student.course} · Roll: ${student.rollNo}`,
+        recipientEmail: student.email || `${student.name.toLowerCase().replace(/\s+/g, '.')}@student.university.edu`,
+        studentId: student.id,
+        studentRollNo: student.rollNo,
+        category: 'students'
+      });
+    }
+  });
+
+  refreshIcons();
 }
 
 function renderActiveMenteesModal(query = '', filter = 'all') {
   const container = document.querySelector('#activeMenteesRosterList');
-  const footerEl = document.querySelector('#activeMenteesExpandFooter');
-  const footerInfo = document.querySelector('#cohortFooterInfo');
-  const toggleBtn = document.querySelector('#activeMenteesExpandToggleBtn');
-  const toggleText = document.querySelector('#activeMenteesExpandToggleText');
   const searchClear = document.querySelector('#rosterSearchClear');
   if (!container) return;
 
   const students = getStudents();
   let filtered = students;
 
-  // Update quick stat numbers in directory header
-  const totalCountEl = document.querySelector('#rosterTotalCount');
-  const attnCountEl = document.querySelector('#rosterAttentionCount');
-  const resolvedCountEl = document.querySelector('#rosterResolvedCount');
-  const chipAll = document.querySelector('#chipCountAll');
-  const chipAttn = document.querySelector('#chipCountAttention');
-  const chipFollowed = document.querySelector('#chipCountFollowed');
-
+  // Accurate directory counts
   const totalAssigned = students.length;
   const totalAttn = students.filter((s) => s.status === 'needs_attention').length;
+  const totalBelow75 = students.filter((s) => getStudentLatestPct(s) < 75).length;
   const totalFollowed = students.filter((s) => s.status === 'followed_up').length;
 
-  if (totalCountEl) totalCountEl.textContent = totalAssigned;
-  if (attnCountEl) attnCountEl.textContent = totalAttn;
-  if (resolvedCountEl) resolvedCountEl.textContent = totalFollowed;
-  if (chipAll) chipAll.textContent = totalAssigned;
-  if (chipAttn) chipAttn.textContent = totalAttn;
-  if (chipFollowed) chipFollowed.textContent = totalFollowed;
+  const setTxt = (sel, val) => {
+    const el = document.querySelector(sel);
+    if (el) el.textContent = String(val);
+  };
+  setTxt('#rosterTotalCount', totalAssigned);
+  setTxt('#rosterAttentionCount', totalAttn);
+  setTxt('#rosterBelow75Count', totalBelow75);
+  setTxt('#rosterResolvedCount', totalFollowed);
+  setTxt('#chipCountAll', totalAssigned);
+  setTxt('#chipCountAttention', totalAttn);
+  setTxt('#chipCountFollowed', totalFollowed);
+  setTxt(
+    '#cohortDirectorySummary',
+    `${totalAssigned} assigned · ${totalAttn} need action · ${totalBelow75} below 75%`
+  );
 
   if (searchClear) {
     searchClear.hidden = !(query && query.trim());
@@ -7166,6 +7334,8 @@ function renderActiveMenteesModal(query = '', filter = 'all') {
   // Filter selection
   if (filter === 'needs_attention') {
     filtered = filtered.filter((s) => s.status === 'needs_attention');
+  } else if (filter === 'below_75') {
+    filtered = filtered.filter((s) => getStudentLatestPct(s) < 75);
   } else if (filter === 'followed_up') {
     filtered = filtered.filter((s) => s.status === 'followed_up');
   }
@@ -7177,215 +7347,132 @@ function renderActiveMenteesModal(query = '', filter = 'all') {
       (s) =>
         s.name.toLowerCase().includes(q) ||
         (s.rollNo && s.rollNo.toLowerCase().includes(q)) ||
-        s.course.toLowerCase().includes(q) ||
+        (s.course && s.course.toLowerCase().includes(q)) ||
         (s.reason && s.reason.toLowerCase().includes(q)) ||
         (s.tag && s.tag.toLowerCase().includes(q))
     );
   }
 
   if (filtered.length === 0) {
+    lastRenderedCohortIds = [];
+    selectedCohortStudentId = null;
     container.innerHTML = `
-      <div style="grid-column: 1 / -1; text-align: center; padding: 44px 20px; background: var(--background-primary); border-radius: 12px; border: 1px dashed var(--border-primary); margin-top: 4px;">
-        <i data-lucide="search-x" style="width: 32px; height: 32px; color: var(--text-tertiary); display: block; margin: 0 auto 10px;"></i>
-        <strong style="font-size: 14px; color: var(--text-primary);">No matching mentees found</strong>
-        <p style="margin: 4px 0 14px; font-size: 12px; color: var(--text-tertiary);">We couldn't find any student matching "${escapeHtml(query)}".</p>
-        <button type="button" class="text-button" id="clearRosterSearchBtn" style="margin: 0 auto; font-size: 12px;">Clear search query</button>
+      <div class="cd-empty">
+        <strong>No matching mentees</strong>
+        <p>No students matched "${escapeHtml(query)}" in this view.</p>
+        <button type="button" class="cd-btn-secondary" id="clearRosterSearchBtn" style="padding: 0 14px; height: 34px;">Clear search</button>
       </div>
     `;
-
-    const clearBtn = document.querySelector('#clearRosterSearchBtn');
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        const input = document.querySelector('#rosterSearchInput');
-        if (input) input.value = '';
-        currentActiveSearch = '';
-        renderActiveMenteesModal('', currentActiveFilter);
-      });
-    }
-
-    if (footerEl) footerEl.style.display = 'none';
+    renderCohortDetailPane(null);
+    document.querySelector('#clearRosterSearchBtn')?.addEventListener('click', () => {
+      const input = document.querySelector('#rosterSearchInput');
+      if (input) input.value = '';
+      currentActiveSearch = '';
+      renderActiveMenteesModal('', currentActiveFilter);
+    });
     refreshIcons();
     return;
   }
 
-  // Smart Prioritization:
-  // Actionable mentees needing attention come first.
-  // Within same status, students with lowest attendance come first.
+  // Sort roster
   const sortedStudents = [...filtered].sort((a, b) => {
+    if (currentActiveSort === 'name_asc') {
+      return a.name.localeCompare(b.name);
+    }
+    if (currentActiveSort === 'course_asc') {
+      const cmp = (a.course || '').localeCompare(b.course || '');
+      return cmp !== 0 ? cmp : a.name.localeCompare(b.name);
+    }
+    // Default: lowest attendance first (actionable ties first)
+    const aAttn = getStudentLatestPct(a);
+    const bAttn = getStudentLatestPct(b);
+    if (aAttn !== bAttn) return aAttn - bAttn;
     const aUrgent = a.status === 'needs_attention' ? 1 : 0;
     const bUrgent = b.status === 'needs_attention' ? 1 : 0;
-    if (aUrgent !== bUrgent) return bUrgent - aUrgent;
-
-    const aAttn = a.attendanceHistory?.length ? a.attendanceHistory[a.attendanceHistory.length - 1].pct : 85;
-    const bAttn = b.attendanceHistory?.length ? b.attendanceHistory[b.attendanceHistory.length - 1].pct : 85;
-    return aAttn - bAttn;
+    return bUrgent - aUrgent;
   });
 
-  // Intelligent pagination/truncation (defaults to top 8 for clean 2 rows of 4 columns)
-  const totalCount = sortedStudents.length;
-  const isSearchActive = Boolean(query && query.trim());
-  const needsTruncation = !isSearchActive && totalCount > ACTIVE_ROSTER_COLLAPSED_COUNT;
-  const visibleStudents = (needsTruncation && !isActiveRosterExpanded)
-    ? sortedStudents.slice(0, ACTIVE_ROSTER_COLLAPSED_COUNT)
-    : sortedStudents;
-
-  // Manage footer expand/collapse toggle
-  if (footerEl && toggleBtn && toggleText) {
-    if (needsTruncation) {
-      footerEl.style.display = 'flex';
-      const remainingCount = totalCount - ACTIVE_ROSTER_COLLAPSED_COUNT;
-      if (footerInfo) {
-        footerInfo.textContent = isActiveRosterExpanded 
-          ? `Showing all ${totalCount} mentees` 
-          : `Showing ${visibleStudents.length} of ${totalCount} mentees`;
-      }
-      if (isActiveRosterExpanded) {
-        toggleText.textContent = `Collapse directory (Show top ${ACTIVE_ROSTER_COLLAPSED_COUNT} mentees)`;
-        toggleBtn.classList.add('is-expanded');
-        container.classList.add('expanded');
-      } else {
-        toggleText.textContent = `Show ${remainingCount} more mentees (${totalCount} total)`;
-        toggleBtn.classList.remove('is-expanded');
-        container.classList.remove('expanded');
-      }
-    } else {
-      footerEl.style.display = 'none';
-      container.classList.remove('expanded');
-    }
+  lastRenderedCohortIds = sortedStudents.map((s) => s.id);
+  if (!selectedCohortStudentId || !lastRenderedCohortIds.includes(selectedCohortStudentId)) {
+    selectedCohortStudentId = sortedStudents[0].id;
   }
 
-  // Render Premium Mentee Grid Cards
-  container.innerHTML = visibleStudents
+  container.innerHTML = sortedStudents
     .map((student) => {
+      const latestPct = getStudentLatestPct(student);
+      const toneClass = getStudentToneClass(latestPct);
       const isNeedsAttention = student.status === 'needs_attention';
-      const isFollowedUp = student.status === 'followed_up';
-      const latestPct = student.attendanceHistory && student.attendanceHistory.length > 0
-        ? student.attendanceHistory[student.attendanceHistory.length - 1].pct
-        : 88;
-
-      const isBelowCutoff = latestPct < 75;
-      const pctClass = isBelowCutoff ? 'critical' : latestPct < 85 ? 'warning' : 'good';
-      const cardStateClass = isNeedsAttention
-        ? 'needs-attention'
-        : isBelowCutoff
-          ? 'needs-attention'
-          : isFollowedUp
-            ? 'followed-up'
-            : '';
-      const badgeText = isNeedsAttention
-        ? (student.tag || 'Action Needed')
-        : isBelowCutoff
-          ? 'Followed Up · <75%'
-          : 'Followed Up ✓';
-      const badgeStyle = isNeedsAttention ? 'alert' : isBelowCutoff ? 'warning' : 'resolved';
-
-      const inClass = student.currentClass && student.currentClass.inSession;
-      const classIndicator = inClass
-        ? `<span class="card-status-pill in-lecture" title="Currently in class: ${escapeHtml(student.currentClass.name)}"><i data-lucide="lock"></i> In Class</span>`
-        : `<span class="card-status-pill free" title="Available for sync"><i data-lucide="check-circle-2"></i> Free</span>`;
+      const statusText = isNeedsAttention
+        ? 'Action needed'
+        : latestPct < 75
+          ? 'Below 75%'
+          : 'Followed up';
+      const statusClass = isNeedsAttention
+        ? 'is-danger'
+        : latestPct < 75
+          ? 'is-warn'
+          : 'is-safe';
+      const inClass = Boolean(student.currentClass && student.currentClass.inSession);
+      const isSelected = student.id === selectedCohortStudentId;
 
       return `
-        <div class="cohort-mentee-card ${cardStateClass}" data-student-card-id="${student.id}" title="Click to view full mentoring profile for ${escapeHtml(student.name)}">
-          <!-- Card Header: Avatar, Name, Roll & Attendance Gauge -->
-          <div class="card-top-section">
-            <div class="mentee-avatar ${normalizeTone(student.tone)}">${student.initials}</div>
-            <div class="mentee-meta">
-              <h4>${escapeHtml(student.name)}</h4>
-              <div class="mentee-roll">
-                <span class="course-tag">${escapeHtml(student.course)}</span>
-                ${student.rollNo ? `<span class="roll-number">· ${escapeHtml(student.rollNo)}</span>` : ''}
-              </div>
-            </div>
-            <div class="card-attendance-meter">
-              <span class="meter-pct ${pctClass}">${latestPct}%</span>
-              <span class="meter-label">Attn</span>
-            </div>
-          </div>
-
-          <!-- Mid Row: Contextual Alert / Reason -->
-          <div class="card-mid-section">
-            <span class="reason-tag" title="${escapeHtml(student.reason || 'Normal academic trajectory')}">
-              ${isNeedsAttention ? '<i data-lucide="alert-triangle"></i>' : '<i data-lucide="check-circle"></i>'}
-              <span>${escapeHtml(student.reason || 'On track with courses')}</span>
+        <button
+          type="button"
+          class="cd-row ${isSelected ? 'is-selected' : ''}"
+          role="option"
+          aria-selected="${isSelected ? 'true' : 'false'}"
+          data-student-card-id="${escapeHtml(student.id)}"
+        >
+          <span class="cd-student-cell">
+            <span class="cd-monogram">${escapeHtml(student.initials || 'ST')}</span>
+            <span class="cd-student-text">
+              <span class="cd-student-name">${escapeHtml(student.name)}</span>
+              <span class="cd-student-sub">${escapeHtml(student.course || 'BCA')}${student.rollNo ? ` · ${escapeHtml(student.rollNo)}` : ''}</span>
             </span>
-          </div>
+          </span>
 
-          <!-- Bottom Action Bar: Lecture status & Direct Quick Actions -->
-          <div class="card-bottom-actions">
-            ${classIndicator}
-            <div class="card-btn-group">
-              <button type="button" class="card-action-icon-btn" data-card-sync="${student.id}" title="Launch Instant 5-Min Online Sync" aria-label="Sync with ${escapeHtml(student.name)}">
-                <i data-lucide="video"></i>
-              </button>
-              <button type="button" class="card-action-icon-btn" data-card-mail="${student.id}" title="Draft Check-in Message" aria-label="Message ${escapeHtml(student.name)}">
-                <i data-lucide="message-square"></i>
-              </button>
-              <button type="button" class="card-drawer-btn" data-card-drawer="${student.id}" title="Open Student Drawer">
-                <span>View</span>
-                <i data-lucide="arrow-right"></i>
-              </button>
-            </div>
-          </div>
-        </div>
+          <span class="cd-attn-cell">
+            <span class="cd-attn-val ${toneClass}">${latestPct}%</span>
+            <span class="cd-track" aria-hidden="true">
+              <span class="cd-track-fill ${toneClass}" style="width: ${Math.max(4, Math.min(100, latestPct))}%"></span>
+              <span class="cd-track-cutoff"></span>
+            </span>
+          </span>
+
+          <span class="cd-status-cell ${statusClass}">${statusText}</span>
+          <span class="cd-avail-cell ${inClass ? 'is-busy' : ''}">${inClass ? 'In class' : 'Free'}</span>
+        </button>
       `;
     })
     .join('');
 
-  // Attach card click handlers
-  container.querySelectorAll('[data-student-card-id]').forEach((card) => {
-    card.addEventListener('click', (e) => {
-      // Don't trigger if clicked on an action button directly
-      if (e.target.closest('button')) return;
-      const studentId = card.getAttribute('data-student-card-id');
-      closeAllMetricModals();
-      openStudentDrawer(studentId);
+  const selectStudent = (studentId) => {
+    selectedCohortStudentId = studentId;
+    container.querySelectorAll('.cd-row').forEach((row) => {
+      const active = row.getAttribute('data-student-card-id') === studentId;
+      row.classList.toggle('is-selected', active);
+      row.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-  });
+    const stud = sortedStudents.find((s) => s.id === studentId);
+    renderCohortDetailPane(stud || null);
+  };
 
-  // Action: Launch Instant Quick Sync
-  container.querySelectorAll('[data-card-sync]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const studentId = btn.getAttribute('data-card-sync');
-      closeAllMetricModals();
-      if (typeof launchVirtualRoom === 'function') {
-        launchVirtualRoom(studentId);
+  container.querySelectorAll('.cd-row').forEach((row) => {
+    row.addEventListener('click', () => {
+      const sid = row.getAttribute('data-student-card-id');
+      if (sid) selectStudent(sid);
+    });
+    row.addEventListener('dblclick', () => {
+      const sid = row.getAttribute('data-student-card-id');
+      if (sid) {
+        closeAllMetricModals();
+        openStudentDrawer(sid);
       }
     });
   });
 
-  // Action: Draft message
-  container.querySelectorAll('[data-card-mail]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const studentId = btn.getAttribute('data-card-mail');
-      const stud = getStudents().find((s) => s.id === studentId);
-      closeAllMetricModals();
-      if (stud && typeof openComposeModal === 'function') {
-        openComposeModal({
-          recipientId: stud.id,
-          recipientName: stud.name,
-          recipientRole: `${stud.course} · Roll: ${stud.rollNo}`,
-          recipientEmail: stud.email || `${stud.name.toLowerCase().replace(/\s+/g, '.')}@student.university.edu`,
-          studentId: stud.id,
-          studentRollNo: stud.rollNo,
-          category: 'students'
-        });
-      }
-    });
-  });
-
-  // Action: Profile drawer button
-  container.querySelectorAll('[data-card-drawer]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const studentId = btn.getAttribute('data-card-drawer');
-      closeAllMetricModals();
-      openStudentDrawer(studentId);
-    });
-  });
-
-  refreshIcons();
+  const activeStud = sortedStudents.find((s) => s.id === selectedCohortStudentId) || sortedStudents[0];
+  renderCohortDetailPane(activeStud);
   updateCohortSliderIndicator(filter);
 }
 
@@ -7813,6 +7900,47 @@ function setupMetricModalListeners() {
       currentActiveFilter = chip.getAttribute('data-filter');
       renderActiveMenteesModal(currentActiveSearch, currentActiveFilter);
     });
+  });
+
+  // Sort dropdown in Cohort Directory
+  const sortSelect = document.querySelector('#rosterSortSelect');
+  if (sortSelect) {
+    sortSelect.addEventListener('change', (e) => {
+      currentActiveSort = e.target.value || 'attendance_asc';
+      renderActiveMenteesModal(currentActiveSearch, currentActiveFilter);
+    });
+  }
+
+  // Keyboard navigation while Cohort Directory is open (↑/↓ select row, Enter opens profile, / focuses search)
+  document.addEventListener('keydown', (e) => {
+    if (!document.body.classList.contains('is-cohort-directory-open')) return;
+    const isTyping =
+      e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT');
+    if (e.key === '/' && !isTyping) {
+      e.preventDefault();
+      document.querySelector('#rosterSearchInput')?.focus();
+      return;
+    }
+    if (isTyping) return;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && lastRenderedCohortIds.length > 0) {
+      e.preventDefault();
+      const curIdx = Math.max(0, lastRenderedCohortIds.indexOf(selectedCohortStudentId));
+      const nextIdx =
+        e.key === 'ArrowDown'
+          ? Math.min(lastRenderedCohortIds.length - 1, curIdx + 1)
+          : Math.max(0, curIdx - 1);
+      const nextId = lastRenderedCohortIds[nextIdx];
+      const nextRow = document.querySelector(`#activeMenteesRosterList .cd-row[data-student-card-id="${nextId}"]`);
+      if (nextRow) {
+        nextRow.click();
+        nextRow.scrollIntoView({ block: 'nearest' });
+      }
+    } else if (e.key === 'Enter' && selectedCohortStudentId) {
+      e.preventDefault();
+      const targetId = selectedCohortStudentId;
+      closeAllMetricModals();
+      openStudentDrawer(targetId);
+    }
   });
 
   // Expand / Collapse Active Mentees Roster toggle button handler
