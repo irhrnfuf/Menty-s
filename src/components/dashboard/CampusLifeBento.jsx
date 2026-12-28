@@ -299,6 +299,96 @@ const SPHERE_ITEMS = [
     title: 'Surfing Moment',
     src: 'https://i.pinimg.com/736x/d0/9d/cb/d09dcbe1e012a396b861cafd34805633.jpg',
     sourceUrl: 'https://www.pinterest.com/pin/903745850232426673/'
+  },
+  {
+    id: 'campus-01',
+    kind: 'poster',
+    title: 'Umm Is Not An Answer',
+    src: '/images/campus/campus-01-umm-not-an-answer.jpg'
+  },
+  {
+    id: 'campus-02',
+    kind: 'poster',
+    title: 'Sunset Reflected in Puddle',
+    src: '/images/campus/campus-02-sunset-puddle.jpg'
+  },
+  {
+    id: 'campus-03',
+    kind: 'poster',
+    title: 'Sprout in Concrete Sunlight',
+    src: '/images/campus/campus-03-concrete-sprout.jpg'
+  },
+  {
+    id: 'campus-04',
+    kind: 'poster',
+    title: 'Blue Airbrush Cat Poster',
+    src: '/images/campus/campus-04-blue-cat-poster.jpg'
+  },
+  {
+    id: 'campus-05',
+    kind: 'poster',
+    title: 'Peace Helmet — Archive Portrait',
+    src: '/images/campus/campus-05-peace-helmet.jpg'
+  },
+  {
+    id: 'campus-06',
+    kind: 'poster',
+    title: 'Made With Soul in Atlanta',
+    src: '/images/campus/campus-06-atlanta-neon.jpg'
+  },
+  {
+    id: 'campus-07',
+    kind: 'poster',
+    title: 'Atlanta Dusk Skyline',
+    src: '/images/campus/campus-07-dusk-skyline.jpg'
+  },
+  {
+    id: 'campus-08',
+    kind: 'poster',
+    title: 'Yay.. Education',
+    src: '/images/campus/campus-08-yay-education.jpg'
+  },
+  {
+    id: 'campus-09',
+    kind: 'poster',
+    title: 'The Office — Day One Table Read',
+    src: '/images/campus/campus-09-office-table-read.jpg'
+  },
+  {
+    id: 'campus-10',
+    kind: 'poster',
+    title: 'Sideways Fiat Street Scene',
+    src: '/images/campus/campus-10-sideways-fiat.jpg'
+  },
+  {
+    id: 'campus-11',
+    kind: 'poster',
+    title: 'Uno Reverse Faucet Painting',
+    src: '/images/campus/campus-11-uno-reverse-sink.jpg'
+  },
+  {
+    id: 'campus-12',
+    kind: 'poster',
+    title: 'Everything Is a Win',
+    src: '/images/campus/campus-12-everything-is-a-win.jpg'
+  },
+  {
+    id: 'campus-13',
+    kind: 'poster',
+    title: 'Plaster — Micro-Blogging Art Movement',
+    src: '/images/campus/campus-13-microblogging-art.jpg'
+  },
+  {
+    id: 'campus-14',
+    kind: 'poster',
+    title: 'Golden Gate Down the Street',
+    src: '/images/campus/campus-14-golden-gate-street.jpg'
+  },
+  {
+    id: 'campus-15',
+    kind: 'poster',
+    title: 'Mewtwo Cel Frame',
+    src: '/images/campus/campus-15-mewtwo-cel.jpg'
   }
 ];
 
@@ -422,7 +512,7 @@ function StandalonePageView({ index, rsvps, onClose, onStep, onToggleRsvp }) {
 
       <div className="fan-standalone-caption" onClick={(e) => e.stopPropagation()}>
         <strong>{item.title}</strong>
-        {item.kind === 'poster' && (
+        {item.kind === 'poster' && item.sourceUrl && (
           <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="fan-standalone-link">
             <span>Source</span>
             <ExternalLink size={11} />
