@@ -97,12 +97,12 @@ html:not(.dark) .dan-scrim {
   pointer-events: none;
 }
 
-/* ── Origin & Radial Orb Fan (z-index: 2010, above elevated sidebar & topbar) ─ */
+/* ── Origin & Radial Orb Fan (z-index: 2500, above elevated sidebar & topbar) ─ */
 .dan-origin {
   position: fixed;
   width: 0;
   height: 0;
-  z-index: 2010;
+  z-index: 2500;
   pointer-events: none;
 }
 
@@ -273,36 +273,28 @@ html:not(.dark) .dan-orb.is-tone-coral {
   transition: opacity 140ms ease-out, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.dan-orb.is-tag-right .dan-orb-tag {
+.dan-orb.is-tag-right .dan-orb-tag,
+.dan-orb.is-tag-top .dan-orb-tag {
   left: calc(100% + 12px);
   top: 50%;
+  bottom: auto;
   transform: translate(-4px, -50%);
 }
 
-.dan-orb.is-tag-top .dan-orb-tag {
-  bottom: calc(100% + 10px);
-  left: 50%;
-  transform: translate(-25%, 4px);
-}
-
 .dan-orb.is-tag-bottom .dan-orb-tag {
-  top: calc(100% + 10px);
-  left: 50%;
-  transform: translate(-25%, -4px);
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translate(-4px, -50%);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .dan-orb:hover .dan-orb-tag {
     opacity: 1;
   }
-  .dan-orb.is-tag-right:hover .dan-orb-tag {
-    transform: translate(0, -50%);
-  }
-  .dan-orb.is-tag-top:hover .dan-orb-tag {
-    transform: translate(-25%, 0);
-  }
+  .dan-orb.is-tag-right:hover .dan-orb-tag,
+  .dan-orb.is-tag-top:hover .dan-orb-tag,
   .dan-orb.is-tag-bottom:hover .dan-orb-tag {
-    transform: translate(-25%, 0);
+    transform: translate(0, -50%);
   }
 }
 
@@ -310,12 +302,10 @@ html:not(.dark) .dan-orb.is-tone-coral {
   opacity: 1;
 }
 
-.dan-orb.is-tag-right:focus-visible .dan-orb-tag {
+.dan-orb.is-tag-right:focus-visible .dan-orb-tag,
+.dan-orb.is-tag-top:focus-visible .dan-orb-tag,
+.dan-orb.is-tag-bottom:focus-visible .dan-orb-tag {
   transform: translate(0, -50%);
-}
-
-.dan-orb.is-tag-top:focus-visible .dan-orb-tag {
-  transform: translate(-25%, 0);
 }
 
 .dan-orb.is-tag-bottom:focus-visible .dan-orb-tag {

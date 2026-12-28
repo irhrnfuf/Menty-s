@@ -455,7 +455,9 @@ export default function DeanAnalyticsOrbNode() {
             setDragState(null);
           }
         } else {
-          openFullAnalyticsPage();
+          // Clicking an individual stat orb adds strictly that single widget to the Dean's dashboard;
+          // only the Full View orb opens the full Performance Analytics page.
+          dropStatIntoWorkspace(sess.item.id);
         }
       };
 
