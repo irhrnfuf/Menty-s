@@ -181,7 +181,17 @@ export default function DashboardLayout({ authenticated }) {
     }
 
     window.addEventListener('menty:persona-changed', handlePersonaChange);
-    return () => window.removeEventListener('menty:persona-changed', handlePersonaChange);
+    const handleDeanSyncRoute = (ev) => {
+      const nextPath = ev?.detail?.path || '/dean';
+      if (window.location.pathname !== nextPath) {
+        navigate(nextPath, { replace: true });
+      }
+    };
+    window.addEventListener('menty:dean-sync-route', handleDeanSyncRoute);
+    return () => {
+      window.removeEventListener('menty:persona-changed', handlePersonaChange);
+      window.removeEventListener('menty:dean-sync-route', handleDeanSyncRoute);
+    };
   }, [navigate, updateUser]);
 
   function handleNavigation(event) {

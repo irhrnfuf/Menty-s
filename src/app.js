@@ -12647,13 +12647,13 @@ function setupSaaSPersonaAndRoleViews() {
       deanConsole.style.display = 'block';
     }
 
-    // Close security settings modal if open and sync URL back to /dean
+    // Close security settings modal if open and keep React Router in sync with /dean
     const secModal = document.querySelector('#securityGovernanceModal');
     if (secModal && !secModal.hidden) {
       secModal.hidden = true;
     }
     if (window.location.pathname !== '/dean') {
-      window.history.replaceState({}, '', '/dean');
+      window.dispatchEvent(new CustomEvent('menty:dean-sync-route', { detail: { path: '/dean' } }));
     }
 
     // Update topbar crumb text for MentyBreadcrumb
@@ -13569,17 +13569,13 @@ function setupSaaSPersonaAndRoleViews() {
     if (modal) modal.setAttribute('hidden', '');
   }
 
-  // Navigate directly to student profile
+  // Open Student Detail Drawer directly over the Dean's console (never blanks or leaves Dean view)
   function navigateToStudentProfile(studentId) {
     if (!studentId) return;
-    showMentyToast(`Inspecting student dossier for ${studentId}...`, 'info');
-    
-    // Switch to student view or mentor inspection modal
-    if (typeof openStudentDossierModal === 'function') {
-      openStudentDossierModal(studentId);
+    if (typeof openStudentDrawer === 'function') {
+      openStudentDrawer(studentId);
     } else {
-      // Fallback: switch to student view locally or alert
-      applyRoleViewLocally('Student', studentId);
+      showMentyToast(`Unable to load dossier for ${studentId}`, 'error');
     }
   }
 
@@ -13702,14 +13698,46 @@ function setupSaaSPersonaAndRoleViews() {
       });
     }
 
-    // 10. Dean Sidebar Page Navigation
-    document.querySelectorAll('.dean-main-nav [data-dean-page]').forEach((link) => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const page = link.getAttribute('data-dean-page') || 'home';
-        setDeanActivePage(page);
+    // 10 & 13. Delegated Dean Navigation + Single-Page Controls (survives React persona switches & remounts)
+    if (!window.__mentyDeanDelegatedNav) {
+      window.__mentyDeanDelegatedNav = true;
+      document.addEventListener('click', (e) => {
+        const backHit = e.target?.closest?.('#deanBackToHomeBtn');
+        if (backHit) {
+          e.preventDefault();
+          setDeanActivePage('home');
+          return;
+        }
+
+        const pageLink = e.target?.closest?.('.dean-main-nav [data-dean-page]');
+        if (pageLink) {
+          e.preventDefault();
+          const page = pageLink.getAttribute('data-dean-page') || 'home';
+          setDeanActivePage(page);
+          return;
+        }
+
+        const pinHit = e.target?.closest?.('#deanSinglePagePinBtn');
+        if (pinHit) {
+          if (activeDeanPage === 'home' || !DEAN_MODULES_META[activeDeanPage]) return;
+          if (pinnedDeanModules.includes(activeDeanPage)) {
+            unpinDeanModule(activeDeanPage);
+            showMentyToast(`Unpinned "${DEAN_MODULES_META[activeDeanPage].title}"`, 'info');
+          } else {
+            pinDeanModule(activeDeanPage, false);
+          }
+          return;
+        }
+
+        const clearHit = e.target?.closest?.('#deanClearCanvasBtn');
+        if (clearHit) {
+          pinnedDeanModules = [];
+          savePinnedDeanModules([]);
+          renderDeanWorkspaceLayout();
+          showMentyToast('Cleared all pinned modules from canvas', 'info');
+        }
       });
-    });
+    }
 
     // 11. Dean Sidebar Quick Pin (+) Toggle Buttons
     document.querySelectorAll('.dean-main-nav .dean-nav-pin-btn').forEach((btn) => {
@@ -13778,32 +13806,7 @@ function setupSaaSPersonaAndRoleViews() {
       });
     });
 
-    // 13. Single-Page Host Controls
-    const backBtn = document.querySelector('#deanBackToHomeBtn');
-    if (backBtn) backBtn.addEventListener('click', () => setDeanActivePage('home'));
-
-    const singlePinBtn = document.querySelector('#deanSinglePagePinBtn');
-    if (singlePinBtn) {
-      singlePinBtn.addEventListener('click', () => {
-        if (activeDeanPage === 'home' || !DEAN_MODULES_META[activeDeanPage]) return;
-        if (pinnedDeanModules.includes(activeDeanPage)) {
-          unpinDeanModule(activeDeanPage);
-          showMentyToast(`Unpinned "${DEAN_MODULES_META[activeDeanPage].title}"`, 'info');
-        } else {
-          pinDeanModule(activeDeanPage, false);
-        }
-      });
-    }
-
-    const clearCanvasBtn = document.querySelector('#deanClearCanvasBtn');
-    if (clearCanvasBtn) {
-      clearCanvasBtn.addEventListener('click', () => {
-        pinnedDeanModules = [];
-        savePinnedDeanModules([]);
-        renderDeanWorkspaceLayout();
-        showMentyToast('Cleared all pinned modules from canvas', 'info');
-      });
-    }
+    // 13. Single-Page Host Controls handled via delegated listener above.
 
     // 14. Astrix Pipeline Controls (Zoom, Full Preview, Node Clicks, Stream See All, Export)
     const pipeNodesEl = document.querySelector('#deanPipelineNodes');
