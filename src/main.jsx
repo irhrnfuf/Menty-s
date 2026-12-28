@@ -14,8 +14,10 @@ import './styles/dashboard.css';
 import './styles/cohort-directory.css';
 import './styles/micro-interactions.css';
 import { initElasticOverscroll } from './utils/elasticOverscroll.js';
+import { initEditorialSelects } from './utils/editorialSelects.js';
 
 initElasticOverscroll();
+initEditorialSelects();
 
 function readDocumentMode() {
   if (typeof document === 'undefined') return 'light';

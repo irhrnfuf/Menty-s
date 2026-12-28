@@ -272,7 +272,11 @@ export default function RosterStudentAvatars() {
 
     return createPortal(
       <span className="rp-avatar-svg-wrap">
-        <CharacterAvatarSvg config={config} className="rp-avatar-svg" />
+        <CharacterAvatarSvg
+          config={config}
+          className="rp-avatar-svg"
+          shape={el.classList.contains('cd-avatar-mount') ? 'square' : 'circle'}
+        />
       </span>,
       el,
       studentId || studentName

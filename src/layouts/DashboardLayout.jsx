@@ -146,12 +146,11 @@ export default function DashboardLayout({ authenticated }) {
     const activate = () => {
       if (!active) return;
       const personaSelect = document.querySelector('#personaRoleSelect');
-      if (import.meta.env.PROD && personaSelect) {
+      if (personaSelect) {
         const switcherWrap = personaSelect.closest('.persona-switcher-wrap') || personaSelect.parentElement;
-        if (switcherWrap) switcherWrap.style.display = 'none';
-      } else {
+        if (switcherWrap) switcherWrap.style.display = '';
         const identifier = getPersonaIdentifier(location.pathname);
-        if (identifier && personaSelect && personaSelect.value !== identifier) {
+        if (identifier && personaSelect.value !== identifier) {
           personaSelect.value = identifier;
           personaSelect.dispatchEvent(new Event('change', { bubbles: true }));
         }

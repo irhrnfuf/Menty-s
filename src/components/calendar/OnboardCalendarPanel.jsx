@@ -667,7 +667,14 @@ export default function OnboardCalendarPanel() {
       <section className="ios-cal-picker-card" aria-label="Two-month range calendar">
         <div className="ios-cal-picker-meta">
           <span>
-            <Sparkles size={13} /> Select a single day or drag/click a range across both months
+            <span className="menty-eyemark" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" />
+                <rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)" />
+                <rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)" />
+              </svg>
+            </span>{' '}
+            Select a single day or drag/click a range across both months
           </span>
           <span className="ios-cal-range-chip" style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
             {isSingleDay ? 'Single Day View' : 'Range Filter Active'} · {filteredEvents.length} event{filteredEvents.length === 1 ? '' : 's'}

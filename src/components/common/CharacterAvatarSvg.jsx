@@ -10,7 +10,7 @@ import {
   pickOption
 } from './avatarTraits.js';
 
-export default function CharacterAvatarSvg({ config = DEFAULT_AVATAR_CONFIG, className = '' }) {
+export default function CharacterAvatarSvg({ config = DEFAULT_AVATAR_CONFIG, className = '', shape = 'circle' }) {
   const uid = useId().replace(/:/g, '');
   const merged = { ...DEFAULT_AVATAR_CONFIG, ...config };
   const skin = pickOption(SKIN_TONES, merged.skin);
@@ -81,7 +81,7 @@ export default function CharacterAvatarSvg({ config = DEFAULT_AVATAR_CONFIG, cla
         </filter>
 
         <clipPath id={clipId}>
-          <circle cx="60" cy="60" r="60" />
+          {shape === 'square' ? <rect width="120" height="120" /> : <circle cx="60" cy="60" r="60" />}
         </clipPath>
       </defs>
 
