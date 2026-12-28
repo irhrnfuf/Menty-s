@@ -939,8 +939,54 @@
   .cd-shell,
   .cd-close-btn,
   .cd-btn-primary,
-  .cd-btn-secondary {
+  .cd-btn-secondary,
+  .compose-send-btn {
     animation: none;
     transition: none;
   }
+}
+
+/* Compose Modal Send Button — matches Messages circular ArrowUp send control */
+.compose-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent-primary, #f1f0ed);
+  color: var(--accent-foreground, #171717);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    opacity 140ms var(--ease-expo, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 120ms var(--ease-expo, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.compose-send-btn svg,
+.compose-send-btn i {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .compose-send-btn:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+}
+
+.compose-send-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.compose-send-btn:focus-visible {
+  outline: 2px solid #d8ad60;
+  outline-offset: 2px;
+}
+
+.compose-send-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
