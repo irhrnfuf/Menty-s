@@ -3551,12 +3551,38 @@ window.findStudentIdByName = (name) => {
 
 const closeDrawerBtn = document.querySelector('#closeStudentDrawer');
 
-function openStudentDrawer(studentId) {
+function openStudentDrawer(studentId, fallbackName = '') {
+  const backdrop = document.querySelector('#studentDrawerBackdrop') || drawerBackdrop;
+  if (!backdrop) return;
   const students = getStudents();
-  const student = students.find((s) => s.id === studentId);
-  if (!student || !drawerBackdrop) return;
+  const target = String(studentId || '').trim().toLowerCase();
+  const targetName = String(fallbackName || '').trim().toLowerCase();
+  const student = students.find(
+    (s) =>
+      String(s.id || '').toLowerCase() === target ||
+      String(s.rollNo || '').toLowerCase() === target ||
+      (targetName && String(s.name || '').toLowerCase() === targetName) ||
+      (target && String(s.name || '').toLowerCase() === target)
+  );
+  if (!student) {
+    if (typeof syncWithServer === 'function' && students.length <= 1) {
+      syncWithServer().then(() => {
+        const refreshed = getStudents();
+        const found = refreshed.find(
+          (s) =>
+            String(s.id || '').toLowerCase() === target ||
+            String(s.rollNo || '').toLowerCase() === target ||
+            (targetName && String(s.name || '').toLowerCase() === targetName)
+        );
+        if (found) openStudentDrawer(found.id, found.name);
+      });
+    }
+    return;
+  }
 
-  currentDrawerStudentId = studentId;
+  drawerBackdrop = backdrop;
+  backdrop.style.zIndex = '850';
+  currentDrawerStudentId = student.id;
 
   // Header info
   const avatarEl = document.querySelector('#drawerAvatar');
@@ -13385,7 +13411,7 @@ function setupSaaSPersonaAndRoleViews() {
           </div>
         </td>
         <td style="text-align: right;">
-          <button type="button" class="dean-view-btn" data-student-id="${item.id}">
+          <button type="button" class="dean-view-btn" data-student-id="${escapeHtml(item.studentId || item.id)}" data-student-name="${escapeHtml(item.name || '')}">
             <span>Inspect</span>
             <i data-lucide="arrow-up-right"></i>
           </button>
@@ -13397,7 +13423,8 @@ function setupSaaSPersonaAndRoleViews() {
     tbody.querySelectorAll('[data-open-student]').forEach(row => {
       row.addEventListener('click', (e) => {
         const studentId = row.getAttribute('data-open-student');
-        navigateToStudentProfile(studentId);
+        const nameEl = row.querySelector('.dean-student-name, strong');
+        navigateToStudentProfile(studentId, nameEl?.textContent?.trim() || '');
       });
     });
 
@@ -13405,7 +13432,8 @@ function setupSaaSPersonaAndRoleViews() {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const studentId = btn.getAttribute('data-student-id');
-        navigateToStudentProfile(studentId);
+        const studentName = btn.getAttribute('data-student-name') || '';
+        navigateToStudentProfile(studentId, studentName);
       });
     });
 
@@ -13570,12 +13598,12 @@ function setupSaaSPersonaAndRoleViews() {
   }
 
   // Open Student Detail Drawer directly over the Dean's console (never blanks or leaves Dean view)
-  function navigateToStudentProfile(studentId) {
-    if (!studentId) return;
+  function navigateToStudentProfile(studentId, studentName = '') {
+    if (!studentId && !studentName) return;
     if (typeof openStudentDrawer === 'function') {
-      openStudentDrawer(studentId);
+      openStudentDrawer(studentId, studentName);
     } else {
-      showMentyToast(`Unable to load dossier for ${studentId}`, 'error');
+      showMentyToast(`Unable to load dossier for ${studentName || studentId}`, 'error');
     }
   }
 
