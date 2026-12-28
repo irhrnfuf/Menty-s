@@ -30,6 +30,17 @@ function enhanceSelect(select) {
   }
   if (select.multiple || select.size > 1) return;
 
+  // Capture the original <select>'s computed box metrics BEFORE hiding it so
+  // absolute-positioned leading icons (e.g. graduation cap) never overlap the label!
+  const cs = window.getComputedStyle(select);
+  const origPadLeft = parseFloat(cs.paddingLeft) || 0;
+  const origHeight = parseFloat(cs.height) || 34;
+  const origFontSize = cs.fontSize || '13px';
+  const origFontWeight = cs.fontWeight || '500';
+  const origBorderWidth = parseFloat(cs.borderTopWidth) || 0;
+  const origBorderRadius = cs.borderRadius || '8px';
+  const origBg = cs.backgroundColor;
+
   select.dataset.eselEnhanced = 'true';
   select.classList.add('menty-esel-native');
   select.setAttribute('tabindex', '-1');
@@ -45,6 +56,32 @@ function enhanceSelect(select) {
   trigger.setAttribute('aria-expanded', 'false');
   if (select.getAttribute('aria-label')) {
     trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+  }
+
+  // Mirror original padding/box so leading icons & standalone selects align cleanly
+  if (origPadLeft > 12) {
+    trigger.style.paddingLeft = `${Math.round(origPadLeft)}px`;
+  } else if (origBorderWidth > 0) {
+    trigger.style.paddingLeft = '12px';
+  }
+  trigger.style.paddingRight = '10px';
+  if (origHeight >= 28 && origHeight <= 48) {
+    trigger.style.height = `${Math.round(origHeight)}px`;
+  }
+  trigger.style.fontSize = origFontSize;
+  trigger.style.fontWeight = origFontWeight;
+  if (origBorderWidth > 0) {
+    trigger.style.border = `${origBorderWidth}px solid ${cs.borderTopColor}`;
+    trigger.style.borderRadius = origBorderRadius;
+    if (origBg && origBg !== 'rgba(0, 0, 0, 0)' && origBg !== 'transparent') {
+      trigger.style.backgroundColor = origBg;
+    }
+  }
+
+  // Hide any duplicate static chevron sibling inside the same wrapper
+  const siblingChevron = select.parentElement?.querySelector('.select-chevron, .persona-chevron, svg.lucide-chevron-down');
+  if (siblingChevron && !wrap.contains(siblingChevron)) {
+    siblingChevron.style.display = 'none';
   }
 
   const valueSpan = document.createElement('span');
