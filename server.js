@@ -71,7 +71,8 @@ app.use((req, res, next) => {
     "script-src 'self' 'unsafe-inline' https://unpkg.com; " +
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
     "font-src 'self' https://fonts.gstatic.com; " +
-    "img-src 'self' data:; " +
+    "img-src 'self' data: blob: https://cdn.cosmos.so https://i.pinimg.com; " +
+    "frame-src 'self' https://embed.music.apple.com; " +
     "connect-src 'self' ws: wss:; " +
     "media-src 'self' blob:; " +
     "frame-ancestors 'none';"
