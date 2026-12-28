@@ -1957,7 +1957,7 @@
               </div>
             </div>
             <div class="prebrief-suggestions">
-              <strong><i data-lucide="sparkles"></i> AI Suggested Agenda:</strong>
+              <strong><span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span> AI Suggested Agenda:</strong>
               <ul id="prebriefAgendaList">
                 <li>Address recent absences in morning Data Structures Lab.</li>
                 <li>Establish catch-up plan for missed practical file.</li>
@@ -2194,7 +2194,7 @@
                 <div class="ai-summary-card" id="aiSummaryCard" hidden>
                   <div class="ai-summary-card-header">
                     <div class="ai-summary-badge-group">
-                      <span class="ai-summary-badge"><i data-lucide="sparkles"></i> AI-Generated Summary</span>
+                      <span class="ai-summary-badge"><span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span> AI-Generated Summary</span>
                       <span class="ai-summary-time" id="aiSummaryTimestamp"></span>
                     </div>
                     <button type="button" class="ai-summary-dismiss" id="dismissAiSummaryBtn" aria-label="Dismiss summary" title="Dismiss">
@@ -2359,7 +2359,7 @@
               <!-- Left: AI / Editable Meeting Summary -->
               <div class="wrapup-summary-block">
                 <div class="block-title">
-                  <label for="wrapupSummaryText"><i data-lucide="sparkles"></i> Meeting Summary</label>
+                  <label for="wrapupSummaryText"><span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span> Meeting Summary</label>
                   <button type="button" class="text-button" id="regenerateAiSummaryBtn">Regenerate with AI</button>
                 </div>
                 <textarea id="wrapupSummaryText" rows="9" class="wrapup-textarea" placeholder="Summarize decisions and key discussions..."></textarea>
@@ -2595,14 +2595,34 @@
               </button>
             </div>
 
-            <label class="cd-sort-wrap" for="rosterSortSelect">
-              <span class="cd-sort-label">Sort</span>
-              <select id="rosterSortSelect" class="cd-sort-select" aria-label="Sort mentees">
-                <option value="attendance_asc">Lowest attendance</option>
-                <option value="name_asc">Name A–Z</option>
-                <option value="course_asc">Course</option>
-              </select>
-            </label>
+            <div class="cd-sort-dropdown" id="rosterSortDropdown">
+              <button
+                type="button"
+                class="cd-sort-trigger"
+                id="rosterSortBtn"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-label="Sort mentees"
+              >
+                <span class="cd-sort-label">Sort</span>
+                <span class="cd-sort-current" id="rosterSortCurrent">Lowest attendance</span>
+                <i data-lucide="chevron-down" class="cd-sort-chevron" aria-hidden="true"></i>
+              </button>
+              <div class="cd-sort-menu" id="rosterSortMenu" role="listbox" aria-label="Sort options" hidden>
+                <button type="button" class="cd-sort-option is-active" role="option" aria-selected="true" data-sort="attendance_asc">
+                  <span>Lowest attendance</span>
+                  <i data-lucide="check" class="cd-sort-check" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="cd-sort-option" role="option" aria-selected="false" data-sort="name_asc">
+                  <span>Name A–Z</span>
+                  <i data-lucide="check" class="cd-sort-check" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="cd-sort-option" role="option" aria-selected="false" data-sort="course_asc">
+                  <span>Course</span>
+                  <i data-lucide="check" class="cd-sort-check" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -3559,7 +3579,7 @@
           <!-- Extraction Output Preview (Appears after analysis) -->
           <div class="debrief-analysis-preview" id="debriefAnalysisPreview" hidden>
             <div class="preview-header">
-              <div class="preview-badge"><i data-lucide="sparkles"></i> AI Extracted Takeaways</div>
+              <div class="preview-badge"><span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span> AI Extracted Takeaways</div>
               <span class="sentiment-tag" id="previewSentimentTag">Positive</span>
             </div>
 

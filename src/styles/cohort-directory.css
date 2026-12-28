@@ -287,33 +287,163 @@
   height: 13px;
 }
 
-.cd-sort-wrap {
+/* Custom Animated Editorial Sort Popover */
+.cd-sort-dropdown {
+  position: relative;
+}
+
+.cd-sort-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   height: 34px;
-  padding: 0 10px;
+  padding: 0 11px;
   border-radius: 8px;
   border: 1px solid var(--border-primary, #302e2b);
   background: var(--background-primary, #171717);
-  font-size: 12.5px;
-  color: var(--text-tertiary, #73706a);
-}
-
-.cd-sort-select {
-  border: 0;
-  background: transparent;
   color: var(--text-primary, #f1f0ed);
   font-family: inherit;
   font-size: 12.5px;
-  font-weight: 500;
-  outline: none;
   cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.cd-sort-select option {
-  background: var(--surface-card, #1d1c1a);
+.cd-sort-label {
+  color: var(--text-tertiary, #73706a);
+  font-weight: 400;
+}
+
+.cd-sort-current {
+  font-weight: 500;
   color: var(--text-primary, #f1f0ed);
+}
+
+.cd-sort-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--text-tertiary, #73706a);
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cd-sort-dropdown.is-open .cd-sort-chevron {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cd-sort-trigger:hover {
+    border-color: var(--border-secondary, #47443f);
+  }
+}
+
+.cd-sort-trigger:active {
+  transform: scale(0.97);
+}
+
+.cd-sort-trigger:focus-visible {
+  outline: 2px solid #d8ad60;
+  outline-offset: 2px;
+}
+
+@keyframes cdSortPop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cd-sort-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 184px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-primary, #302e2b);
+  background: var(--surface-card, #1d1c1a);
+  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.45);
+  transform-origin: top right;
+  animation: cdSortPop 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cd-sort-menu[hidden] {
+  display: none;
+}
+
+:root[data-theme="light"] .cd-sort-menu {
+  background: #ffffff;
+  border-color: var(--border-primary, #e4e1db);
+  box-shadow: 0 14px 32px -12px rgba(25, 24, 22, 0.16);
+}
+
+.cd-sort-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary, #9b9891);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.cd-sort-check {
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+  color: #d8ad60;
+  transition: opacity 120ms ease;
+}
+
+:root[data-theme="light"] .cd-sort-check {
+  color: #8c5e11;
+}
+
+.cd-sort-option.is-active {
+  color: var(--text-primary, #f1f0ed);
+  background: color-mix(in srgb, var(--text-primary, #f1f0ed) 7%, transparent);
+}
+
+.cd-sort-option.is-active .cd-sort-check {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cd-sort-option:hover:not(.is-active) {
+    color: var(--text-primary, #f1f0ed);
+    background: color-mix(in srgb, var(--text-primary, #f1f0ed) 5%, transparent);
+  }
+}
+
+/* Static Eye-Tracker Mark for AI Pro-Tips & Summaries */
+.menty-eyemark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  vertical-align: -2px;
+  color: var(--text-primary, #f1f0ed);
+}
+
+.menty-eyemark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* ── Master-Detail Split Body ───────────────────────────────────────────── */
@@ -393,9 +523,9 @@
 }
 
 .cd-monogram {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   border: 1px solid var(--border-primary, #302e2b);
   background: var(--background-primary, #171717);
   color: var(--text-primary, #f1f0ed);
@@ -405,6 +535,14 @@
   font-size: 11px;
   font-weight: 600;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.cd-monogram svg,
+.cd-detail-monogram svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .cd-student-text {
@@ -583,9 +721,9 @@
 }
 
 .cd-detail-monogram {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   border: 1px solid var(--border-primary, #302e2b);
   background: var(--surface-card, #1d1c1a);
   color: var(--text-primary, #f1f0ed);
@@ -595,6 +733,7 @@
   font-size: 14px;
   font-weight: 600;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .cd-detail-name {

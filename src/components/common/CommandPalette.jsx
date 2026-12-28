@@ -37,6 +37,16 @@ function normalizeRole(role) {
   return 'mentor';
 }
 
+function EyeMarkIcon({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" />
+      <rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)" />
+      <rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)" />
+    </svg>
+  );
+}
+
 export default function CommandPalette() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -187,7 +197,7 @@ export default function CommandPalette() {
                   )
                 }
               >
-                <Sparkles size={15} />
+                <EyeMarkIcon size={15} />
                 <span>Ask Menty Co-Pilot</span>
                 <CommandShortcut style={{ fontFamily: 'var(--font-mono)' }}>CP</CommandShortcut>
               </CommandItem>

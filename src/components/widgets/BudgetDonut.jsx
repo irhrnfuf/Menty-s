@@ -442,13 +442,22 @@ export function BudgetDonut({
             <Figure v={shownText} up={up} />
           </span>
           {(totalCaption || (sel !== null && (cats[sel].name || cats[sel].status))) && (
-            <span className="bdg-caption">
-              {sel === null
-                ? totalCaption
-                : cats[sel].status
-                  ? `${cats[sel].name} · ${cats[sel].status}`
-                  : cats[sel].name}
-            </span>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={sel === null ? 'total' : `sel-${sel}`}
+                className="bdg-caption"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+              >
+                {sel === null
+                  ? totalCaption
+                  : cats[sel].status
+                    ? `${cats[sel].name} · ${cats[sel].status}`
+                    : cats[sel].name}
+              </motion.span>
+            </AnimatePresence>
           )}
         </div>
       </div>

@@ -164,11 +164,15 @@ export default function InsightsShadcnCharts() {
     return [
       {
         name: 'Compliant',
+        fullName: 'Eligible students',
+        status: '≥ 75%',
         amount: complianceStats.compliant,
-        hue: '#55b99b'
+        hue: '#6f9e7a'
       },
       {
         name: 'Follow-up',
+        fullName: 'Needs intervention',
+        status: '< 75%',
         amount: followUp,
         hue: '#d97962'
       }
@@ -270,12 +274,14 @@ export default function InsightsShadcnCharts() {
       {/* Right Card: 3D/Flat tilting BudgetDonut compliance widget */}
       <section className="menty-chart-card menty-chart-card--radial" style={{ padding: 0, background: 'transparent', border: 0, boxShadow: 'none' }}>
         <BudgetDonut
+          eyebrow={`ATTENDANCE STANDING · ${complianceStats.total} STUDENTS`}
           title="75% Compliance"
           items={complianceDonutItems}
           totalLabel={`${complianceStats.pct}%`}
+          totalCaption={`${complianceStats.compliant} of ${complianceStats.total} eligible`}
           formatValue={(v) => `${Math.round(v)}`}
           formatLegend={(item) => `${item.amount}`}
-          depth={24}
+          depth={22}
           hole={68}
           defaultView="3D"
           fluid

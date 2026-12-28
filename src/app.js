@@ -5805,7 +5805,7 @@ function generateCopilotResponse(queryText) {
     const text = `
       <div class="menty-autonomous-plan-container">
         <div class="autonomous-plan-header">
-          <div class="plan-header-icon"><i data-lucide="sparkles"></i></div>
+          <div class="plan-header-icon"><span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span></div>
           <div>
             <strong>Autonomous Academic Recovery Engine</strong>
             <p>Scanned cohort records against NAAC statutory threshold (75%). Generated personalized multi-step recovery roadmaps for <strong>${atRiskStudents.length} at-risk mentees</strong> with timetable conflict protection.</p>
@@ -7260,7 +7260,7 @@ function renderCohortDetailPane(student) {
   pane.innerHTML = `
     <div class="cd-detail-top">
       <div class="cd-detail-identity">
-        <div class="cd-detail-monogram">${escapeHtml(student.initials || 'ST')}</div>
+        <div class="cd-detail-monogram cd-avatar-mount" data-student-id="${escapeHtml(student.id)}" data-student-name="${escapeHtml(student.name)}" aria-hidden="true"></div>
         <div style="min-width: 0;">
           <h3 class="cd-detail-name">${escapeHtml(student.name)}</h3>
           <p class="cd-detail-meta">${escapeHtml(student.course || 'BCA')}${student.rollNo ? ` · ${escapeHtml(student.rollNo)}` : ''}</p>
@@ -7411,16 +7411,27 @@ function renderActiveMenteesModal(query = '', filter = 'all') {
     filtered = filtered.filter((s) => s.status === 'followed_up');
   }
 
-  // Search input query
-  if (query.trim()) {
-    const q = query.toLowerCase().trim();
+  // Search input query + prefix-first ranking (first-name startsWith -> word startsWith -> name contains -> roll/course)
+  const cleanQuery = query.toLowerCase().trim();
+  const getSearchRank = (s) => {
+    if (!cleanQuery) return 0;
+    const name = (s.name || '').toLowerCase();
+    if (name.startsWith(cleanQuery)) return 0;
+    const words = name.split(/\s+/);
+    if (words.some((w) => w.startsWith(cleanQuery))) return 1;
+    if (name.includes(cleanQuery)) return 2;
+    if ((s.rollNo || '').toLowerCase().startsWith(cleanQuery)) return 3;
+    return 4;
+  };
+
+  if (cleanQuery) {
     filtered = filtered.filter(
       (s) =>
-        s.name.toLowerCase().includes(q) ||
-        (s.rollNo && s.rollNo.toLowerCase().includes(q)) ||
-        (s.course && s.course.toLowerCase().includes(q)) ||
-        (s.reason && s.reason.toLowerCase().includes(q)) ||
-        (s.tag && s.tag.toLowerCase().includes(q))
+        (s.name && s.name.toLowerCase().includes(cleanQuery)) ||
+        (s.rollNo && s.rollNo.toLowerCase().includes(cleanQuery)) ||
+        (s.course && s.course.toLowerCase().includes(cleanQuery)) ||
+        (s.reason && s.reason.toLowerCase().includes(cleanQuery)) ||
+        (s.tag && s.tag.toLowerCase().includes(cleanQuery))
     );
   }
 
@@ -7445,8 +7456,14 @@ function renderActiveMenteesModal(query = '', filter = 'all') {
     return;
   }
 
-  // Sort roster
+  // Sort roster (prefix-first when searching, then active sort)
   const sortedStudents = [...filtered].sort((a, b) => {
+    if (cleanQuery) {
+      const ra = getSearchRank(a);
+      const rb = getSearchRank(b);
+      if (ra !== rb) return ra - rb;
+      if (ra <= 1) return a.name.localeCompare(b.name);
+    }
     if (currentActiveSort === 'name_asc') {
       return a.name.localeCompare(b.name);
     }
@@ -7464,7 +7481,7 @@ function renderActiveMenteesModal(query = '', filter = 'all') {
   });
 
   lastRenderedCohortIds = sortedStudents.map((s) => s.id);
-  if (!selectedCohortStudentId || !lastRenderedCohortIds.includes(selectedCohortStudentId)) {
+  if (cleanQuery || !selectedCohortStudentId || !lastRenderedCohortIds.includes(selectedCohortStudentId)) {
     selectedCohortStudentId = sortedStudents[0].id;
   }
 
@@ -7495,7 +7512,7 @@ function renderActiveMenteesModal(query = '', filter = 'all') {
           data-student-card-id="${escapeHtml(student.id)}"
         >
           <span class="cd-student-cell">
-            <span class="cd-monogram">${escapeHtml(student.initials || 'ST')}</span>
+            <span class="cd-monogram cd-avatar-mount" data-student-id="${escapeHtml(student.id)}" data-student-name="${escapeHtml(student.name)}" aria-hidden="true"></span>
             <span class="cd-student-text">
               <span class="cd-student-name">${escapeHtml(student.name)}</span>
               <span class="cd-student-sub">${escapeHtml(student.course || 'BCA')}${student.rollNo ? ` · ${escapeHtml(student.rollNo)}` : ''}</span>
@@ -7973,12 +7990,53 @@ function setupMetricModalListeners() {
     });
   });
 
-  // Sort dropdown in Cohort Directory
-  const sortSelect = document.querySelector('#rosterSortSelect');
-  if (sortSelect) {
-    sortSelect.addEventListener('change', (e) => {
-      currentActiveSort = e.target.value || 'attendance_asc';
-      renderActiveMenteesModal(currentActiveSearch, currentActiveFilter);
+  // Custom Animated Sort Popover in Cohort Directory
+  const sortDropdown = document.querySelector('#rosterSortDropdown');
+  const sortBtn = document.querySelector('#rosterSortBtn');
+  const sortMenu = document.querySelector('#rosterSortMenu');
+  const sortCurrent = document.querySelector('#rosterSortCurrent');
+  const SORT_LABELS = {
+    attendance_asc: 'Lowest attendance',
+    name_asc: 'Name A–Z',
+    course_asc: 'Course'
+  };
+
+  const closeSortMenu = () => {
+    if (!sortMenu || !sortBtn) return;
+    sortMenu.hidden = true;
+    sortBtn.setAttribute('aria-expanded', 'false');
+    sortDropdown?.classList.remove('is-open');
+  };
+
+  if (sortBtn && sortMenu) {
+    sortBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = sortMenu.hidden;
+      sortMenu.hidden = !willOpen;
+      sortBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      sortDropdown?.classList.toggle('is-open', willOpen);
+    });
+
+    sortMenu.querySelectorAll('.cd-sort-option').forEach((opt) => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const val = opt.getAttribute('data-sort') || 'attendance_asc';
+        currentActiveSort = val;
+        if (sortCurrent) sortCurrent.textContent = SORT_LABELS[val] || 'Lowest attendance';
+        sortMenu.querySelectorAll('.cd-sort-option').forEach((o) => {
+          const active = o === opt;
+          o.classList.toggle('is-active', active);
+          o.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        closeSortMenu();
+        renderActiveMenteesModal(currentActiveSearch, currentActiveFilter);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (sortDropdown && !sortDropdown.contains(e.target)) {
+        closeSortMenu();
+      }
     });
   }
 
@@ -12005,7 +12063,7 @@ function fetchLiveInsights(forceRefresh = false) {
         const sumEl = document.querySelector('#insightsMilestoneSummary');
         const bodyEl = document.querySelector('#insightsMilestoneBody');
         if (sumEl) {
-          sumEl.innerHTML = `<i data-lucide="sparkles"></i><strong>AI Milestone Note:</strong> ${escapeHtml(milestoneData.summary)}`;
+          sumEl.innerHTML = `<span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span> <strong>AI Milestone Note:</strong> ${escapeHtml(milestoneData.summary)}`;
           refreshIcons();
         }
         if (bodyEl) {

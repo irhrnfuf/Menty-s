@@ -100,7 +100,7 @@ const CUSTOM_STUDENT_AVATARS = [...FEMALE_STUDENT_AVATARS, ...MALE_STUDENT_AVATA
 const FEMALE_FIRST_NAMES = new Set([
   'meera', 'priya', 'ananya', 'sara', 'sarah', 'divya', 'kavya', 'neha', 'isha',
   'pooja', 'riya', 'aditi', 'sneha', 'tanvi', 'nisha', 'shreya', 'aisha', 'maya',
-  'diya', 'lakshmi', 'naina', 'shruti', 'kriti', 'tanya', 'simran', 'deepika',
+  'diya', 'lakshmi', 'naina', 'shruti', 'kriti', 'tanya', 'simran', 'deepika', 'deepa',
   'bhavna', 'harini', 'swati', 'keerti', 'nandini', 'zara', 'ira', 'myra',
   'navya', 'saanvi', 'kiara', 'avani', 'nidhi', 'anjali', 'pallavi', 'radha',
   'meghna', 'ishaani', 'ishani', 'aanya', 'anushka', 'vidya', 'preeti', 'sonali'
@@ -112,7 +112,7 @@ const MALE_FIRST_NAMES = new Set([
   'ravi', 'amit', 'deepak', 'kunal', 'mohit', 'prakash', 'raj', 'sameer',
   'tarun', 'yash', 'vivek', 'sanjay', 'manish', 'aniket', 'dhruv', 'pranav',
   'vihan', 'vihaan', 'reyansh', 'krish', 'ishaan', 'ayaan', 'shaan', 'aryan',
-  'abhishek', 'gaurav', 'suresh', 'ramesh', 'johan', 'david', 'daniel', 'mark'
+  'abhishek', 'gaurav', 'suresh', 'ramesh', 'johan', 'david', 'daniel', 'mark', 'omkar'
 ]);
 
 function inferAvatarGender(studentName = '') {
@@ -198,7 +198,11 @@ export default function RosterStudentAvatars() {
 
   useEffect(() => {
     const syncMounts = () => {
-      const nodes = Array.from(document.querySelectorAll('#insightsPredictiveTableBody .rp-avatar-mount'));
+      const nodes = Array.from(
+        document.querySelectorAll(
+          '#insightsPredictiveTableBody .rp-avatar-mount, #activeMenteesRosterList .cd-avatar-mount, #cohortDetailPane .cd-avatar-mount'
+        )
+      );
       setMounts((prev) => {
         if (prev.length === nodes.length && prev.every((el, idx) => el === nodes[idx])) {
           return prev;
@@ -208,12 +212,14 @@ export default function RosterStudentAvatars() {
     };
 
     syncMounts();
-    const tbody = document.getElementById('insightsPredictiveTableBody');
     const observer = new MutationObserver(syncMounts);
-    if (tbody) {
-      observer.observe(tbody, { childList: true });
-    }
-    const timer = setInterval(syncMounts, 600);
+    const targets = [
+      document.getElementById('insightsPredictiveTableBody'),
+      document.getElementById('activeMenteesRosterList'),
+      document.getElementById('cohortDetailPane')
+    ].filter(Boolean);
+    targets.forEach((node) => observer.observe(node, { childList: true, subtree: true }));
+    const timer = setInterval(syncMounts, 400);
 
     return () => {
       observer.disconnect();
