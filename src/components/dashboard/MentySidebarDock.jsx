@@ -176,12 +176,6 @@ const PERSONA_NAV = {
       icon: Building2
     },
     {
-      id: 'dean-interventions',
-      title: 'Intervention Centre',
-      selector: '.dean-main-nav a[data-dean-page="interventions"]',
-      icon: ShieldAlert
-    },
-    {
       id: 'dean-activity',
       title: 'Activity & Seals',
       selector: '.dean-main-nav a[data-dean-page="activity"]',
