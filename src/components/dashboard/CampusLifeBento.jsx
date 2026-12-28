@@ -9,14 +9,25 @@ import './campus-sphere.css';
 const SCULPTURE_SRC = '/images/campus-fold-sculpture.jpg';
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
-// Varied sharp-edged editorial tile dimensions (portrait / square / landscape)
+// Balanced editorial tile dimensions (equal visual footprint, no overly long or broad tiles)
+const TILE_TARGET_AREA = 88 * 88;
 const SHAPE_SIZES = [
-  { w: 78, h: 104 },
-  { w: 92, h: 92 },
-  { w: 108, h: 78 },
-  { w: 80, h: 108 },
-  { w: 96, h: 80 }
+  { w: 82, h: 95 },
+  { w: 88, h: 88 },
+  { w: 95, h: 82 },
+  { w: 84, h: 93 },
+  { w: 93, h: 84 }
 ];
+
+function computeBalancedTileSize(naturalWidth, naturalHeight) {
+  if (!naturalWidth || !naturalHeight) return null;
+  const rawRatio = naturalWidth / naturalHeight;
+  // Clamp aspect ratio so no tile is overly tall/skinny or overly wide/broad
+  const clamped = Math.max(0.78, Math.min(1.22, rawRatio));
+  const w = Math.round(Math.sqrt(TILE_TARGET_AREA * clamped));
+  const h = Math.round(Math.sqrt(TILE_TARGET_AREA / clamped));
+  return { w, h };
+}
 
 const SPHERE_ITEMS = [
   {
@@ -967,6 +978,17 @@ function CampusSphereContent({ panel }) {
                     loading="eager"
                     decoding="async"
                     draggable="false"
+                    onLoad={(ev) => {
+                      const sized = computeBalancedTileSize(
+                        ev.currentTarget.naturalWidth,
+                        ev.currentTarget.naturalHeight
+                      );
+                      const tileEl = tileRefs.current[idx];
+                      if (sized && tileEl) {
+                        tileEl.style.width = `${sized.w}px`;
+                        tileEl.style.height = `${sized.h}px`;
+                      }
+                    }}
                   />
                 ) : (
                   <div className={`sphere-event-tile ${item.tone}`}>
