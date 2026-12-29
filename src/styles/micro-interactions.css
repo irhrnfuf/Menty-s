@@ -294,6 +294,47 @@ a.auth-submit-btn,
   color: var(--text-secondary, #57534e);
 }
 
+/* ── 8a. Topbar Persona Switcher — single unified pill, single chevron ───── */
+.topbar-saas-pill:has(.menty-esel) {
+  padding: 2px 4px !important;
+  overflow: hidden;
+}
+
+.topbar-persona-select-wrap:has(.menty-esel) .topbar-chevron-icon {
+  display: none !important;
+}
+
+.topbar-persona-select-wrap .menty-esel {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.topbar-persona-select-wrap .menty-esel-trigger {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 8px 0 24px !important;
+  border-radius: 7px !important;
+  gap: 7px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--text-primary, #f1f0ed) !important;
+}
+
+.topbar-persona-select-wrap .menty-esel-trigger:focus-visible {
+  outline: none !important;
+  box-shadow: inset 0 0 0 1.5px #d8ad60 !important;
+}
+
+.topbar-persona-select-wrap .topbar-persona-icon {
+  left: 8px;
+  z-index: 1;
+}
+
 /* ── 8b. Dean Activity Feed & Form 4B Endorsement Editorial Typography ──── */
 #deanModActivity .dean-panel-header {
   align-items: flex-start;
