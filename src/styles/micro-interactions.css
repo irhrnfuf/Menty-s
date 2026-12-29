@@ -274,6 +274,81 @@ a.auth-submit-btn,
   transform: scale(0.97);
 }
 
+.menty-esel-trigger--bordered {
+  border: 1px solid var(--border-primary, #363430);
+  background: var(--card-background, #1d1c1a);
+  color: var(--text-primary, #f1f0ed);
+}
+
+:root[data-theme="light"] .menty-esel-trigger--bordered {
+  border-color: var(--border-primary, #dcd7cd);
+  background: var(--card-background, #ffffff);
+  color: var(--text-primary, #1c1917);
+}
+
+:root[data-theme="light"] .menty-esel-trigger {
+  color: var(--text-primary, #1c1917);
+}
+
+:root[data-theme="light"] .menty-esel-chevron {
+  color: var(--text-secondary, #57534e);
+}
+
+/* ── 8b. Dean Activity Feed & Form 4B Endorsement Editorial Typography ──── */
+#deanModActivity .dean-panel-header {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+#deanModActivity .dean-card-heading {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--text-primary, #f1f0ed);
+  margin: 0 0 4px;
+}
+
+#deanModActivity .dean-panel-header .subtle {
+  font-family: 'IBM Plex Sans', 'Inter', system-ui, sans-serif;
+  font-size: 12.5px !important;
+  line-height: 1.45;
+  color: var(--text-secondary, #96938d);
+  margin: 0;
+}
+
+#deanModActivity #deanBulkApproveBtn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+#deanModActivity .dean-feed-title,
+#deanModActivity .dean-approval-name,
+#deanModActivity strong {
+  font-family: 'IBM Plex Sans', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.012em;
+  font-variant-numeric: tabular-nums;
+}
+
+#deanModActivity .dean-feed-item,
+#deanModActivity .dean-approval-card,
+#deanModActivity .dean-approval-item {
+  font-family: 'IBM Plex Sans', 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+#deanModActivity .dean-feed-time,
+#deanModActivity .dean-feed-meta,
+#deanModActivity .dean-approval-roll {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
 .menty-esel-trigger:focus-visible {
   outline: 2px solid #d8ad60;
   outline-offset: 2px;

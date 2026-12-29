@@ -85,7 +85,7 @@ function enhanceSelect(select) {
     trigger.setAttribute('aria-labelledby', labelledByIds.join(' '));
   }
 
-  // Mirror original padding/box so leading icons & standalone selects align cleanly
+  // Mirror original box metrics using theme-reactive CSS classes (never freeze Dark/Light colors inline!)
   if (origPadLeft > 12) {
     trigger.style.paddingLeft = `${Math.round(origPadLeft)}px`;
   } else if (origBorderWidth > 0) {
@@ -97,12 +97,9 @@ function enhanceSelect(select) {
   }
   trigger.style.fontSize = origFontSize;
   trigger.style.fontWeight = origFontWeight;
-  if (origBorderWidth > 0) {
-    trigger.style.border = `${origBorderWidth}px solid ${cs.borderTopColor}`;
+  if (origBorderWidth > 0 || (origBg && origBg !== 'rgba(0, 0, 0, 0)' && origBg !== 'transparent')) {
+    trigger.classList.add('menty-esel-trigger--bordered');
     trigger.style.borderRadius = origBorderRadius;
-    if (origBg && origBg !== 'rgba(0, 0, 0, 0)' && origBg !== 'transparent') {
-      trigger.style.backgroundColor = origBg;
-    }
   }
 
   // Hide any duplicate static chevron sibling inside the same wrapper
