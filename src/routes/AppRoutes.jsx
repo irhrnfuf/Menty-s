@@ -8,6 +8,7 @@ import MentyLogo from '../components/common/MentyLogo.jsx';
 import StudentPageChoreography from '../components/motion/StudentPageChoreography.jsx';
 
 const Home = lazy(() => import('../pages/Home.jsx'));
+const LandingPage = lazy(() => import('../pages/LandingPage.jsx'));
 const Login = lazy(() => import('../pages/Login.jsx'));
 const Signup = lazy(() => import('../pages/Signup.jsx'));
 const Profile = lazy(() => import('../pages/Profile.jsx'));
@@ -63,6 +64,7 @@ export default function AppRoutes() {
       >
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/landing" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route

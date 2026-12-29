@@ -1,0 +1,1033 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  Menu,
+  MoveHorizontal,
+  Play,
+  Plus,
+  X
+} from 'lucide-react';
+import { MENTY_SERIF_M_PATH } from '../components/common/MentyLogo.jsx';
+import './landing-page.css';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const PORTAL_DATA = [
+  {
+    id: 'student',
+    label: 'Student',
+    heading: 'One calm desk for classes, focus, and deadlines',
+    description:
+      'Students open Menty to check subject attendance, protect exam eligibility, run timed study sessions, and message their faculty mentor from the same view.',
+    points: [
+      { idx: '01', text: 'Live course attendance breakdown with 75% eligibility tracking' },
+      { idx: '02', text: 'Primary Forest Focus workspace with customizable drag-and-drop widgets' },
+      { idx: '03', text: 'Campus Life 3D sphere, career pathways, and Form 4B requests' }
+    ],
+    subviews: [
+      {
+        id: 'student-overview',
+        label: 'Overview',
+        src: '/landing/screens/02-student-overview-dark.png',
+        alt: 'Menty Student Overview showing clock, Forest Focus workspace, and course breakdown chart in warm charcoal mode',
+        caption: 'Student Overview — charcoal surface'
+      },
+      {
+        id: 'student-academics',
+        label: 'Academics',
+        src: '/landing/screens/04-student-academics-dark.png',
+        alt: 'Menty Student Academics view showing enrolled courses and attendance figures',
+        caption: 'My Academics — live course attendance'
+      },
+      {
+        id: 'student-campus',
+        label: 'Campus Sphere',
+        src: '/landing/screens/08-campus-life-sphere.png',
+        alt: 'Menty Campus Life view featuring the interactive 3D photo sphere and events',
+        caption: 'Campus Life — interactive 3D sphere'
+      }
+    ]
+  },
+  {
+    id: 'mentor',
+    label: 'Mentor',
+    heading: 'Spot struggling mentees weeks before internals',
+    description:
+      'Faculty mentors see their assigned cohort sorted by attendance shortfall and follow-up status, log 1-on-1 meetings, and review policy clauses without chasing spreadsheets.',
+    points: [
+      { idx: '01', text: 'Prefix-first Cohort Directory search across names, roll numbers, and courses' },
+      { idx: '02', text: 'Risk Radar triage paired with 1-on-1 meeting notes and direct messaging' },
+      { idx: '03', text: 'Subject-level comparison charts and exportable advising transcripts' }
+    ],
+    subviews: [
+      {
+        id: 'mentor-overview',
+        label: 'Overview',
+        src: '/landing/screens/09-mentor-overview.png',
+        alt: 'Menty Mentor Dashboard showing priority mentees and advising overview',
+        caption: 'Mentor Dashboard — priority queue'
+      },
+      {
+        id: 'mentor-cohort',
+        label: 'Cohort Directory',
+        src: '/landing/screens/10-mentor-cohort-directory.png',
+        alt: 'Menty Mentor Cohort Directory with student list, avatars, and profile inspection pane',
+        caption: 'Cohort Directory — split-pane roster'
+      },
+      {
+        id: 'mentor-insights',
+        label: 'Insights',
+        src: '/landing/screens/11-mentor-insights.png',
+        alt: 'Menty Mentor Insights view with cohort telemetry and subject comparison charts',
+        caption: 'Insights — cohort comparison telemetry'
+      }
+    ]
+  },
+  {
+    id: 'dean',
+    label: 'Dean',
+    heading: 'Department oversight and Form 4B seals in one view',
+    description:
+      'Deans monitor school-level health, pull individual analytics orbs directly onto the dashboard canvas, and endorse statutory medical condonation applications with a single seal action.',
+    points: [
+      { idx: '01', text: 'Modular analytics orbs that drag onto the dashboard one by one or open full screen' },
+      { idx: '02', text: 'Department Management table with cohort counts, faculty leads, and at-risk totals' },
+      { idx: '03', text: 'Form 4B digital seal endorsement queue paired with institutional activity feed' }
+    ],
+    subviews: [
+      {
+        id: 'dean-overview',
+        label: 'Overview',
+        src: '/landing/screens/12-dean-overview.png',
+        alt: 'Menty Dean Dashboard showing institutional overview, activity feed, and Form 4B endorsements',
+        caption: 'Dean Dashboard — executive overview'
+      },
+      {
+        id: 'dean-orbs',
+        label: 'Analytics Orbs',
+        src: '/landing/screens/13-dean-analytics-orbs.png',
+        alt: 'Menty Dean modular performance analytics orbs fanned out on screen',
+        caption: 'Performance Analytics — draggable orb fan'
+      },
+      {
+        id: 'dean-performance',
+        label: 'Performance',
+        src: '/landing/screens/14-dean-performance-analytics.png',
+        alt: 'Menty Dean Performance Analytics full view with cohort treemap and charts',
+        caption: 'Performance Analytics — school-level view'
+      }
+    ]
+  }
+];
+
+const WORKFLOW_ITEMS = [
+  {
+    id: 'wf-01',
+    num: '01',
+    title: 'Course attendance and Forest Focus',
+    description: 'Real-time subject percentages paired with a distraction-free study canvas.',
+    role: 'Student',
+    src: '/landing/screens/04-student-academics-dark.png',
+    alt: 'Menty Student Academics attendance breakdown'
+  },
+  {
+    id: 'wf-02',
+    num: '02',
+    title: 'Campus Life 3D sphere',
+    description: 'Browse hackathons, student clubs, and campus photography in an interactive sphere.',
+    role: 'Student',
+    src: '/landing/screens/08-campus-life-sphere.png',
+    alt: 'Menty Campus Life 3D photo sphere'
+  },
+  {
+    id: 'wf-03',
+    num: '03',
+    title: 'Cohort Directory and Risk Radar',
+    description: 'Search assigned students by prefix, inspect profiles, and flag shortfalls early.',
+    role: 'Mentor',
+    src: '/landing/screens/10-mentor-cohort-directory.png',
+    alt: 'Menty Mentor Cohort Directory split-pane workspace'
+  },
+  {
+    id: 'wf-04',
+    num: '04',
+    title: 'Modular analytics orbs',
+    description: 'Pull individual trajectory and risk orbs onto the Dean canvas without cluttering the page.',
+    role: 'Dean',
+    src: '/landing/screens/13-dean-analytics-orbs.png',
+    alt: 'Menty Dean draggable analytics orbs'
+  },
+  {
+    id: 'wf-05',
+    num: '05',
+    title: 'Form 4B digital seals and Menty Co-Pilot',
+    description: 'Review condonation petitions beside grounded university regulation answers.',
+    role: 'Dean and Mentor',
+    src: '/landing/screens/12-dean-overview.png',
+    alt: 'Menty Dean Dashboard with Form 4B digital seal endorsement queue'
+  }
+];
+
+const ARCHITECTURE_ITEMS = [
+  {
+    idx: '01',
+    title: 'Stateless API and horizontal scale',
+    body: 'Designed so multiple server instances can run behind a load balancer without sticky session state.'
+  },
+  {
+    idx: '02',
+    title: 'Role-scoped access control',
+    body: 'Students, faculty mentors, and deans each receive strictly scoped API responses and protected routes.'
+  },
+  {
+    idx: '03',
+    title: 'Regulation Vault and Menty Co-Pilot',
+    body: 'Answers policy, condonation, and hall-ticket questions against indexed institutional documents.'
+  },
+  {
+    idx: '04',
+    title: 'Dual-surface paper and charcoal',
+    body: 'Full archival stone paper (#F7F5F0) and warm charcoal (#171717) parity synced from one theme controller.'
+  },
+  {
+    idx: '05',
+    title: 'Global Spotlight search and keyboard parity',
+    body: 'Jump to pages, students, departments, or Menty Co-Pilot directly from the topbar or with Ctrl K.'
+  },
+  {
+    idx: '06',
+    title: 'Exportable dossiers and CSV telemetry',
+    body: 'Download advising transcripts, cohort risk summaries, and Form 4B dossiers whenever audits are due.'
+  }
+];
+
+const FAQ_ITEMS = [
+  {
+    q: 'How do students, mentors, and deans use the same app without seeing each other’s screens?',
+    a: 'Every account is assigned a role on sign-in. Route guards and server-side checks ensure students only access their own records, mentors see their assigned cohorts, and deans see department-level oversight and endorsement queues.'
+  },
+  {
+    q: 'Can we start with one department before rolling out campus-wide?',
+    a: 'Yes. The portal is structured around departments and cohorts, so a single department can pilot the workflow first, refine advising templates and bylaws, and onboard additional schools later.'
+  },
+  {
+    q: 'Where do Menty Co-Pilot answers come from?',
+    a: 'Menty Co-Pilot searches the university Regulation Vault—indexed documents such as attendance bylaws, condonation thresholds, and lab make-up rules—so answers stay tied to actual policy text.'
+  },
+  {
+    q: 'How does Form 4B medical condonation endorsement work?',
+    a: 'Students submit condonation requests from Student Services. Mentors review attendance context, and the Dean sees pending dossiers inside Activity & Seals with one-click digital endorsement.'
+  },
+  {
+    q: 'Can students customize their overview workspace?',
+    a: 'Yes. The Student Overview keeps the scenic background, clock, Forest Focus workspace, and course breakdown chart primary, while optional widgets stay neatly tucked inside the draggable widget drawer.'
+  },
+  {
+    q: 'Does it work cleanly on phones and slower campus networks?',
+    a: 'Yes. Interfaces adapt down to 390px mobile widths with explicit drawer backdrops and zero horizontal overflow. Routes and media are code-split so dashboards load only the modules each role needs.'
+  }
+];
+
+function MentyMarkSvg({ size = 22 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d={MENTY_SERIF_M_PATH} fill="currentColor" />
+    </svg>
+  );
+}
+
+export default function LandingPage() {
+  const pageRef = useRef(null);
+  const filmOuterRef = useRef(null);
+  const lightboxTriggerRef = useRef(null);
+  const menuBtnRef = useRef(null);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [heroTheme, setHeroTheme] = useState('light');
+  const [activePortalId, setActivePortalId] = useState('student');
+  const [activeSubviewId, setActiveSubviewId] = useState('student-overview');
+  const [activeWorkflowIdx, setActiveWorkflowIdx] = useState(0);
+  const [splitPct, setSplitPct] = useState(52);
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  const activePortalIndex = PORTAL_DATA.findIndex((p) => p.id === activePortalId);
+  const activePortal = PORTAL_DATA[activePortalIndex] || PORTAL_DATA[0];
+  const activeSubview =
+    activePortal.subviews.find((s) => s.id === activeSubviewId) || activePortal.subviews[0];
+
+  function handleSelectPortal(portal) {
+    setActivePortalId(portal.id);
+    setActiveSubviewId(portal.subviews[0].id);
+  }
+
+  function handlePortalKeyDown(e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const dir = e.key === 'ArrowRight' ? 1 : -1;
+    const nextIdx = (activePortalIndex + dir + PORTAL_DATA.length) % PORTAL_DATA.length;
+    handleSelectPortal(PORTAL_DATA[nextIdx]);
+  }
+
+  function openLightbox(e) {
+    lightboxTriggerRef.current = e?.currentTarget || null;
+    setLightboxOpen(true);
+  }
+
+  function closeLightbox() {
+    setLightboxOpen(false);
+    setTimeout(() => lightboxTriggerRef.current?.focus(), 0);
+  }
+
+  // GSAP subtle editorial scroll choreography (GPU transforms & opacity only)
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !pageRef.current) return undefined;
+
+    const ctx = gsap.context(() => {
+      // Hero crisp entrance
+      gsap.from('.ml-hero-reveal', {
+        y: 18,
+        opacity: 0,
+        duration: 0.72,
+        ease: 'power3.out',
+        stagger: 0.08,
+        clearProps: 'transform,opacity'
+      });
+
+      // Scroll-scrubbed subtle scale expansion on the 80s walkthrough film
+      if (filmOuterRef.current) {
+        gsap.fromTo(
+          filmOuterRef.current,
+          { scale: 0.9 },
+          {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: filmOuterRef.current,
+              start: 'top 90%',
+              end: 'center 48%',
+              scrub: 0.6
+            }
+          }
+        );
+      }
+
+      // Section statement reveals
+      gsap.utils.toArray('.ml-scroll-reveal').forEach((el) => {
+        gsap.from(el, {
+          y: 22,
+          opacity: 0,
+          duration: 0.65,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 86%',
+            once: true
+          }
+        });
+      });
+    }, pageRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  // Lock Escape & scroll for mobile menu or video lightbox
+  useEffect(() => {
+    if (!menuOpen && !lightboxOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (lightboxOpen) closeLightbox();
+        if (menuOpen) {
+          setMenuOpen(false);
+          setTimeout(() => menuBtnRef.current?.focus(), 0);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen, lightboxOpen]);
+
+  return (
+    <div className="ml-page" ref={pageRef}>
+      {/* Persistent floating header — auto-inverts over paper, white, stone & charcoal */}
+      <header className="ml-nav">
+        <div className="ml-nav-inner">
+          <a href="#top" className="ml-nav-brand" aria-label="Menty home">
+            <MentyMarkSvg size={22} />
+            <span className="ml-nav-wordmark">Menty</span>
+          </a>
+
+          <nav className="ml-nav-links" aria-label="Primary navigation">
+            <a href="#portals" className="ml-nav-link ml-uline">Three Desks</a>
+            <a href="#film" className="ml-nav-link ml-uline">Film</a>
+            <a href="#workflows" className="ml-nav-link ml-uline">Workflows</a>
+            <a href="#faq" className="ml-nav-link ml-uline">FAQ</a>
+          </nav>
+
+          <div className="ml-nav-actions">
+            <Link to="/login" className="ml-nav-link ml-uline">Sign in</Link>
+            <Link to="/login" className="ml-btn ml-nav-cta">
+              Open workspace
+            </Link>
+          </div>
+
+          <button
+            ref={menuBtnRef}
+            type="button"
+            className="ml-nav-menu-btn"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu size={18} strokeWidth={1.6} />
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile navigation drawer */}
+      {menuOpen && (
+        <>
+          <div
+            className="ml-drawer-scrim"
+            aria-hidden="true"
+            onClick={() => setMenuOpen(false)}
+          />
+          <div className="ml-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+            <div className="ml-drawer-top">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                <MentyMarkSvg size={20} />
+                <span className="ml-nav-wordmark" style={{ fontSize: 23 }}>Menty</span>
+              </span>
+              <button
+                type="button"
+                className="ml-drawer-close"
+                aria-label="Close menu"
+                onClick={() => setMenuOpen(false)}
+              >
+                <X size={18} strokeWidth={1.6} />
+              </button>
+            </div>
+            <nav className="ml-drawer-nav" aria-label="Mobile navigation">
+              <a href="#portals" className="ml-drawer-link" onClick={() => setMenuOpen(false)}>Three Desks</a>
+              <a href="#film" className="ml-drawer-link" onClick={() => setMenuOpen(false)}>Film</a>
+              <a href="#workflows" className="ml-drawer-link" onClick={() => setMenuOpen(false)}>Workflows</a>
+              <a href="#faq" className="ml-drawer-link" onClick={() => setMenuOpen(false)}>FAQ</a>
+            </nav>
+            <div className="ml-drawer-actions">
+              <Link to="/signup" className="ml-btn ml-btn--ghost-dark" style={{ color: '#1c1917', borderColor: 'rgba(28,25,23,0.2)' }}>
+                Create account
+              </Link>
+              <Link to="/login" className="ml-btn ml-btn--dark">
+                Open workspace
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
+
+      <main id="top">
+        {/* 1. Opening Hero — Archival Stone Paper (#F7F5F0) */}
+        <section className="ml-band--paper ml-hero">
+          <div className="ml-container">
+            <div className="ml-grid ml-hero-top">
+              <div className="ml-hero-aside ml-hero-reveal">
+                <p className="ml-hero-lead">
+                  One academic portal uniting daily student focus, faculty mentoring, and dean oversight across attendance, advising notes, and Form 4B approvals.
+                </p>
+                <div className="ml-hero-ctas">
+                  <Link to="/login" className="ml-btn ml-btn--dark">
+                    Open workspace
+                    <ArrowRight size={15} strokeWidth={1.6} />
+                  </Link>
+                  <button type="button" className="ml-uline-double" onClick={openLightbox}>
+                    Watch 1:20 film
+                  </button>
+                </div>
+              </div>
+
+              <div className="ml-hero-title-wrap ml-hero-reveal">
+                <h1 className="ml-hero-title">
+                  Academic advising, kept in one quiet place
+                </h1>
+              </div>
+            </div>
+
+            <div className="ml-stage-wrap ml-hero-reveal">
+              <div className="ml-stage-chrome">
+                <span className="ml-stage-caption">
+                  Live capture · Student Overview ({heroTheme === 'light' ? 'Archival Paper' : 'Warm Charcoal'})
+                </span>
+                <div className="ml-surface-switch" role="group" aria-label="Preview theme surface">
+                  <button
+                    type="button"
+                    className={`ml-surface-btn${heroTheme === 'light' ? ' is-active' : ''}`}
+                    aria-pressed={heroTheme === 'light'}
+                    onClick={() => setHeroTheme('light')}
+                  >
+                    Paper
+                  </button>
+                  <button
+                    type="button"
+                    className={`ml-surface-btn${heroTheme === 'dark' ? ' is-active' : ''}`}
+                    aria-pressed={heroTheme === 'dark'}
+                    onClick={() => setHeroTheme('dark')}
+                  >
+                    Charcoal
+                  </button>
+                </div>
+              </div>
+
+              <div className="ml-stage-frame">
+                <img
+                  src="/landing/screens/07-student-overview-light.png"
+                  alt="Menty Student Overview in archival stone paper light mode"
+                  className={`ml-stage-img${heroTheme === 'light' ? ' is-visible' : ''}`}
+                  width="1920"
+                  height="1080"
+                />
+                <img
+                  src="/landing/screens/02-student-overview-dark.png"
+                  alt="Menty Student Overview in warm charcoal dark mode"
+                  className={`ml-stage-img${heroTheme === 'dark' ? ' is-visible' : ''}`}
+                  width="1920"
+                  height="1080"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. One Ledger, Three Desks — Gallery White (#FDFCF9) */}
+        <section className="ml-band--white ml-ledger">
+          <div className="ml-container">
+            <div className="ml-meta-row">
+              <span className="ml-meta-label">
+                <span className="ml-meta-dot" aria-hidden="true" />
+                One ledger, three desks
+              </span>
+              <span className="ml-meta-index">(Menty — 01)</span>
+              <span className="ml-meta-right">Shared academic record</span>
+            </div>
+
+            <div className="ml-grid">
+              <h2 className="ml-ledger-statement ml-scroll-reveal">
+                Every attendance log, advising note, and condonation seal updates across all three views at once.
+              </h2>
+
+              <div className="ml-pillars ml-scroll-reveal">
+                <div className="ml-pillar">
+                  <h3 className="ml-pillar-title">Students see what matters today</h3>
+                  <p className="ml-pillar-body">
+                    Attendance percentages, upcoming tasks, course breakdowns, and a calm focus canvas stay on one home screen instead of scattered portals.
+                  </p>
+                </div>
+                <div className="ml-pillar">
+                  <h3 className="ml-pillar-title">Mentors catch risk before exams</h3>
+                  <p className="ml-pillar-body">
+                    Cohorts rank by shortfall and follow-up status so faculty can reach out, log 1-on-1 meetings, and review policy rules weeks ahead of finals.
+                  </p>
+                </div>
+                <div className="ml-pillar">
+                  <h3 className="ml-pillar-title">Deans govern without spreadsheets</h3>
+                  <p className="ml-pillar-body">
+                    Department health, modular analytics orbs, and Form 4B digital seal endorsements live beside a live chronological activity feed.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Interactive Three-Portal Switcher — Warm Charcoal (#171717) */}
+        <section className="ml-band--charcoal ml-portals" id="portals">
+          <div className="ml-container">
+            <div className="ml-meta-row">
+              <span className="ml-meta-label">
+                <span className="ml-meta-dot" aria-hidden="true" />
+                Interactive tour
+              </span>
+              <span className="ml-meta-index">(Menty — 02)</span>
+              <span className="ml-meta-right">Student · Mentor · Dean</span>
+            </div>
+
+            <div
+              className="ml-portal-tablist"
+              role="tablist"
+              aria-label="Choose a Menty portal"
+              onKeyDown={handlePortalKeyDown}
+            >
+              <span
+                className="ml-portal-tab-indicator"
+                aria-hidden="true"
+                style={{ transform: `translateX(${activePortalIndex * 100}%)` }}
+              />
+              {PORTAL_DATA.map((portal) => (
+                <button
+                  key={portal.id}
+                  id={`ml-tab-${portal.id}`}
+                  type="button"
+                  role="tab"
+                  className="ml-portal-tab"
+                  aria-selected={portal.id === activePortalId}
+                  aria-controls={`ml-panel-${portal.id}`}
+                  tabIndex={portal.id === activePortalId ? 0 : -1}
+                  onClick={() => handleSelectPortal(portal)}
+                >
+                  {portal.label}
+                </button>
+              ))}
+            </div>
+
+            <div
+              className="ml-grid ml-portal-content"
+              id={`ml-panel-${activePortal.id}`}
+              role="tabpanel"
+              aria-labelledby={`ml-tab-${activePortal.id}`}
+            >
+              <div className="ml-portal-copy" key={activePortal.id}>
+                <h2 className="ml-portal-heading">{activePortal.heading}</h2>
+                <p className="ml-portal-desc">{activePortal.description}</p>
+                <ul className="ml-portal-points">
+                  {activePortal.points.map((pt) => (
+                    <li key={pt.idx} className="ml-portal-point">
+                      <span>{pt.text}</span>
+                      <span className="ml-portal-point-idx">{pt.idx}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="ml-portal-stage">
+                <div className="ml-portal-frame">
+                  <img
+                    key={activeSubview.src}
+                    src={activeSubview.src}
+                    alt={activeSubview.alt}
+                    className="ml-portal-img"
+                    width="1920"
+                    height="1080"
+                  />
+                </div>
+                <div className="ml-subview-bar">
+                  <div className="ml-subview-tabs" role="group" aria-label="Portal views">
+                    {activePortal.subviews.map((sv) => (
+                      <button
+                        key={sv.id}
+                        type="button"
+                        className={`ml-subview-btn${sv.id === activeSubview.id ? ' is-active' : ''}`}
+                        aria-pressed={sv.id === activeSubview.id}
+                        onClick={() => setActiveSubviewId(sv.id)}
+                      >
+                        {sv.label}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="ml-subview-caption">{activeSubview.caption}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Scroll-Expanding 80-Second Film — Deep Cinema (#121212) */}
+        <section className="ml-band--cinema ml-film" id="film">
+          <div className="ml-container">
+            <div className="ml-meta-row">
+              <span className="ml-meta-label">
+                <span className="ml-meta-dot" aria-hidden="true" />
+                Product film
+              </span>
+              <span className="ml-meta-index">(Menty — 03)</span>
+              <span className="ml-meta-right">1:20 · 1920×1080</span>
+            </div>
+
+            <div className="ml-grid ml-film-head">
+              <h2 className="ml-film-title ml-scroll-reveal">
+                Eighty seconds through the working interface
+              </h2>
+              <p className="ml-film-sub ml-scroll-reveal">
+                Recorded directly from live screens across the Student, Mentor, and Dean desks—no rendered mockups.
+              </p>
+            </div>
+
+            <div className="ml-film-frame-outer" ref={filmOuterRef}>
+              <div className="ml-film-frame">
+                <video
+                  className="ml-film-video"
+                  src="/landing/menty-film.mp4"
+                  poster="/landing/screens/02-student-overview-dark.png"
+                  muted
+                  loop
+                  autoPlay
+                  playsInline
+                  preload="metadata"
+                  aria-label="Menty 80-second walkthrough film preview"
+                />
+                <button
+                  type="button"
+                  className="ml-film-play-overlay"
+                  aria-label="Watch the 80-second film with sound in fullscreen"
+                  onClick={openLightbox}
+                >
+                  <span className="ml-film-play-pill">
+                    <Play size={14} strokeWidth={2} fill="currentColor" />
+                    Watch with sound
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="ml-film-bar">
+              <span className="ml-film-meta">
+                Walkthrough film · 1:20 · Live interface capture · Tactile audio mix
+              </span>
+              <button type="button" className="ml-uline-double" onClick={openLightbox}>
+                Open full screen
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Five Core Workflows Hover-Takeover Index — Paper (#F7F5F0) */}
+        <section className="ml-band--paper ml-workflows" id="workflows">
+          <div className="ml-container">
+            <div className="ml-meta-row">
+              <span className="ml-meta-label">
+                <span className="ml-meta-dot" aria-hidden="true" />
+                Core workflows
+              </span>
+              <span className="ml-meta-index">(Menty — 04)</span>
+              <span className="ml-meta-right">01 — 05</span>
+            </div>
+
+            <div className="ml-grid">
+              <h2 className="ml-workflows-head ml-scroll-reveal">
+                Built around the five tasks staff and students repeat every week
+              </h2>
+            </div>
+
+            <div className="ml-grid ml-wf-layout">
+              <div className="ml-wf-list" role="list">
+                {WORKFLOW_ITEMS.map((item, idx) => {
+                  const isActive = idx === activeWorkflowIdx;
+                  return (
+                    <div key={item.id} role="listitem">
+                      <button
+                        type="button"
+                        className={`ml-wf-row${isActive ? ' is-active' : ''}`}
+                        aria-pressed={isActive}
+                        onMouseEnter={() => setActiveWorkflowIdx(idx)}
+                        onFocus={() => setActiveWorkflowIdx(idx)}
+                        onClick={() => setActiveWorkflowIdx(idx)}
+                      >
+                        <span className="ml-wf-num">{item.num}</span>
+                        <span className="ml-wf-copy">
+                          <span className="ml-wf-title">{item.title}</span>
+                          <span className="ml-wf-desc">{item.description}</span>
+                        </span>
+                        <span className="ml-wf-role">{item.role}</span>
+                      </button>
+                      {isActive && (
+                        <div className="ml-wf-mobile-preview">
+                          <img src={item.src} alt={item.alt} width="1920" height="1080" />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="ml-wf-stage-col">
+                <div className="ml-wf-stage">
+                  {WORKFLOW_ITEMS.map((item, idx) => (
+                    <img
+                      key={item.id}
+                      src={item.src}
+                      alt={item.alt}
+                      className={`ml-wf-stage-img${idx === activeWorkflowIdx ? ' is-visible' : ''}`}
+                      width="1920"
+                      height="1080"
+                    />
+                  ))}
+                </div>
+                <div className="ml-wf-stage-caption">
+                  <span>
+                    {WORKFLOW_ITEMS[activeWorkflowIdx].num} — {WORKFLOW_ITEMS[activeWorkflowIdx].title}
+                  </span>
+                  <span>{WORKFLOW_ITEMS[activeWorkflowIdx].role}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Architecture & Pilot Readiness Ledger — Gallery White (#FDFCF9) */}
+        <section className="ml-band--white ml-arch">
+          <div className="ml-container">
+            <div className="ml-meta-row">
+              <span className="ml-meta-label">
+                <span className="ml-meta-dot" aria-hidden="true" />
+                System ledger
+              </span>
+              <span className="ml-meta-index">(Menty — 05)</span>
+              <span className="ml-meta-right">Pilot & campus readiness</span>
+            </div>
+
+            <div className="ml-grid">
+              <div className="ml-arch-aside ml-scroll-reveal">
+                <h2 className="ml-arch-title">
+                  Built for a department pilot, structured for an entire campus
+                </h2>
+                <p className="ml-arch-note">
+                  Every interface sits on top of role-checked API routes, indexed university bylaws, and keyboard-accessible controls.
+                </p>
+              </div>
+
+              <div className="ml-arch-grid ml-scroll-reveal">
+                {ARCHITECTURE_ITEMS.map((cell) => (
+                  <article key={cell.idx} className="ml-arch-cell">
+                    <span className="ml-arch-idx">({cell.idx})</span>
+                    <h3 className="ml-arch-heading">{cell.title}</h3>
+                    <p className="ml-arch-body">{cell.body}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 7. Daylight / Charcoal Split Comparison — Warm Stone (#EFECE6) */}
+        <section className="ml-band--stone ml-compare">
+          <div className="ml-container">
+            <div className="ml-meta-row">
+              <span className="ml-meta-label">
+                <span className="ml-meta-dot" aria-hidden="true" />
+                Surface parity
+              </span>
+              <span className="ml-meta-index">(Menty — 06)</span>
+              <span className="ml-meta-right">Paper & Charcoal</span>
+            </div>
+
+            <div className="ml-grid ml-compare-head">
+              <h2 className="ml-compare-title ml-scroll-reveal">
+                Drag across daylight paper and evening charcoal
+              </h2>
+              <p className="ml-compare-desc ml-scroll-reveal">
+                Both themes come from the same archival palette—warm stone for bright lecture halls, low-glare charcoal for late study hours.
+              </p>
+            </div>
+
+            <div
+              className="ml-compare-stage"
+              style={{ '--ml-split': `${splitPct}%` }}
+            >
+              <img
+                src="/landing/screens/02-student-overview-dark.png"
+                alt="Menty Student Overview in warm charcoal dark mode"
+                className="ml-compare-img"
+                width="1920"
+                height="1080"
+                loading="lazy"
+              />
+              <div className="ml-compare-overlay">
+                <img
+                  src="/landing/screens/07-student-overview-light.png"
+                  alt="Menty Student Overview in archival stone paper light mode"
+                  className="ml-compare-img"
+                  width="1920"
+                  height="1080"
+                  loading="lazy"
+                />
+              </div>
+              <input
+                type="range"
+                min="5"
+                max="95"
+                value={splitPct}
+                onChange={(e) => setSplitPct(Number(e.target.value))}
+                className="ml-compare-range"
+                aria-label="Compare archival paper and warm charcoal themes"
+              />
+              <div className="ml-compare-divider" aria-hidden="true">
+                <span className="ml-compare-handle">
+                  <MoveHorizontal size={16} strokeWidth={1.6} />
+                </span>
+              </div>
+            </div>
+
+            <div className="ml-compare-labels">
+              <span>Archival paper (#F7F5F0)</span>
+              <span className="ml-mono">{splitPct}%</span>
+              <span>Warm charcoal (#171717)</span>
+            </div>
+          </div>
+        </section>
+
+        {/* 8. Practical FAQ Accordion — Gallery White (#FDFCF9) */}
+        <section className="ml-band--white ml-faq" id="faq">
+          <div className="ml-container">
+            <div className="ml-meta-row">
+              <span className="ml-meta-label">
+                <span className="ml-meta-dot" aria-hidden="true" />
+                Frequently asked
+              </span>
+              <span className="ml-meta-index">(Menty — 07)</span>
+              <span className="ml-meta-right">6 answers</span>
+            </div>
+
+            <div className="ml-grid">
+              <div className="ml-faq-aside">
+                <h2 className="ml-faq-title">Questions</h2>
+                <p className="ml-faq-note">
+                  Practical details on how Menty handles roles, bylaws, Form 4B workflows, and department pilots.
+                </p>
+              </div>
+
+              <div className="ml-faq-list">
+                {FAQ_ITEMS.map((item, idx) => {
+                  const isOpen = openFaqIdx === idx;
+                  const panelId = `ml-faq-panel-${idx}`;
+                  return (
+                    <div key={item.q} className="ml-faq-item">
+                      <button
+                        type="button"
+                        className="ml-faq-trigger"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                      >
+                        <span>{item.q}</span>
+                        <Plus size={18} strokeWidth={1.6} className="ml-faq-icon" aria-hidden="true" />
+                      </button>
+                      <div id={panelId} className={`ml-faq-panel${isOpen ? ' is-open' : ''}`}>
+                        <div className="ml-faq-panel-inner">
+                          <p className="ml-faq-answer">{item.a}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Monumental Dark Footer (#171717) */}
+      <footer className="ml-band--charcoal ml-footer">
+        <div className="ml-container">
+          <div className="ml-grid ml-footer-cta-row">
+            <div className="ml-footer-cta-copy">
+              <h2 className="ml-footer-cta-title">Walk through all three desks</h2>
+            </div>
+            <div className="ml-footer-cta-actions">
+              <Link to="/login" className="ml-uline-double">
+                Open live workspace
+                <ArrowUpRight size={16} strokeWidth={1.6} />
+              </Link>
+              <Link to="/signup" className="ml-btn ml-btn--ghost-dark">
+                Create account
+              </Link>
+            </div>
+          </div>
+
+          <div className="ml-grid ml-footer-cols">
+            <div className="ml-footer-col-1">
+              <h3 className="ml-footer-heading">Portals</h3>
+              <ul className="ml-footer-list">
+                <li><Link to="/login" className="ml-footer-link">Student workspace</Link></li>
+                <li><Link to="/login" className="ml-footer-link">Mentor workspace</Link></li>
+                <li><Link to="/login" className="ml-footer-link">Dean workspace</Link></li>
+              </ul>
+            </div>
+
+            <div className="ml-footer-col-2">
+              <h3 className="ml-footer-heading">On this page</h3>
+              <ul className="ml-footer-list">
+                <li><a href="#portals" className="ml-footer-link">Three Desks</a></li>
+                <li><a href="#film" className="ml-footer-link">Product Film</a></li>
+                <li><a href="#workflows" className="ml-footer-link">Core Workflows</a></li>
+                <li><a href="#faq" className="ml-footer-link">FAQ</a></li>
+              </ul>
+            </div>
+
+            <div className="ml-footer-col-3">
+              <h3 className="ml-footer-heading">System</h3>
+              <ul className="ml-footer-list">
+                <li className="ml-footer-link" style={{ cursor: 'default' }}>Menty Co-Pilot</li>
+                <li className="ml-footer-link" style={{ cursor: 'default' }}>Regulation Vault</li>
+                <li className="ml-footer-link" style={{ cursor: 'default' }}>Form 4B Digital Seals</li>
+              </ul>
+            </div>
+
+            <div className="ml-footer-col-top">
+              <button
+                type="button"
+                className="ml-back-top"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              >
+                Back to top
+                <ArrowUp size={13} strokeWidth={1.6} />
+              </button>
+            </div>
+          </div>
+
+          <div className="ml-footer-wordmark-wrap" aria-hidden="true">
+            <span className="ml-footer-wordmark">Menty</span>
+          </div>
+
+          <div className="ml-footer-bottom">
+            <span>Menty Academic Portal · Student · Mentor · Dean</span>
+            <span>IST (India Standard Time)</span>
+          </div>
+        </div>
+      </footer>
+
+      {/* Fullscreen Video Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="ml-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menty 80-second walkthrough film"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeLightbox();
+          }}
+        >
+          <button
+            type="button"
+            className="ml-lightbox-close"
+            aria-label="Close video player"
+            onClick={closeLightbox}
+          >
+            <X size={20} strokeWidth={1.6} />
+          </button>
+          <video
+            className="ml-lightbox-video"
+            src="/landing/menty-film.mp4"
+            poster="/landing/screens/02-student-overview-dark.png"
+            controls
+            autoPlay
+            playsInline
+          />
+        </div>
+      )}
+    </div>
+  );
+}
