@@ -12686,19 +12686,25 @@ function setupSaaSPersonaAndRoleViews() {
     if (page !== 'home' && !DEAN_MODULES_META[page]) page = 'home';
     activeDeanPage = page;
 
-    // Ensure #dean-console is visible and sibling views (Calendar, Messages, Insights, Mentor, Student) are hidden
-    ['#calendar-view', '#messages-view', '#insights-view', '#dashboard', '#student-portal'].forEach((sel) => {
+    // Ensure #dean-console is visible and ALL sibling views (Calendar, Messages, Insights, Mentor, Student) are hidden
+    ['#calendarView', '#messagesView', '#insightsView', '#calendar-view', '#messages-view', '#insights-view', '#dashboard', '#student-portal'].forEach((sel) => {
       const node = document.querySelector(sel);
       if (node) {
         node.style.display = 'none';
         node.hidden = true;
       }
     });
+    if (window.location.hash === '#calendar') {
+      try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (e) {}
+    }
     const deanConsole = document.querySelector('#dean-console');
     if (deanConsole) {
       deanConsole.hidden = false;
       deanConsole.style.display = 'block';
     }
+    window.scrollTo({ top: 0, behavior: 'instant' });
 
     // Close security settings modal if open and keep React Router in sync with /dean
     const secModal = document.querySelector('#securityGovernanceModal');
