@@ -130,7 +130,25 @@ html .ml-page .ml-band--charcoal .ml-footer-heading {
   font-variant-numeric: tabular-nums;
 }
 
-/* Band grounds */
+/* Global hidden scrollbars on /landing even if loaded standalone */
+html:has(.ml-page),
+html:has(.ml-page) body,
+.ml-page,
+.ml-page * {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html:has(.ml-page)::-webkit-scrollbar,
+html:has(.ml-page) body::-webkit-scrollbar,
+.ml-page::-webkit-scrollbar,
+.ml-page *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Band grounds + ascending z-stack for Better Off data-layered curtain transitions */
 .ml-band--paper {
   background: var(--ml-paper);
   color: var(--ml-ink-light);
@@ -154,6 +172,61 @@ html .ml-page .ml-band--charcoal .ml-footer-heading {
 .ml-band--cinema {
   background: var(--ml-cinema);
   color: var(--ml-ink-dark);
+}
+
+.ml-layer {
+  position: relative;
+}
+
+.ml-layer--clip {
+  overflow: clip;
+}
+
+.ml-layer--sticky {
+  overflow-x: clip;
+}
+
+.ml-layer--sheet {
+  box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.14);
+}
+
+.ml-layer-1 { z-index: 1; }
+.ml-layer-2 { z-index: 2; }
+.ml-layer-3 { z-index: 3; }
+.ml-layer-4 { z-index: 4; }
+.ml-layer-5 { z-index: 5; }
+.ml-layer-6 { z-index: 6; }
+.ml-layer-7 { z-index: 7; }
+.ml-layer-8 { z-index: 8; }
+.ml-layer-9 { z-index: 9; }
+
+.ml-layer-inner {
+  position: relative;
+  z-index: 1;
+  will-change: transform;
+}
+
+.ml-layer-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #0d0d0c;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* Better Off split-line masked typography reveal (descender-safe) */
+.ml-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.09em;
+  margin-bottom: -0.09em;
+}
+
+.ml-line {
+  display: block;
+  will-change: transform;
 }
 
 /* Chapter meta row — (Menty — 01) inspired by Better Off */
@@ -767,7 +840,7 @@ html .ml-page .ml-band--charcoal .ml-footer-heading {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  animation: mlContentIn 260ms var(--ml-ease) both;
+  animation: mlPortalCopyIn 750ms var(--ml-ease) both;
 }
 
 .ml-portal-heading {
@@ -838,7 +911,7 @@ html .ml-page .ml-band--charcoal .ml-footer-heading {
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  animation: mlImageReveal 260ms var(--ml-ease) both;
+  animation: mlPortalMediaIn 750ms var(--ml-ease) both;
 }
 
 .ml-subview-bar {
@@ -1617,6 +1690,16 @@ html .ml-page .ml-band--charcoal .ml-footer-heading {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes mlPortalCopyIn {
+  from { opacity: 0; transform: translateY(12%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mlPortalMediaIn {
+  from { opacity: 0; transform: translateY(12%) scale(1.015); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @keyframes mlImageReveal {
   from { opacity: 0.25; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -1770,7 +1853,12 @@ html .ml-page .ml-band--charcoal .ml-footer-heading {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .ml-film-frame-outer {
+  .ml-film-frame-outer,
+  .ml-layer-inner,
+  .ml-line {
     transform: none !important;
+  }
+  .ml-layer-veil {
+    opacity: 0 !important;
   }
 }
