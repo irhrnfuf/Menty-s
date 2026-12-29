@@ -3535,8 +3535,9 @@ function renderAcademicHealthCard() {
 // 5. Student Detail Slide-Over Drawer Controller
 // ----------------------------------------------------------------------------
 let currentDrawerStudentId = null;
+let drawerRequestSeq = 0;
 
-const drawerBackdrop = document.querySelector('#studentDrawerBackdrop');
+let drawerBackdrop = document.querySelector('#studentDrawerBackdrop');
 window.openStudentDrawer = openStudentDrawer;
 window.openScheduler = openScheduler;
 window.findStudentIdByName = (name) => {
@@ -3551,30 +3552,44 @@ window.findStudentIdByName = (name) => {
 
 const closeDrawerBtn = document.querySelector('#closeStudentDrawer');
 
+function findStudentForDrawer(students, studentId, fallbackName = '') {
+  const target = String(studentId || '').trim().toLowerCase();
+  const targetName = String(fallbackName || '').trim().toLowerCase();
+
+  // 1. Always resolve nonempty ID or roll number before any name fallback
+  if (target) {
+    const byId = students.find(
+      (s) =>
+        String(s.id || '').trim().toLowerCase() === target ||
+        String(s.rollNo || '').trim().toLowerCase() === target
+    );
+    if (byId) return byId;
+  }
+
+  // 2. Name fallback only when ID/roll lookup fails, and only if unambiguous
+  const nameQuery = targetName || target;
+  if (nameQuery) {
+    const byName = students.filter((s) => String(s.name || '').trim().toLowerCase() === nameQuery);
+    if (byName.length === 1) return byName[0];
+  }
+
+  return null;
+}
+
 function openStudentDrawer(studentId, fallbackName = '') {
   const backdrop = document.querySelector('#studentDrawerBackdrop') || drawerBackdrop;
   if (!backdrop) return;
+  const reqSeq = ++drawerRequestSeq;
   const students = getStudents();
-  const target = String(studentId || '').trim().toLowerCase();
-  const targetName = String(fallbackName || '').trim().toLowerCase();
-  const student = students.find(
-    (s) =>
-      String(s.id || '').toLowerCase() === target ||
-      String(s.rollNo || '').toLowerCase() === target ||
-      (targetName && String(s.name || '').toLowerCase() === targetName) ||
-      (target && String(s.name || '').toLowerCase() === target)
-  );
+  const student = findStudentForDrawer(students, studentId, fallbackName);
   if (!student) {
     if (typeof syncWithServer === 'function' && students.length <= 1) {
       syncWithServer().then(() => {
-        const refreshed = getStudents();
-        const found = refreshed.find(
-          (s) =>
-            String(s.id || '').toLowerCase() === target ||
-            String(s.rollNo || '').toLowerCase() === target ||
-            (targetName && String(s.name || '').toLowerCase() === targetName)
-        );
-        if (found) openStudentDrawer(found.id, found.name);
+        if (reqSeq !== drawerRequestSeq) return;
+        const found = findStudentForDrawer(getStudents(), studentId, fallbackName);
+        if (found && reqSeq === drawerRequestSeq) {
+          openStudentDrawer(found.id, found.name);
+        }
       });
     }
     return;
@@ -3712,8 +3727,10 @@ function renderNotesFeed(student) {
 }
 
 function closeStudentDrawer() {
-  if (!drawerBackdrop) return;
-  drawerBackdrop.hidden = true;
+  drawerRequestSeq += 1;
+  const backdrop = document.querySelector('#studentDrawerBackdrop') || drawerBackdrop;
+  if (!backdrop) return;
+  backdrop.hidden = true;
   document.body.classList.remove('modal-open');
   currentDrawerStudentId = null;
 }
@@ -7125,6 +7142,13 @@ function openMetricModal(metricType) {
     if (searchInput) searchInput.value = '';
     const sortSelect = document.querySelector('#rosterSortSelect');
     if (sortSelect) sortSelect.value = 'attendance_asc';
+    const sortCurrentEl = document.querySelector('#rosterSortCurrent');
+    if (sortCurrentEl) sortCurrentEl.textContent = 'Lowest attendance';
+    document.querySelectorAll('#rosterSortMenu .cd-sort-opt, [data-sort-value]').forEach((opt) => {
+      const isDefault = opt.getAttribute('data-sort-value') === 'attendance_asc';
+      opt.classList.toggle('is-active', isDefault);
+      opt.setAttribute('aria-selected', isDefault ? 'true' : 'false');
+    });
     document.querySelectorAll('.cohort-slider-tab').forEach((tab) => {
       const isActive = tab.getAttribute('data-filter') === 'all';
       tab.classList.toggle('active', isActive);
@@ -11114,9 +11138,12 @@ function renderThreadStream(conv) {
 }
 
 function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // Send Reply Submission
@@ -12679,7 +12706,11 @@ function setupSaaSPersonaAndRoleViews() {
       secModal.hidden = true;
     }
     if (window.location.pathname !== '/dean') {
-      window.dispatchEvent(new CustomEvent('menty:dean-sync-route', { detail: { path: '/dean' } }));
+      window.dispatchEvent(
+        new CustomEvent('menty:dean-sync-route', {
+          detail: { path: '/dean', preserveModule: page !== 'home' }
+        })
+      );
     }
 
     // Update topbar crumb text for MentyBreadcrumb

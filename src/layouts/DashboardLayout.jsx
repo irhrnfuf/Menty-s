@@ -22,7 +22,7 @@ function getPersonaIdentifier(pathname) {
   return null;
 }
 
-function activateRoute(pathname) {
+function activateRoute(pathname, options = {}) {
   if (pathname === '/settings') {
     const securityModal = document.querySelector('#securityGovernanceModal');
     if (securityModal?.hidden) {
@@ -75,7 +75,9 @@ function activateRoute(pathname) {
   }
 
   if (pathname === '/dean' || pathname === '/dean/') {
-    document.querySelector('.dean-main-nav [data-dean-page="home"]')?.click();
+    if (!options?.skipDeanHomeReset) {
+      document.querySelector('.dean-main-nav [data-dean-page="home"]')?.click();
+    }
     return;
   }
 
@@ -100,6 +102,7 @@ export default function DashboardLayout({ authenticated }) {
   const isMentorOrDean = !isStudent;
   const navigateRef = useRef(navigate);
   const signOutRef = useRef(signOut);
+  const skipNextDeanHomeResetRef = useRef(false);
 
   useEffect(() => {
     navigateRef.current = navigate;
@@ -156,7 +159,9 @@ export default function DashboardLayout({ authenticated }) {
         }
       }
 
-      activateRoute(location.pathname);
+      const skipDeanHomeReset = skipNextDeanHomeResetRef.current;
+      skipNextDeanHomeResetRef.current = false;
+      activateRoute(location.pathname, { skipDeanHomeReset });
     };
 
     initializeWorkspace()
@@ -183,6 +188,9 @@ export default function DashboardLayout({ authenticated }) {
     window.addEventListener('menty:persona-changed', handlePersonaChange);
     const handleDeanSyncRoute = (ev) => {
       const nextPath = ev?.detail?.path || '/dean';
+      if (ev?.detail?.preserveModule) {
+        skipNextDeanHomeResetRef.current = true;
+      }
       if (window.location.pathname !== nextPath) {
         navigate(nextPath, { replace: true });
       }

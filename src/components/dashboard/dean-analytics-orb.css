@@ -309,10 +309,6 @@ html:not(.dark) .dan-orb.is-tone-coral {
   transform: translate(0, -50%);
 }
 
-.dan-orb.is-tag-bottom:focus-visible .dan-orb-tag {
-  transform: translate(-25%, 0);
-}
-
 /* Hide hover pill while actively dragging */
 .dan-layer.is-dragging .dan-orb-tag {
   opacity: 0 !important;

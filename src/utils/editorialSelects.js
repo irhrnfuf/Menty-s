@@ -2,21 +2,26 @@
  * Universal Animated Editorial Popover Enhancer for Native <select> Elements.
  * Replaces OS-default blue select menus across Student, Mentor, and Dean views
  * with a custom animated popover anchored to the trigger, while keeping the
- * underlying <select> synced and firing native `change` events.
+ * underlying <select> synced, firing native `change` events, and preserving
+ * full keyboard & screen-reader accessibility.
  */
 
 const CHECK_SVG = `<svg class="menty-esel-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
 const CHEVRON_SVG = `<svg class="menty-esel-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
 
 let activePopover = null;
+let eselIdCounter = 0;
 
-function closeActivePopover() {
+function closeActivePopover({ restoreFocus = false } = {}) {
   if (!activePopover) return;
   const { menu, trigger, wrap } = activePopover;
   menu.remove();
   trigger.setAttribute('aria-expanded', 'false');
   wrap.classList.remove('is-open');
   activePopover = null;
+  if (restoreFocus) {
+    trigger.focus();
+  }
 }
 
 function getSelectedLabel(select) {
@@ -52,10 +57,32 @@ function enhanceSelect(select) {
   const trigger = document.createElement('button');
   trigger.type = 'button';
   trigger.className = 'menty-esel-trigger';
+  trigger.id = `menty-esel-trigger-${++eselIdCounter}`;
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
+
+  // Preserve aria-label, aria-labelledby, and associated <label for="..."> elements
   if (select.getAttribute('aria-label')) {
     trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+  }
+  const labelledByIds = [];
+  if (select.getAttribute('aria-labelledby')) {
+    labelledByIds.push(select.getAttribute('aria-labelledby'));
+  }
+  const associatedLabels = select.labels ? Array.from(select.labels) : [];
+  associatedLabels.forEach((lbl) => {
+    if (!lbl.id) {
+      lbl.id = `menty-esel-label-${++eselIdCounter}`;
+    }
+    if (!labelledByIds.includes(lbl.id)) {
+      labelledByIds.push(lbl.id);
+    }
+    if (lbl.htmlFor === select.id && select.id) {
+      lbl.htmlFor = trigger.id;
+    }
+  });
+  if (labelledByIds.length > 0) {
+    trigger.setAttribute('aria-labelledby', labelledByIds.join(' '));
   }
 
   // Mirror original padding/box so leading icons & standalone selects align cleanly
@@ -103,6 +130,7 @@ function enhanceSelect(select) {
   select.addEventListener('change', syncLabel);
   const optObserver = new MutationObserver(syncLabel);
   optObserver.observe(select, { childList: true, subtree: true, attributes: true });
+  syncLabel();
 
   // Intercept direct .value setter via lightweight poll when visible
   let lastVal = select.value;
@@ -115,19 +143,16 @@ function enhanceSelect(select) {
   };
   select._eselSync = syncIfChanged;
 
-  trigger.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (activePopover && activePopover.select === select) {
-      closeActivePopover();
-      return;
-    }
+  const openPopover = ({ focusSelected = false, initialEdge = null } = {}) => {
+    if (trigger.disabled) return;
     closeActivePopover();
 
     const menu = document.createElement('div');
     menu.className = 'menty-esel-menu';
     menu.setAttribute('role', 'listbox');
+
+    const enabledButtons = [];
+    let selectedBtn = null;
 
     const options = Array.from(select.options);
     options.forEach((opt, idx) => {
@@ -152,36 +177,76 @@ function enhanceSelect(select) {
         select.selectedIndex = idx;
         lastVal = select.value;
         syncLabel();
-        closeActivePopover();
+        closeActivePopover({ restoreFocus: true });
         select.dispatchEvent(new Event('change', { bubbles: true }));
         select.dispatchEvent(new Event('input', { bubbles: true }));
-        trigger.focus();
       });
+
+      if (!item.disabled) {
+        enabledButtons.push(item);
+        if (isSelected) selectedBtn = item;
+      }
 
       menu.appendChild(item);
     });
 
+    // Full keyboard navigation inside the open listbox menu
+    menu.addEventListener('keydown', (ev) => {
+      if (!enabledButtons.length) return;
+      const currentIdx = enabledButtons.indexOf(document.activeElement);
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        const next = currentIdx < 0 ? 0 : (currentIdx + 1) % enabledButtons.length;
+        enabledButtons[next]?.focus();
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        const prev = currentIdx <= 0 ? enabledButtons.length - 1 : currentIdx - 1;
+        enabledButtons[prev]?.focus();
+      } else if (ev.key === 'Home') {
+        ev.preventDefault();
+        enabledButtons[0]?.focus();
+      } else if (ev.key === 'End') {
+        ev.preventDefault();
+        enabledButtons[enabledButtons.length - 1]?.focus();
+      } else if (ev.key === 'Tab') {
+        closeActivePopover();
+      } else if (ev.key === 'Escape') {
+        ev.preventDefault();
+        closeActivePopover({ restoreFocus: true });
+      }
+    });
+
     document.body.appendChild(menu);
 
-    // Position fixed relative to trigger with viewport bounds check
+    // Position fixed relative to trigger using actual menu height & viewport bounds
     const rect = trigger.getBoundingClientRect();
-    const menuRect = menu.getBoundingClientRect();
     const minW = Math.max(rect.width, 176);
     menu.style.minWidth = `${Math.round(minW)}px`;
+    const menuRect = menu.getBoundingClientRect();
 
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const openUp = spaceBelow < Math.min(menuRect.height + 16, 240) && rect.top > spaceBelow;
+    const gap = 6;
+    const edgePad = 8;
+    const spaceBelow = window.innerHeight - rect.bottom - gap - edgePad;
+    const spaceAbove = rect.top - gap - edgePad;
+    const neededHeight = menuRect.height;
+    const openUp = spaceBelow < neededHeight && spaceAbove > spaceBelow;
+    const availableSpace = Math.max(80, Math.floor(openUp ? spaceAbove : spaceBelow));
+    if (neededHeight > availableSpace) {
+      menu.style.maxHeight = `${availableSpace}px`;
+    }
+
+    const finalW = Math.max(minW, menuRect.width);
     const left = Math.min(
-      Math.max(8, rect.right - Math.max(minW, menuRect.width)),
-      window.innerWidth - Math.max(minW, menuRect.width) - 8
+      Math.max(edgePad, rect.right - finalW),
+      window.innerWidth - finalW - edgePad
     );
 
     if (openUp) {
-      menu.style.bottom = `${Math.round(window.innerHeight - rect.top + 6)}px`;
+      menu.style.bottom = `${Math.round(window.innerHeight - rect.top + gap)}px`;
       menu.style.left = `${Math.round(left)}px`;
       menu.style.transformOrigin = 'bottom right';
     } else {
-      menu.style.top = `${Math.round(rect.bottom + 6)}px`;
+      menu.style.top = `${Math.round(rect.bottom + gap)}px`;
       menu.style.left = `${Math.round(left)}px`;
       menu.style.transformOrigin = 'top right';
     }
@@ -189,6 +254,47 @@ function enhanceSelect(select) {
     trigger.setAttribute('aria-expanded', 'true');
     wrap.classList.add('is-open');
     activePopover = { select, menu, trigger, wrap };
+
+    if (focusSelected && enabledButtons.length > 0) {
+      const targetBtn =
+        initialEdge === 'first'
+          ? enabledButtons[0]
+          : initialEdge === 'last'
+            ? enabledButtons[enabledButtons.length - 1]
+            : selectedBtn || enabledButtons[0];
+      targetBtn?.focus();
+    }
+  };
+
+  trigger.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (activePopover && activePopover.select === select) {
+      closeActivePopover({ restoreFocus: true });
+      return;
+    }
+    openPopover({ focusSelected: true });
+  });
+
+  trigger.addEventListener('keydown', (e) => {
+    if (trigger.disabled) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      if (activePopover && activePopover.select === select) {
+        closeActivePopover({ restoreFocus: true });
+      } else {
+        openPopover({
+          focusSelected: true,
+          initialEdge: e.key === 'ArrowUp' ? 'last' : null
+        });
+      }
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      openPopover({ focusSelected: true, initialEdge: 'first' });
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      openPopover({ focusSelected: true, initialEdge: 'last' });
+    }
   });
 }
 
@@ -229,13 +335,20 @@ export function initEditorialSelects() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && activePopover) {
-      const trig = activePopover.trigger;
-      closeActivePopover();
-      trig?.focus();
+      closeActivePopover({ restoreFocus: true });
     }
   });
 
-  window.addEventListener('scroll', closeActivePopover, true);
-  window.addEventListener('resize', closeActivePopover);
+  // Ignore scroll events originating inside the open popover menu itself
+  window.addEventListener(
+    'scroll',
+    (e) => {
+      if (!activePopover) return;
+      if (e.target instanceof Node && activePopover.menu.contains(e.target)) return;
+      closeActivePopover();
+    },
+    true
+  );
+  window.addEventListener('resize', () => closeActivePopover());
   setInterval(scan, 750);
 }

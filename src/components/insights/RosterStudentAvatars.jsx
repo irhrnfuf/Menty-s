@@ -270,6 +270,12 @@ export default function RosterStudentAvatars() {
       el.textContent = '';
     }
 
+    const containerScope = el.closest('#cohortDetailPane')
+      ? 'detail'
+      : el.closest('#activeMenteesRosterList')
+        ? 'roster'
+        : 'insights';
+
     return createPortal(
       <span className="rp-avatar-svg-wrap">
         <CharacterAvatarSvg
@@ -279,7 +285,7 @@ export default function RosterStudentAvatars() {
         />
       </span>,
       el,
-      studentId || studentName
+      `${containerScope}:${studentId || studentName}`
     );
   });
 }

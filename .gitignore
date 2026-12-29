@@ -50,3 +50,8 @@ my-project/
 .codex/
 .mcp.json
 skills-lock.json
+ACE-Step-1.5/
+hyperframes/
+menty-launch-film/*.mp4
+menty-launch-film/*.wav
+menty-launch-film/.tmp-*
