@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import ForestFocusGame from '../components/focus/ForestFocusGame.jsx';
 import MentyMoreMenu from '../components/common/MentyMoreMenu.jsx';
 import CommandPalette from '../components/common/CommandPalette.jsx';
+import GlobalTopbarSearch from '../components/common/GlobalTopbarSearch.jsx';
 import OrbitalDayHeaderRow from '../components/dashboard/OrbitalDayHeaderRow.jsx';
 import MentyBreadcrumb from '../components/common/MentyBreadcrumb.jsx';
 import MentyAvatar from '../components/common/MentyAvatar.jsx';
@@ -39,6 +40,7 @@ export default function DashboardRoute({ name }) {
     <>
       <span hidden aria-hidden="true" data-workspace-route={name} />
       <CommandPalette />
+      <GlobalTopbarSearch />
       <MentyBreadcrumb />
       <MentyAvatar />
       <OrbitalDayHeaderRow />

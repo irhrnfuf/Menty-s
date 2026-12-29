@@ -5543,6 +5543,7 @@ function openAssistantModal(prefillQuery = null, contextStudentId = null) {
   if (assistantInput) assistantInput.focus();
   scrollToBottom();
 }
+window.openAssistantModal = openAssistantModal;
 
 function closeAssistantModal() {
   if (!assistantModal) return;
