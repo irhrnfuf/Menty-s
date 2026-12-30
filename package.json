@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src/App.jsx src/main.jsx src/components src/layouts src/pages src/routes src/hooks src/services src/legacy",
-    "test": "node test/rag-eval.js"
+    "test": "node test/rag-eval.js",
+    "harness": "node harness/run-harness.mjs"
   },
   "keywords": [],
   "author": "",

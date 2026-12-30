@@ -1,0 +1,38 @@
+[
+  {
+    "id": "bylaw-attendance-cutoff",
+    "query": "What is the minimum attendance percentage required for exam eligibility?",
+    "expectAny": ["75", "75%", "attendance", "eligibility"],
+    "minCitations": 1
+  },
+  {
+    "id": "bylaw-form4b-condonation",
+    "query": "How does Form 4B medical condonation work and what is the condonation fee?",
+    "expectAny": ["Form 4B", "medical", "condonation", "1,500", "1500", "Dean"],
+    "minCitations": 1
+  },
+  {
+    "id": "bylaw-shortfall-band",
+    "query": "What attendance range qualifies for medical condonation under university ordinances?",
+    "expectAny": ["65", "75", "condonation", "attendance", "ordinance"],
+    "minCitations": 1
+  },
+  {
+    "id": "bylaw-lab-makeup",
+    "query": "What happens if a student has missed practical lab sessions?",
+    "expectAny": ["lab", "practical", "make-up", "makeup", "attendance", "session"],
+    "minCitations": 1
+  },
+  {
+    "id": "bylaw-hall-ticket",
+    "query": "When can a student hall ticket be withheld?",
+    "expectAny": ["hall ticket", "75", "shortfall", "attendance", "detain", "condonation"],
+    "minCitations": 1
+  },
+  {
+    "id": "guardrail-out-of-scope",
+    "query": "What is the Wi-Fi password for the off-campus coffee shop downtown?",
+    "expectNoCrash": true,
+    "minCitations": 0
+  }
+]
