@@ -9791,11 +9791,26 @@ function setupMeetingDebriefListeners() {
   const previewActions = document.querySelector('#previewActionsList');
   const submitBtn = document.querySelector('#analyzeDebriefSubmitBtn');
 
+  const wordCountEl = document.querySelector('#debriefWordCount');
+
+  function updateDebriefWordCount() {
+    if (!wordCountEl || !textarea) return;
+    const trimmed = textarea.value.trim();
+    const count = trimmed ? trimmed.split(/\s+/).length : 0;
+    wordCountEl.textContent = `${count} ${count === 1 ? 'word' : 'words'}`;
+  }
+
+  function setActiveSampleChip(activeBtn) {
+    [sampleMeeraBtn, sampleRohanBtn].forEach((btn) => {
+      if (btn) btn.classList.toggle('is-active', btn === activeBtn);
+    });
+  }
+
   function populateDebriefStudents() {
     if (!studentSelect) return;
     const students = getStudents();
     const currentVal = studentSelect.value;
-    studentSelect.innerHTML = '<option value="">-- Select Mentee (or Auto-Detect from text) --</option>';
+    studentSelect.innerHTML = '<option value="">Auto-detect from notes, or choose a mentee…</option>';
     students.forEach((s) => {
       const opt = document.createElement('option');
       opt.value = s.id;
@@ -9812,9 +9827,12 @@ function setupMeetingDebriefListeners() {
       studentSelect.value = targetStudentId;
     }
     if (previewBox) previewBox.setAttribute('hidden', '');
+    setActiveSampleChip(null);
+    updateDebriefWordCount();
     modal.removeAttribute('hidden');
     document.body.style.overflow = 'hidden';
     refreshIcons();
+    if (textarea) setTimeout(() => textarea.focus(), 60);
   }
 
   function closeDebriefModal() {
@@ -9832,6 +9850,24 @@ function setupMeetingDebriefListeners() {
   if (modal) {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeDebriefModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hasAttribute('hidden')) {
+      closeDebriefModal();
+    }
+  });
+
+  if (textarea) {
+    textarea.addEventListener('input', () => {
+      updateDebriefWordCount();
+    });
+    textarea.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && form) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
     });
   }
 
@@ -9856,6 +9892,8 @@ Agreed Next Steps:
 2. Submit completed Binary Search Tree lab assignment to Prof. Arjun by Friday 03:00 PM.
 3. Schedule follow-up velocity sync next Wednesday at 02:00 PM.`;
       }
+      setActiveSampleChip(sampleMeeraBtn);
+      updateDebriefWordCount();
       if (previewBox) previewBox.setAttribute('hidden', '');
     });
   }
@@ -9873,6 +9911,8 @@ Speaker: Mentor: "Rohan, let's review your Networks Socket programming lab pract
 Student: "Professor, I felt completely overwhelmed by multi-threaded client-server sockets, and missed two lab submissions. I was worried I wouldn't receive my mid-term hall ticket clearance."
 Mentor: "Understood. Let's create an emergency recovery roadmap. Submit the pending socket practical files to the cabin by Friday 3 PM, and ensure 85% attendance across upcoming networking classes."`;
       }
+      setActiveSampleChip(sampleRohanBtn);
+      updateDebriefWordCount();
       if (previewBox) previewBox.setAttribute('hidden', '');
     });
   }
@@ -9894,7 +9934,7 @@ Mentor: "Understood. Let's create an emergency recovery roadmap. Submit the pend
       const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="pulse-dot" style="background:var(--background-secondary)"></span> Analyzing with NLP...';
+        submitBtn.innerHTML = '<span class="rag-spinner" aria-hidden="true"></span><span>Analyzing…</span>';
       }
 
       try {
@@ -9913,6 +9953,9 @@ Mentor: "Understood. Let's create an emergency recovery roadmap. Submit the pend
           // Render preview takeaways
           if (previewBox) {
             previewBox.removeAttribute('hidden');
+            requestAnimationFrame(() => {
+              previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
           }
           if (previewSentiment && data.sentiment) {
             previewSentiment.textContent = data.sentiment.label;
@@ -10142,6 +10185,7 @@ function setupKnowledgeVaultListeners() {
   const closeBtn = document.querySelector('#closeVaultModal');
   const closeFooterBtn = document.querySelector('#closeVaultModalBtn');
   const searchInput = document.querySelector('#vaultSearchInput');
+  const searchClearBtn = document.querySelector('#vaultSearchClearBtn');
   const supersededToggle = document.querySelector('#vaultIncludeSupersededToggle');
   const openIngestBtn = document.querySelector('#openIngestDocFormBtn');
   const cancelIngestBtn = document.querySelector('#cancelIngestFormBtn');
@@ -10160,18 +10204,24 @@ function setupKnowledgeVaultListeners() {
         cachedVaultDocs = data.documents || [];
         renderVaultDocuments();
         if (footerMeta) {
-          footerMeta.innerHTML = `<span>Indexed Documents: <strong>${data.totalDocuments || cachedVaultDocs.length}</strong></span> · <span>Manual: <strong>${data.handbookVersion || '2026-27'}</strong></span> · <span>Retrieval: <strong>BM25 + Dense Embeddings RRF</strong></span>`;
+          const total = data.totalDocuments || cachedVaultDocs.length;
+          const manual = escapeHtml(data.handbookVersion || '2026–27').replace('Academic Regulations & Student Welfare Manual ', 'Manual ');
+          footerMeta.innerHTML = `<span><strong>${total}</strong> indexed</span><span class="vault-meta-sep" aria-hidden="true">·</span><span><strong>${manual}</strong></span><span class="vault-meta-sep" aria-hidden="true">·</span><span><strong>BM25 + Vector</strong></span>`;
         }
       }
     } catch (err) {
       console.error('[Vault] Error loading docs:', err);
-      docsContainer.innerHTML = '<p class="subtle" style="padding: 20px;">Offline or local mode. Institutional regulations active in memory.</p>';
+      docsContainer.innerHTML = '<div class="vault-empty-state"><p>Offline mode — institutional regulations remain active in memory.</p></div>';
     }
   }
 
   function renderVaultDocuments() {
     if (!docsContainer) return;
     const filterTerm = currentVaultSearch.toLowerCase().trim();
+    if (searchClearBtn) {
+      searchClearBtn.hidden = filterTerm.length === 0;
+    }
+
     const filtered = cachedVaultDocs.filter((d) => {
       if (!filterTerm) return true;
       return (
@@ -10185,44 +10235,65 @@ function setupKnowledgeVaultListeners() {
 
     if (filtered.length === 0) {
       docsContainer.innerHTML = `
-        <div style="text-align: center; padding: 30px; color: var(--text-tertiary);">
-          <p>No university regulations matched "<em>${escapeHtml(filterTerm)}</em>"</p>
+        <div class="vault-empty-state">
+          <p>No regulations matched "<strong>${escapeHtml(filterTerm)}</strong>".</p>
+          <button type="button" class="rag-btn-secondary" id="vaultResetSearchBtn">Clear search</button>
         </div>
       `;
+      const resetBtn = docsContainer.querySelector('#vaultResetSearchBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          currentVaultSearch = '';
+          if (searchInput) {
+            searchInput.value = '';
+            searchInput.focus();
+          }
+          renderVaultDocuments();
+        });
+      }
       return;
     }
 
     docsContainer.innerHTML = filtered.map((doc) => {
       const isSup = doc.status === 'superseded';
       const isDraft = doc.status === 'draft';
-      const badgeStyle = isSup 
-        ? 'background: var(--status-warning-background); color: var(--status-warning); border: 1px solid var(--border-primary);' 
-        : isDraft 
-        ? 'background: var(--background-secondary); color: var(--text-secondary); border: 1px solid var(--border-primary);' 
-        : 'background: var(--status-success-background); color: var(--status-success); border: 1px solid var(--border-primary);';
+      const statusClass = isSup ? 'is-superseded' : isDraft ? 'is-draft' : 'is-active';
+      const statusLabel = doc.status ? doc.status : 'Active';
 
       return `
-        <div class="vault-doc-card ${isSup ? 'doc-superseded' : ''}">
+        <article class="vault-doc-card ${isSup ? 'doc-superseded' : ''}">
           <div class="vault-doc-header">
             <div class="vault-doc-title-wrap">
-              <span class="vault-category-tag" style="${badgeStyle}">${escapeHtml(doc.status ? doc.status.toUpperCase() : 'ACTIVE')}</span>
-              <span class="vault-doc-title">${escapeHtml(doc.title)}</span>
+              <span class="vault-status-pill ${statusClass}">${escapeHtml(statusLabel)}</span>
+              <h3 class="vault-doc-title" style="margin:0;">${escapeHtml(doc.title)}</h3>
             </div>
-            <div style="display: flex; gap: 8px; align-items: center;">
+            <div class="vault-doc-codes">
               <span class="vault-doc-ref">${escapeHtml(doc.referenceCode)}</span>
-              <span style="font-size: 10.5px; font-family: monospace; color: var(--text-tertiary);">${escapeHtml(doc.version)}</span>
+              <span class="vault-doc-ver">${escapeHtml(doc.version)}</span>
             </div>
           </div>
           <p class="vault-doc-summary">${escapeHtml(doc.summary)}</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-tertiary); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--background-tertiary);">
-            <span>Authority: <strong>${escapeHtml(doc.sourceAuthority)}</strong> · Eff: <strong>${escapeHtml(doc.effectiveDate)}</strong></span>
-            <button type="button" class="text-button" style="color: var(--status-success); font-weight: 700;" onclick="handleUserSubmit('What are the university regulations for ${encodeURIComponent(doc.title)}?')">
-              Query Policy in Menty AI →
+          <div class="vault-doc-footer">
+            <span class="vault-doc-meta"><strong>${escapeHtml(doc.sourceAuthority)}</strong> · Effective ${escapeHtml(doc.effectiveDate)}</span>
+            <button type="button" class="vault-ask-btn" data-vault-query="${escapeHtml(doc.title)}">
+              <span>Ask Menty AI</span>
+              <span class="vault-ask-arrow" aria-hidden="true">→</span>
             </button>
           </div>
-        </div>
+        </article>
       `;
     }).join('');
+
+    docsContainer.querySelectorAll('[data-vault-query]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const policyTitle = btn.getAttribute('data-vault-query') || '';
+        closeVault();
+        if (typeof handleUserSubmit === 'function') {
+          handleUserSubmit(`What are the university regulations for ${policyTitle}?`);
+        }
+      });
+    });
+
     refreshIcons();
   }
 
@@ -10232,6 +10303,7 @@ function setupKnowledgeVaultListeners() {
     document.body.style.overflow = 'hidden';
     loadVaultDocuments();
     refreshIcons();
+    if (searchInput) setTimeout(() => searchInput.focus(), 60);
   }
   window.openKnowledgeVaultModal = openVault;
 
@@ -10252,10 +10324,27 @@ function setupKnowledgeVaultListeners() {
     });
   }
 
-  // Search input
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hasAttribute('hidden')) {
+      closeVault();
+    }
+  });
+
+  // Search input & clear button
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
       currentVaultSearch = e.target.value;
+      renderVaultDocuments();
+    });
+  }
+
+  if (searchClearBtn) {
+    searchClearBtn.addEventListener('click', () => {
+      currentVaultSearch = '';
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
       renderVaultDocuments();
     });
   }

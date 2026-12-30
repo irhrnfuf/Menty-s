@@ -3510,80 +3510,93 @@
     <!-- Direction 2 (Phase 3): Meeting Debrief & Audio Transcript NLP Ingestion Modal -->
     <div class="modal-backdrop" id="meetingDebriefModal" hidden>
       <section class="metric-modal debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefModalTitle">
-        <button class="modal-close" id="closeDebriefModal" aria-label="Close debrief modal">
+        <button class="modal-close" id="closeDebriefModal" aria-label="Close debrief dialog">
           <i data-lucide="x"></i>
         </button>
 
         <header class="metric-modal-header debrief-modal-header">
-          <div class="stat-icon debrief-stat-icon">
+          <div class="stat-icon debrief-stat-icon" aria-hidden="true">
             <i data-lucide="file-audio"></i>
           </div>
-          <div>
-            <div class="sec-badge-row">
-              <span class="sec-tag-pill" style="color: var(--status-info);">NLP INGESTION</span>
-              <span class="sec-status-pill" style="color: var(--status-info); border-color: var(--border-primary); background: var(--status-info-background);">
-                <span class="pulse-dot" style="background: var(--status-info);"></span> AI Sentiment & Action Extraction
-              </span>
-            </div>
-            <h2 id="debriefModalTitle">Ingest Meeting Debrief or Audio Transcript</h2>
-            <p class="subtle">Convert unstructured faculty notes or voice transcripts into verified action items and student profile updates</p>
+          <div class="rag-modal-heading">
+            <span class="rag-modal-eyebrow">Meeting Debrief · NLP Extraction</span>
+            <h2 id="debriefModalTitle">Ingest Meeting Debrief</h2>
+            <p class="subtle">Turn raw mentoring notes or transcripts into structured action items and student profile updates.</p>
           </div>
         </header>
 
         <form id="meetingDebriefForm" class="debrief-modal-form">
-          <div class="form-row">
-            <label for="debriefStudentSelect">Target Mentee:</label>
-            <select id="debriefStudentSelect" class="custom-select" required>
-              <option value="">-- Select Mentee (or Auto-Detect from text) --</option>
-            </select>
-          </div>
-
-          <div class="debrief-sample-chips">
-            <span class="sample-label">Fill Realistic Sample:</span>
-            <button type="button" class="sample-chip" id="fillSampleMeeraTranscript">
-              Meera Nair (Attendance & Lab Commute)
-            </button>
-            <button type="button" class="sample-chip" id="fillSampleRohanTranscript">
-              Rohan Verma (Socket Lab & Exam Anxiety)
-            </button>
-          </div>
-
-          <div class="form-row">
-            <label for="debriefRawTextarea">Raw Meeting Notes / Audio Transcript:</label>
-            <textarea
-              id="debriefRawTextarea"
-              class="compose-textarea"
-              rows="6"
-              placeholder="Paste mentor sync notes or speech-to-text transcript here... (e.g. Student explained morning bus breakdown causing 62% attendance in DS Lab. Mentee agreed to submit Trees lab assignment by Friday...)"
-              required
-            ></textarea>
-          </div>
-
-          <!-- Extraction Output Preview (Appears after analysis) -->
-          <div class="debrief-analysis-preview" id="debriefAnalysisPreview" hidden>
-            <div class="preview-header">
-              <div class="preview-badge"><span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span> AI Extracted Takeaways</div>
-              <span class="sentiment-tag" id="previewSentimentTag">Positive</span>
+          <div class="debrief-modal-body">
+            <div class="rag-field">
+              <label class="rag-field-label" for="debriefStudentSelect">Mentee</label>
+              <div class="rag-select-wrap">
+                <select id="debriefStudentSelect" class="rag-select" required>
+                  <option value="">Auto-detect from notes, or choose a mentee…</option>
+                </select>
+                <i data-lucide="chevron-down" class="rag-select-chevron" aria-hidden="true"></i>
+              </div>
             </div>
 
-            <div class="preview-summary-box">
-              <strong style="display: block; font-size: 12px; color: var(--ink); margin-bottom: 2px;">Dossier Executive Summary:</strong>
-              <p id="previewSummaryText" style="font-size: 11.5px; color: var(--text-secondary); margin: 0; line-height: 1.4;"></p>
+            <div class="rag-field">
+              <span class="rag-field-label">Load a sample</span>
+              <div class="debrief-sample-chips">
+                <button type="button" class="sample-chip" id="fillSampleMeeraTranscript">
+                  <span class="sample-chip-name">Meera Nair</span>
+                  <span class="sample-chip-meta">Attendance &amp; commute</span>
+                </button>
+                <button type="button" class="sample-chip" id="fillSampleRohanTranscript">
+                  <span class="sample-chip-name">Rohan Verma</span>
+                  <span class="sample-chip-meta">Socket lab &amp; exam anxiety</span>
+                </button>
+              </div>
             </div>
 
-            <div class="preview-actions-box">
-              <strong style="display: block; font-size: 12px; color: var(--ink); margin-bottom: 4px;">Extracted Action Items:</strong>
-              <ul class="preview-actions-list" id="previewActionsList"></ul>
+            <div class="rag-field">
+              <div class="rag-field-label-row">
+                <label class="rag-field-label" for="debriefRawTextarea">Meeting notes or transcript</label>
+                <span class="rag-word-count" id="debriefWordCount" aria-live="polite">0 words</span>
+              </div>
+              <textarea
+                id="debriefRawTextarea"
+                class="rag-textarea"
+                rows="6"
+                placeholder="Example: Meera missed morning DS Lab due to bus route 42 delays (62% attendance). Agreed to submit Trees lab by Friday 3:00 PM."
+                required
+              ></textarea>
+            </div>
+
+            <!-- Extraction Output Preview (Appears after analysis) -->
+            <div class="debrief-analysis-preview" id="debriefAnalysisPreview" hidden>
+              <div class="preview-header">
+                <div class="preview-badge">
+                  <span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span>
+                  <span>Extracted Takeaways</span>
+                </div>
+                <span class="sentiment-tag" id="previewSentimentTag">Positive</span>
+              </div>
+
+              <div class="preview-summary-box">
+                <span class="preview-section-label">Executive summary</span>
+                <p id="previewSummaryText" class="preview-summary-text"></p>
+              </div>
+
+              <div class="preview-actions-box">
+                <span class="preview-section-label">Action items</span>
+                <ul class="preview-actions-list" id="previewActionsList"></ul>
+              </div>
             </div>
           </div>
 
-          <div class="debrief-modal-footer">
-            <button type="button" class="cancel-btn" id="cancelDebriefBtn">Cancel</button>
-            <button type="submit" class="primary-button compose-btn" id="analyzeDebriefSubmitBtn">
-              <i data-lucide="sparkles"></i>
-              <span>Analyze & Ingest to Profile</span>
-            </button>
-          </div>
+          <footer class="debrief-modal-footer">
+            <span class="rag-shortcut-hint" aria-hidden="true">⌘/Ctrl + Enter to analyze</span>
+            <div class="debrief-footer-actions">
+              <button type="button" class="rag-btn-secondary" id="cancelDebriefBtn">Cancel</button>
+              <button type="submit" class="rag-btn-primary" id="analyzeDebriefSubmitBtn">
+                <span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span>
+                <span>Analyze &amp; Save</span>
+              </button>
+            </div>
+          </footer>
         </form>
       </section>
     </div>
@@ -3591,140 +3604,143 @@
     <!-- Direction: Option C (Hybrid RAG) — University Policy & Regulatory Knowledge Vault Modal -->
     <div class="modal-backdrop" id="knowledgeVaultModal" hidden>
       <section class="metric-modal vault-modal" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
-        <button class="modal-close" id="closeVaultModal" aria-label="Close knowledge vault modal">
+        <button class="modal-close" id="closeVaultModal" aria-label="Close policy vault">
           <i data-lucide="x"></i>
         </button>
 
         <header class="metric-modal-header vault-modal-header">
-          <div class="stat-icon vault-stat-icon">
+          <div class="stat-icon vault-stat-icon" aria-hidden="true">
             <i data-lucide="book-open"></i>
           </div>
-          <div>
-            <div class="sec-badge-row">
-              <span class="sec-tag-pill" style="color: var(--status-success);">HYBRID RAG VAULT</span>
-              <span class="sec-status-pill" style="color: var(--status-success); border-color: var(--border-primary); background: var(--status-success-background);">
-                <span class="pulse-dot" style="background: var(--status-success);"></span> Vector & Semantic Index
-              </span>
-            </div>
-            <h2 id="vaultModalTitle">University Policy & Regulatory Knowledge Vault</h2>
-            <p class="subtle">Grounding mentoring decisions in statutory university bylaws, examination regulations & medical condonation protocols</p>
+          <div class="rag-modal-heading">
+            <span class="rag-modal-eyebrow">Policy Ledger · Hybrid RAG Index</span>
+            <h2 id="vaultModalTitle">University Policy Vault</h2>
+            <p class="subtle">Statutory bylaws, attendance ordinances, and condonation rules indexed for Menty AI.</p>
           </div>
         </header>
 
         <!-- Vault Search & Ingest Toolbar -->
         <div class="vault-toolbar">
           <div class="vault-search-box">
-            <i data-lucide="search"></i>
-            <input type="text" id="vaultSearchInput" placeholder="Search regulations by keyword or section (e.g. condonation, 65%, lab make-up, hall ticket)..." />
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input type="text" id="vaultSearchInput" placeholder="Search by keyword, clause, or code (e.g. 75%, condonation)" aria-label="Search university regulations" />
+            <button type="button" class="vault-search-clear" id="vaultSearchClearBtn" aria-label="Clear search" hidden>
+              <i data-lucide="x"></i>
+            </button>
           </div>
           <label class="vault-superseded-toggle" title="Include historic superseded regulations">
             <input type="checkbox" id="vaultIncludeSupersededToggle" />
-            <span>Show Superseded</span>
+            <span class="vault-switch-track" aria-hidden="true"></span>
+            <span>Superseded</span>
           </label>
-          <button type="button" class="secondary-button vault-eval-trigger-btn" id="runRagEvalBtn" style="color: var(--status-success); border: 1px solid var(--border-primary); background: var(--status-success-background); padding: 7px 12px; font-size: 12.5px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
-            <i data-lucide="check-check"></i>
-            <span>Run Accuracy Benchmark</span>
+          <button type="button" class="rag-btn-secondary vault-eval-trigger-btn" id="runRagEvalBtn">
+            <i data-lucide="check-check" aria-hidden="true"></i>
+            <span>Benchmark</span>
           </button>
-          <button type="button" class="primary-button vault-ingest-trigger-btn" id="openIngestDocFormBtn">
-            <i data-lucide="file-plus"></i>
-            <span>Add / Upload Policy</span>
+          <button type="button" class="rag-btn-primary vault-ingest-trigger-btn" id="openIngestDocFormBtn">
+            <i data-lucide="plus" aria-hidden="true"></i>
+            <span>Add Policy</span>
           </button>
         </div>
 
         <!-- RAG Accuracy Benchmark Results Container (Collapsible) -->
-        <div id="vaultBenchmarkResultsPanel" class="vault-benchmark-panel" hidden style="background: var(--background-primary); border: 1px solid var(--border-primary); border-radius: 10px; padding: 14px 16px; margin: 12px 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="badge" style="background: var(--status-success-background); color: var(--status-success); font-weight: 700;">BENCHMARK EVALUATION</span>
-              <strong id="benchmarkVersionTag" style="font-size: 13px; color: var(--text-secondary);">2026.1-PROD-POLICY-EVAL</strong>
+        <div id="vaultBenchmarkResultsPanel" class="vault-benchmark-panel" hidden>
+          <div class="vault-benchmark-head">
+            <div class="vault-benchmark-title-row">
+              <span class="vault-benchmark-badge">Benchmark</span>
+              <strong id="benchmarkVersionTag" class="vault-benchmark-ver">2026.1-PROD-POLICY-EVAL</strong>
             </div>
-            <button type="button" class="text-button" id="closeBenchmarkPanelBtn" style="font-size: 12px; color: var(--text-tertiary);">Dismiss</button>
+            <button type="button" class="rag-btn-ghost" id="closeBenchmarkPanelBtn">Dismiss</button>
           </div>
-          <div class="stat-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;" id="benchmarkMetricsGrid">
-            <div style="background: var(--background-secondary); padding: 10px; border-radius: 8px; border: 1px solid var(--border-primary); text-align: center;">
-              <div style="font-size: 11px; color: var(--text-tertiary); font-weight: 600;">RECALL@4</div>
-              <div id="bmkRecallVal" style="font-size: 18px; font-weight: 800; color: var(--status-success);">100%</div>
-              <small style="font-size: 10px; color: var(--status-success);">Target >= 90%</small>
+          <div class="vault-benchmark-grid" id="benchmarkMetricsGrid">
+            <div class="vault-bmk-card">
+              <span class="vault-bmk-label">Recall@4</span>
+              <strong id="bmkRecallVal" class="vault-bmk-value is-good">100%</strong>
+              <small class="vault-bmk-target">Target &ge; 90%</small>
             </div>
-            <div style="background: var(--background-secondary); padding: 10px; border-radius: 8px; border: 1px solid var(--border-primary); text-align: center;">
-              <div style="font-size: 11px; color: var(--text-tertiary); font-weight: 600;">CITATION ACCURACY</div>
-              <div id="bmkCitationVal" style="font-size: 18px; font-weight: 800; color: var(--text-primary);">93%</div>
-              <small style="font-size: 10px; color: var(--status-success);">Target >= 85%</small>
+            <div class="vault-bmk-card">
+              <span class="vault-bmk-label">Citation accuracy</span>
+              <strong id="bmkCitationVal" class="vault-bmk-value">93%</strong>
+              <small class="vault-bmk-target">Target &ge; 85%</small>
             </div>
-            <div style="background: var(--background-secondary); padding: 10px; border-radius: 8px; border: 1px solid var(--border-primary); text-align: center;">
-              <div style="font-size: 11px; color: var(--text-tertiary); font-weight: 600;">REFUSAL SAFETY</div>
-              <div id="bmkRefusalVal" style="font-size: 18px; font-weight: 800; color: var(--status-success);">100%</div>
-              <small style="font-size: 10px; color: var(--status-success);">Target >= 90%</small>
+            <div class="vault-bmk-card">
+              <span class="vault-bmk-label">Refusal safety</span>
+              <strong id="bmkRefusalVal" class="vault-bmk-value is-good">100%</strong>
+              <small class="vault-bmk-target">Target &ge; 90%</small>
             </div>
-            <div style="background: var(--background-secondary); padding: 10px; border-radius: 8px; border: 1px solid var(--border-primary); text-align: center;">
-              <div style="font-size: 11px; color: var(--text-tertiary); font-weight: 600;">TOTAL EVALUATIONS</div>
-              <div id="bmkTotalTestsVal" style="font-size: 18px; font-weight: 800; color: var(--text-secondary);">34 Tests</div>
-              <small style="font-size: 10px; color: var(--status-success);">7 Dimensions</small>
+            <div class="vault-bmk-card">
+              <span class="vault-bmk-label">Evaluations</span>
+              <strong id="bmkTotalTestsVal" class="vault-bmk-value">34 Tests</strong>
+              <small class="vault-bmk-target">7 dimensions</small>
             </div>
           </div>
-          <div id="benchmarkTestsSummaryList" style="max-height: 160px; overflow-y: auto; font-size: 12px; background: var(--background-secondary); border: 1px solid var(--border-primary); border-radius: 6px; padding: 8px 12px;"></div>
+          <div id="benchmarkTestsSummaryList" class="vault-bmk-list"></div>
         </div>
 
         <!-- Dynamic Ingestion Form (Collapsible) -->
         <form id="vaultIngestForm" class="vault-ingest-form" hidden>
           <div class="ingest-form-header">
-            <strong>Index New University Circular or By-law</strong>
-            <button type="button" class="text-button" id="cancelIngestFormBtn">Cancel</button>
+            <strong>Index new circular or bylaw</strong>
+            <button type="button" class="rag-btn-ghost" id="cancelIngestFormBtn">Cancel</button>
           </div>
-          <div class="ingest-form-grid" style="grid-template-columns: 2fr 1fr 1fr 1fr;">
-            <div class="form-row">
-              <label for="ingestDocTitle">Document Title:</label>
-              <input type="text" id="ingestDocTitle" placeholder="e.g. Academic Council Circular on Sports Representation" required />
+          <div class="ingest-form-grid ingest-grid-4">
+            <div class="rag-field">
+              <label class="rag-field-label" for="ingestDocTitle">Document title</label>
+              <input type="text" id="ingestDocTitle" class="rag-input" placeholder="e.g. Sports Representation Circular" required />
             </div>
-            <div class="form-row">
-              <label for="ingestDocRef">Reference Code:</label>
-              <input type="text" id="ingestDocRef" placeholder="e.g. CIR-2026-§8.1" required />
+            <div class="rag-field">
+              <label class="rag-field-label" for="ingestDocRef">Reference code</label>
+              <input type="text" id="ingestDocRef" class="rag-input" placeholder="e.g. CIR-2026-§8.1" required />
             </div>
-            <div class="form-row">
-              <label for="ingestDocCategory">Category:</label>
-              <select id="ingestDocCategory" class="custom-select">
-                <option value="Attendance">Attendance</option>
-                <option value="Condonation">Condonation</option>
-                <option value="Examinations">Examinations</option>
-                <option value="Laboratory">Laboratory</option>
-                <option value="Mentoring & Welfare">Mentoring & Welfare</option>
-              </select>
+            <div class="rag-field">
+              <label class="rag-field-label" for="ingestDocCategory">Category</label>
+              <div class="rag-select-wrap">
+                <select id="ingestDocCategory" class="rag-select">
+                  <option value="Attendance">Attendance</option>
+                  <option value="Condonation">Condonation</option>
+                  <option value="Examinations">Examinations</option>
+                  <option value="Laboratory">Laboratory</option>
+                  <option value="Mentoring & Welfare">Mentoring &amp; Welfare</option>
+                </select>
+                <i data-lucide="chevron-down" class="rag-select-chevron" aria-hidden="true"></i>
+              </div>
             </div>
-            <div class="form-row">
-              <label for="ingestDocVersion">Version:</label>
-              <input type="text" id="ingestDocVersion" placeholder="e.g. v2.1" value="v1.0" required />
-            </div>
-          </div>
-
-          <div class="ingest-form-grid" style="grid-template-columns: 1fr 1fr 1fr;">
-            <div class="form-row">
-              <label for="ingestDocEffectiveDate">Effective Date (Required):</label>
-              <input type="date" id="ingestDocEffectiveDate" required />
-            </div>
-            <div class="form-row">
-              <label for="ingestDocAuthority">Source Authority (Required):</label>
-              <input type="text" id="ingestDocAuthority" placeholder="e.g. Academic Council Resolution 2026" required />
-            </div>
-            <div class="form-row">
-              <label for="ingestDocDepartment">Issuing Department:</label>
-              <input type="text" id="ingestDocDepartment" placeholder="e.g. Academic Affairs" value="Department of Academic Affairs" />
+            <div class="rag-field">
+              <label class="rag-field-label" for="ingestDocVersion">Version</label>
+              <input type="text" id="ingestDocVersion" class="rag-input" placeholder="v1.0" value="v1.0" required />
             </div>
           </div>
 
-          <div class="form-row">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-              <label for="ingestDocText">Policy Text / Circular Content:</label>
-              <label class="text-button" style="font-size: 11px; cursor: pointer; color: var(--status-success);">
-                <i data-lucide="upload"></i> Upload Text File (.txt, .md)
+          <div class="ingest-form-grid ingest-grid-3">
+            <div class="rag-field">
+              <label class="rag-field-label" for="ingestDocEffectiveDate">Effective date</label>
+              <input type="date" id="ingestDocEffectiveDate" class="rag-input" required />
+            </div>
+            <div class="rag-field">
+              <label class="rag-field-label" for="ingestDocAuthority">Source authority</label>
+              <input type="text" id="ingestDocAuthority" class="rag-input" placeholder="e.g. Academic Council Resolution" required />
+            </div>
+            <div class="rag-field">
+              <label class="rag-field-label" for="ingestDocDepartment">Issuing department</label>
+              <input type="text" id="ingestDocDepartment" class="rag-input" placeholder="Academic Affairs" value="Department of Academic Affairs" />
+            </div>
+          </div>
+
+          <div class="rag-field">
+            <div class="rag-field-label-row">
+              <label class="rag-field-label" for="ingestDocText">Policy text</label>
+              <label class="rag-upload-link">
+                <i data-lucide="upload" aria-hidden="true"></i>
+                <span>Upload .txt or .md</span>
                 <input type="file" id="ingestDocFileInput" accept=".txt,.md,.json" style="display: none;" />
               </label>
             </div>
-            <textarea id="ingestDocText" class="compose-textarea" rows="4" placeholder="Paste full policy paragraphs here..." required></textarea>
+            <textarea id="ingestDocText" class="rag-textarea" rows="4" placeholder="Paste full policy clauses or circular paragraphs…" required></textarea>
           </div>
           <div class="ingest-form-footer">
-            <button type="submit" class="primary-button" id="submitIngestDocBtn">
-              <i data-lucide="upload-cloud"></i>
-              <span>Index into Semantic Knowledge Base</span>
+            <button type="submit" class="rag-btn-primary" id="submitIngestDocBtn">
+              <i data-lucide="upload-cloud" aria-hidden="true"></i>
+              <span>Index Policy</span>
             </button>
           </div>
         </form>
@@ -3732,21 +3748,25 @@
         <!-- Documents Grid -->
         <div class="vault-documents-container" id="vaultDocumentsContainer">
           <div class="vault-loading-state">
-            <span class="pulse-dot"></span> Loading indexed regulations...
+            <span class="rag-spinner" aria-hidden="true"></span>
+            <span>Loading indexed regulations…</span>
           </div>
         </div>
 
         <footer class="vault-modal-footer">
           <div class="vault-footer-meta" id="vaultFooterMeta">
-            <span>Indexed Documents: <strong>5</strong></span> · 
-            <span>Retrieval Engine: <strong>TF-IDF & BM25 In-Memory</strong></span>
+            <span><strong>5</strong> indexed</span>
+            <span class="vault-meta-sep" aria-hidden="true">·</span>
+            <span>Manual <strong>2026–27</strong></span>
+            <span class="vault-meta-sep" aria-hidden="true">·</span>
+            <span><strong>BM25 + Vector</strong></span>
           </div>
-          <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="/api/rag/audit-log/export?format=csv" target="_blank" class="secondary-button" id="exportAuditLogBtn" style="color: var(--status-success); border: 1px solid var(--border-primary); background: var(--status-success-background); font-size: 12px; padding: 6px 12px; border-radius: 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-weight: 600;">
-              <i data-lucide="download" style="width: 14px; height: 14px;"></i>
-              <span>Export Audit Trail (CSV)</span>
+          <div class="vault-footer-actions">
+            <a href="/api/rag/audit-log/export?format=csv" target="_blank" rel="noopener noreferrer" class="rag-btn-secondary" id="exportAuditLogBtn">
+              <i data-lucide="download" aria-hidden="true"></i>
+              <span>Export CSV</span>
             </a>
-            <button type="button" class="cancel-btn" id="closeVaultModalBtn">Close Vault</button>
+            <button type="button" class="rag-btn-secondary" id="closeVaultModalBtn">Done</button>
           </div>
         </footer>
       </section>
