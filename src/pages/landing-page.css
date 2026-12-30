@@ -1318,12 +1318,29 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   color: var(--ml-ink-dark);
 }
 
+.ml-folio-feature-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 118px;
+}
+
+.ml-folio-subhead {
+  margin: 0;
+  font-family: var(--ml-font-display);
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: #f7f5f0;
+}
+
 .ml-folio-statement {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.62;
-  color: rgba(241, 240, 237, 0.74);
-  max-width: 34ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(241, 240, 237, 0.72);
+  max-width: 36ch;
 }
 
 .ml-folio-views {

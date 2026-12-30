@@ -64,29 +64,33 @@ const PORTAL_DATA = [
     num: '01',
     label: 'Student',
     deskTag: '01 / 03 — Student Desk',
-    statement:
-      'Attendance percentages, timed Forest Focus sessions, and advisor messages—held together on one quiet desk.',
     subviews: [
       {
         id: 'student-overview',
         label: 'Overview',
+        subheading: 'One quiet desk for today’s classes and focus',
+        sentence:
+          'Live clock, primary Forest Focus timer, and course breakdown chart stay front and center while optional widgets rest cleanly in the drawer.',
         src: '/landing/screens/02-student-overview-dark.png',
-        alt: 'Menty Student Overview showing clock, Forest Focus workspace, and course breakdown chart in warm charcoal mode',
-        caption: 'Student Overview · Warm Charcoal'
+        alt: 'Menty Student Overview showing clock, Forest Focus workspace, and course breakdown chart in warm charcoal mode'
       },
       {
         id: 'student-academics',
         label: 'Academics',
+        subheading: 'Coursework, credits, and exam readiness in one place',
+        sentence:
+          'Inspect enrolled subjects, semester standing, faculty advisors, and term milestones without jumping between scattered university portals.',
         src: '/landing/screens/04-student-academics-dark.png',
-        alt: 'Menty Student Academics view showing enrolled courses and attendance figures',
-        caption: 'My Academics · Live Course Attendance'
+        alt: 'Menty Student My Academics page features in dark mode'
       },
       {
         id: 'student-campus',
         label: 'Campus Sphere',
+        subheading: 'Explore clubs, hackathons, and campus moments in 3D',
+        sentence:
+          'Spin through student-captured photography and upcoming campus events inside an interactive spatial sphere.',
         src: '/landing/screens/08-campus-life-sphere.png',
-        alt: 'Menty Campus Life view featuring the interactive 3D photo sphere and events',
-        caption: 'Campus Life · Interactive 3D Sphere'
+        alt: 'Menty Campus Life view featuring the interactive 3D photo sphere and events'
       }
     ]
   },
@@ -95,29 +99,33 @@ const PORTAL_DATA = [
     num: '02',
     label: 'Mentor',
     deskTag: '02 / 03 — Mentor Desk',
-    statement:
-      'Assigned cohorts ranked by shortfall, 1-on-1 advising notes, and prefix-first roster search—ready weeks before internals.',
     subviews: [
       {
         id: 'mentor-overview',
         label: 'Overview',
+        subheading: 'Today’s advising schedule beside live mentee activity',
+        sentence:
+          'Upcoming 1-on-1 sessions, quick scheduling, and recent student notes sit side by side so follow-ups never slip through.',
         src: '/landing/screens/09-mentor-overview.png',
-        alt: 'Menty Mentor Dashboard showing priority mentees and advising overview',
-        caption: 'Mentor Dashboard · Priority Queue'
+        alt: 'Menty Mentor Dashboard showing equal-height Upcoming Meetings and Recent Activity cards'
       },
       {
         id: 'mentor-cohort',
         label: 'Cohort Directory',
+        subheading: 'Prefix-first roster search with instant profile inspection',
+        sentence:
+          'Filter assigned students by name, roll number, or shortfall and inspect attendance margin, availability, and mentoring notes in one split pane.',
         src: '/landing/screens/10-mentor-cohort-directory.png',
-        alt: 'Menty Mentor Cohort Directory with student list, avatars, and profile inspection pane',
-        caption: 'Cohort Directory · Split-Pane Roster'
+        alt: 'Menty Mentor Cohort Directory with student list, avatars, and profile inspection pane'
       },
       {
         id: 'mentor-insights',
         label: 'Insights',
+        subheading: 'Cohort telemetry and subject comparisons at a glance',
+        sentence:
+          'Track attendance distribution across courses, spot declining trends early, and export advising summaries ahead of internals.',
         src: '/landing/screens/11-mentor-insights.png',
-        alt: 'Menty Mentor Insights view with cohort telemetry and subject comparison charts',
-        caption: 'Insights · Cohort Comparison Telemetry'
+        alt: 'Menty Mentor Insights view with cohort telemetry and subject comparison charts'
       }
     ]
   },
@@ -126,29 +134,33 @@ const PORTAL_DATA = [
     num: '03',
     label: 'Dean',
     deskTag: '03 / 03 — Dean Desk',
-    statement:
-      'Modular analytics orbs, school-level oversight, and one-click Form 4B digital seals—without a single spreadsheet.',
     subviews: [
       {
         id: 'dean-overview',
         label: 'Overview',
+        subheading: 'Executive pulse with live school and cohort breakdown',
+        sentence:
+          'Monitor university-wide cohort standing, engagement rate, and department-by-department attendance health from one unified view.',
         src: '/landing/screens/12-dean-overview.png',
-        alt: 'Menty Dean Dashboard showing institutional overview, activity feed, and Form 4B endorsements',
-        caption: 'Dean Dashboard · Executive Overview'
+        alt: 'Menty Dean Dashboard showing institutional KPIs and School and Cohort Breakdown'
       },
       {
-        id: 'dean-orbs',
-        label: 'Analytics Orbs',
-        src: '/landing/screens/13-dean-analytics-orbs.png',
-        alt: 'Menty Dean modular performance analytics orbs fanned out beside active sidebar node',
-        caption: 'Performance Analytics · Draggable Orb Fan'
+        id: 'dean-analytics',
+        label: 'Analytics',
+        subheading: 'Every trajectory, comparison, and risk chart in one view',
+        sentence:
+          'Inspect weekly student engagement trends, cross-school follow-up velocity, mentorship throughput, and intervention distribution side by side.',
+        src: '/landing/screens/14-dean-performance-analytics.png',
+        alt: 'Menty Dean Performance Analytics full view with all four charts'
       },
       {
         id: 'dean-seals',
         label: 'Form 4B Seals',
+        subheading: 'Chronological activity paired with one-click digital seals',
+        sentence:
+          'Review statutory medical condonation dossiers beside the institutional activity feed and endorse pending applications in a single click.',
         src: '/landing/screens/15-dean-activity-seals-dark.png',
-        alt: 'Menty Dean Activity Feed and Form 4B Digital Seal Endorsement queue in dark mode',
-        caption: 'Activity Feed & Form 4B Digital Seals'
+        alt: 'Menty Dean Activity Feed and Form 4B Digital Seal Endorsement queue in dark mode'
       }
     ]
   }
@@ -927,7 +939,19 @@ export default function LandingPage() {
                           <div className="ml-folio-copy">
                             <span className="ml-folio-eyebrow">{portal.deskTag}</span>
                             <h2 className="ml-folio-title">{portal.label}.</h2>
-                            <p className="ml-folio-statement">{portal.statement}</p>
+
+                            <div className="ml-folio-feature-copy" key={activeSv.id}>
+                              <div className="ml-ledger-mask">
+                                <h3 className="ml-folio-subhead ml-ledger-rise ml-ledger-rise-1">
+                                  {activeSv.subheading}
+                                </h3>
+                              </div>
+                              <div className="ml-ledger-mask">
+                                <p className="ml-folio-statement ml-ledger-rise ml-ledger-rise-2">
+                                  {activeSv.sentence}
+                                </p>
+                              </div>
+                            </div>
 
                             <div className="ml-folio-views" role="group" aria-label={`${portal.label} views`}>
                               {portal.subviews.map((sv) => (
@@ -955,7 +979,6 @@ export default function LandingPage() {
                                 height="1080"
                               />
                             </div>
-                            <span className="ml-folio-caption">{activeSv.caption}</span>
                           </div>
                         </div>
                       </div>

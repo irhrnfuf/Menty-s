@@ -8883,8 +8883,119 @@ html.dark .typing-dots-bubble span {
   --astrix-info-soft: var(--status-info-background);
   --astrix-border: var(--border-primary);
   --astrix-secondary: var(--background-secondary);
-  max-width: 1280px;
+  max-width: 1560px;
+  width: 100%;
   margin: 0 auto;
+}
+
+.dean-overview-breakdown {
+  background: var(--bg-surface, var(--background-secondary));
+  border: 1px solid var(--astrix-border, var(--border-primary));
+  border-radius: 16px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dean-overview-breakdown-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dean-overview-breakdown-head h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.dean-overview-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .dean-overview-breakdown-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dean-cohort-row-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border-primary);
+  background: var(--background-primary);
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.dean-cohort-row-card:hover {
+  border-color: var(--border-secondary);
+}
+
+.dean-cohort-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dean-cohort-row-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dean-cohort-row-attn {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.dean-cohort-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(241, 240, 237, 0.08);
+  overflow: hidden;
+}
+
+html:not(.dark) .dean-cohort-bar-track {
+  background: rgba(28, 25, 23, 0.08);
+}
+
+.dean-cohort-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #d8ad60;
+}
+
+.dean-cohort-row-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dean-cohort-risk-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #c86d51;
 }
 
 .astrix-home-shell {
@@ -13973,8 +14084,23 @@ html.dark .priority-chip.active {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
   margin-top: 20px;
+}
+
+.mentor-clean-grid .uiverse-meeting-card,
+.mentor-clean-grid .activity-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.mentor-clean-grid .activity-panel .activity-list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 @media (max-width: 980px) {

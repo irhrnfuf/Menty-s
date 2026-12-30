@@ -12956,6 +12956,51 @@ function setupSaaSPersonaAndRoleViews() {
     if (elQueue) elQueue.textContent = `${sealsCount} pending`;
     if (elCompliant) elCompliant.textContent = `${compliantCount} cleared`;
 
+    // Populate School & Cohort Breakdown directly on Dean's Overview
+    const breakdownGrid = document.querySelector('#deanSchoolCohortGrid');
+    const breakdownSummary = document.querySelector('#deanSchoolCohortSummary');
+    const departments = Array.isArray(data.departments) ? data.departments : [];
+    if (breakdownSummary && departments.length) {
+      breakdownSummary.textContent = `${departments.length} departments · ${totalStudents} monitored students · ${engagementRate} avg engagement`;
+    }
+    if (breakdownGrid) {
+      if (!departments.length) {
+        breakdownGrid.innerHTML = '<div class="subtle" style="font-size: 13px;">Synchronizing department telemetry...</div>';
+      } else {
+        const liveRiskByDept = {};
+        interventions.forEach((row) => {
+          if (row.followUpStatus === 'resolved') return;
+          const key = String(row.department || '').trim().toLowerCase();
+          if (key) liveRiskByDept[key] = (liveRiskByDept[key] || 0) + 1;
+        });
+
+        breakdownGrid.innerHTML = departments.slice(0, 4).map((dept) => {
+          const avgAttn = Number(dept.averageAttendance ?? dept.avgAttendance ?? dept.attendance ?? 82);
+          const cohortCnt = Number(dept.totalStudents ?? dept.studentCount ?? dept.cohortSize ?? 0);
+          const mentorCnt = Number(dept.facultyCount ?? dept.mentorCount ?? 1);
+          const liveRisk = liveRiskByDept[String(dept.name || '').trim().toLowerCase()] || 0;
+          const riskCnt = Math.max(Number(dept.studentsRequiringAttention ?? dept.atRiskCount ?? 0), liveRisk);
+          const followUp = Number(dept.followUpCompletionRate ?? dept.followUpRate ?? 92);
+          const barWidth = Math.max(8, Math.min(100, avgAttn));
+          return `
+            <article class="dean-cohort-row-card">
+              <div class="dean-cohort-row-top">
+                <span class="dean-cohort-row-name">${escapeHtml(dept.name || 'Department')}</span>
+                <span class="dean-cohort-row-attn">${avgAttn}% avg</span>
+              </div>
+              <div class="dean-cohort-bar-track" aria-hidden="true">
+                <div class="dean-cohort-bar-fill" style="width: ${barWidth}%;"></div>
+              </div>
+              <div class="dean-cohort-row-meta">
+                <span>${cohortCnt} students · ${mentorCnt} faculty · ${followUp}% follow-up</span>
+                <span class="dean-cohort-risk-tag">${riskCnt > 0 ? `${riskCnt} below 75%` : 'All eligible'}</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+    }
+
     // Populate Live Compliance Stream (Top 5 active cases in Astrix table style)
     const streamBody = document.querySelector('#deanAstrixStreamBody');
     if (streamBody) {
