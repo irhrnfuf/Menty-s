@@ -996,7 +996,7 @@ html.dark .risk-badge.recovering {
   inset: 0;
   background: var(--background-overlay);
   backdrop-filter: blur(3px);
-  z-index: 150;
+  z-index: 1750;
   display: flex;
   justify-content: flex-end;
 }

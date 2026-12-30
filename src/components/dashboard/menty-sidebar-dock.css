@@ -16,8 +16,9 @@ body.is-campus-immersive .sidebar.has-apple-dock {
   display: none !important;
 }
 
-/* Smoothly retract sidebar while Cohort Mentee Directory is open, restore on close */
-body.is-cohort-directory-open .sidebar.has-apple-dock {
+/* Smoothly retract sidebar while Cohort Mentee Directory or Virtual Meeting Room is open, restore on close */
+body.is-cohort-directory-open .sidebar.has-apple-dock,
+body:has(#virtualRoomModal:not([hidden])) .sidebar.has-apple-dock {
   transform: translateX(-100%);
   opacity: 0;
   pointer-events: none;
