@@ -952,7 +952,6 @@ export default function GlobalTopbarSearch() {
             {section.items.map((item) => {
               const idx = runningIdx++;
               const isActive = idx === activeIndex;
-              const Icon = item.icon || ArrowRight;
               return (
                 <button
                   key={item.id}
@@ -965,12 +964,8 @@ export default function GlobalTopbarSearch() {
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => executeItem(item)}
                 >
-                  <span className="menty-gsearch-icon" aria-hidden="true">
-                    <Icon size={item.isAi ? 20 : 15} />
-                  </span>
                   <span className="menty-gsearch-copy">
                     <span className="menty-gsearch-label">{item.label}</span>
-                    {item.sub && <span className="menty-gsearch-sub">{item.sub}</span>}
                   </span>
                   {item.meta && (
                     <span
