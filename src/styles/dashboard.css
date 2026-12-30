@@ -3521,7 +3521,7 @@ html.dark .risk-badge.recovering {
 .room-wrapup-screen {
   position: absolute;
   inset: 0;
-  background: rgba(16, 15, 14, 0.88);
+  background: rgba(23, 23, 23, 0.94);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   z-index: 20;
@@ -3964,10 +3964,18 @@ html.dark .risk-badge.recovering {
   box-shadow: 0 0 0 3px rgba(216, 173, 96, 0.16);
 }
 
+[data-theme="light"] .room-prebrief-overlay,
+[data-theme="light"] .room-wrapup-screen,
+.light-mode .room-prebrief-overlay,
+.light-mode .room-wrapup-screen {
+  background: rgba(247, 245, 240, 0.92);
+}
+
 [data-theme="light"] .wrapup-card,
 .light-mode .wrapup-card {
+  background: var(--card-background, #fdfcf9);
   border-color: var(--border-primary);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 24px 64px rgba(28, 25, 23, 0.14);
 }
 
 [data-theme="light"] .wrapup-badge,
