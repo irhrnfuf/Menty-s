@@ -61,106 +61,94 @@ const LEDGER_HOTSPOTS = [
 const PORTAL_DATA = [
   {
     id: 'student',
+    num: '01',
     label: 'Student',
-    heading: 'One calm desk for classes, focus, and deadlines',
-    description:
-      'Students open Menty to check subject attendance, protect exam eligibility, run timed study sessions, and message their faculty mentor from the same view.',
-    points: [
-      { idx: '01', text: 'Live course attendance breakdown with 75% eligibility tracking' },
-      { idx: '02', text: 'Primary Forest Focus workspace with customizable drag-and-drop widgets' },
-      { idx: '03', text: 'Campus Life 3D sphere, career pathways, and Form 4B requests' }
-    ],
+    deskTag: '01 / 03 — Student Desk',
+    statement:
+      'Attendance percentages, timed Forest Focus sessions, and advisor messages—held together on one quiet desk.',
     subviews: [
       {
         id: 'student-overview',
         label: 'Overview',
         src: '/landing/screens/02-student-overview-dark.png',
         alt: 'Menty Student Overview showing clock, Forest Focus workspace, and course breakdown chart in warm charcoal mode',
-        caption: 'Student Overview — charcoal surface'
+        caption: 'Student Overview · Warm Charcoal'
       },
       {
         id: 'student-academics',
         label: 'Academics',
         src: '/landing/screens/04-student-academics-dark.png',
         alt: 'Menty Student Academics view showing enrolled courses and attendance figures',
-        caption: 'My Academics — live course attendance'
+        caption: 'My Academics · Live Course Attendance'
       },
       {
         id: 'student-campus',
         label: 'Campus Sphere',
         src: '/landing/screens/08-campus-life-sphere.png',
         alt: 'Menty Campus Life view featuring the interactive 3D photo sphere and events',
-        caption: 'Campus Life — interactive 3D sphere'
+        caption: 'Campus Life · Interactive 3D Sphere'
       }
     ]
   },
   {
     id: 'mentor',
+    num: '02',
     label: 'Mentor',
-    heading: 'Spot struggling mentees weeks before internals',
-    description:
-      'Faculty mentors see their assigned cohort sorted by attendance shortfall and follow-up status, log 1-on-1 meetings, and review policy clauses without chasing spreadsheets.',
-    points: [
-      { idx: '01', text: 'Prefix-first Cohort Directory search across names, roll numbers, and courses' },
-      { idx: '02', text: 'Risk Radar triage paired with 1-on-1 meeting notes and direct messaging' },
-      { idx: '03', text: 'Subject-level comparison charts and exportable advising transcripts' }
-    ],
+    deskTag: '02 / 03 — Mentor Desk',
+    statement:
+      'Assigned cohorts ranked by shortfall, 1-on-1 advising notes, and prefix-first roster search—ready weeks before internals.',
     subviews: [
       {
         id: 'mentor-overview',
         label: 'Overview',
         src: '/landing/screens/09-mentor-overview.png',
         alt: 'Menty Mentor Dashboard showing priority mentees and advising overview',
-        caption: 'Mentor Dashboard — priority queue'
+        caption: 'Mentor Dashboard · Priority Queue'
       },
       {
         id: 'mentor-cohort',
         label: 'Cohort Directory',
         src: '/landing/screens/10-mentor-cohort-directory.png',
         alt: 'Menty Mentor Cohort Directory with student list, avatars, and profile inspection pane',
-        caption: 'Cohort Directory — split-pane roster'
+        caption: 'Cohort Directory · Split-Pane Roster'
       },
       {
         id: 'mentor-insights',
         label: 'Insights',
         src: '/landing/screens/11-mentor-insights.png',
         alt: 'Menty Mentor Insights view with cohort telemetry and subject comparison charts',
-        caption: 'Insights — cohort comparison telemetry'
+        caption: 'Insights · Cohort Comparison Telemetry'
       }
     ]
   },
   {
     id: 'dean',
+    num: '03',
     label: 'Dean',
-    heading: 'Department oversight and Form 4B seals in one view',
-    description:
-      'Deans monitor school-level health, pull individual analytics orbs directly onto the dashboard canvas, and endorse statutory medical condonation applications with a single seal action.',
-    points: [
-      { idx: '01', text: 'Modular analytics orbs that drag onto the dashboard one by one or open full screen' },
-      { idx: '02', text: 'Department Management table with cohort counts, faculty leads, and at-risk totals' },
-      { idx: '03', text: 'Form 4B digital seal endorsement queue paired with institutional activity feed' }
-    ],
+    deskTag: '03 / 03 — Dean Desk',
+    statement:
+      'Modular analytics orbs, school-level oversight, and one-click Form 4B digital seals—without a single spreadsheet.',
     subviews: [
       {
         id: 'dean-overview',
         label: 'Overview',
         src: '/landing/screens/12-dean-overview.png',
         alt: 'Menty Dean Dashboard showing institutional overview, activity feed, and Form 4B endorsements',
-        caption: 'Dean Dashboard — executive overview'
+        caption: 'Dean Dashboard · Executive Overview'
       },
       {
         id: 'dean-orbs',
         label: 'Analytics Orbs',
         src: '/landing/screens/13-dean-analytics-orbs.png',
         alt: 'Menty Dean modular performance analytics orbs fanned out beside active sidebar node',
-        caption: 'Performance Analytics — draggable orb fan'
+        caption: 'Performance Analytics · Draggable Orb Fan'
       },
       {
-        id: 'dean-performance',
-        label: 'Performance',
-        src: '/landing/screens/14-dean-performance-analytics.png',
-        alt: 'Menty Dean Performance Analytics full view with cohort treemap and charts',
-        caption: 'Performance Analytics — school-level view'
+        id: 'dean-seals',
+        label: 'Form 4B Seals',
+        src: '/landing/screens/15-dean-activity-seals-dark.png',
+        alt: 'Menty Dean Activity Feed and Form 4B Digital Seal Endorsement queue in dark mode',
+        caption: 'Activity Feed & Form 4B Digital Seals'
       }
     ]
   }
@@ -288,6 +276,9 @@ export default function LandingPage() {
   const headerRef = useRef(null);
   const heroTitleRef = useRef(null);
   const lenisRef = useRef(null);
+  const folioWrapRef = useRef(null);
+  const folioStageRef = useRef(null);
+  const folioTriggerRef = useRef(null);
   const filmOuterRef = useRef(null);
   const lightboxTriggerRef = useRef(null);
   const menuBtnRef = useRef(null);
@@ -301,8 +292,12 @@ export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredLedgerId, setHoveredLedgerId] = useState(null);
   const [lockedLedgerId, setLockedLedgerId] = useState(null);
-  const [activePortalId, setActivePortalId] = useState('student');
-  const [activeSubviewId, setActiveSubviewId] = useState('student-overview');
+  const [activeFolioIdx, setActiveFolioIdx] = useState(0);
+  const [folioSubviews, setFolioSubviews] = useState({
+    student: 'student-overview',
+    mentor: 'mentor-overview',
+    dean: 'dean-overview'
+  });
   const [activeWorkflowIdx, setActiveWorkflowIdx] = useState(0);
   const [splitPct, setSplitPct] = useState(50);
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
@@ -310,10 +305,6 @@ export default function LandingPage() {
 
   const activeLedgerId = lockedLedgerId || hoveredLedgerId;
   const activeLedger = LEDGER_HOTSPOTS.find((item) => item.id === activeLedgerId) || null;
-  const activePortalIndex = PORTAL_DATA.findIndex((p) => p.id === activePortalId);
-  const activePortal = PORTAL_DATA[activePortalIndex] || PORTAL_DATA[0];
-  const activeSubview =
-    activePortal.subviews.find((s) => s.id === activeSubviewId) || activePortal.subviews[0];
 
   /* Exact Better Off Preloader Curtain-Wipe + 3-Layer Hero Wave (74059c5.js):
    * 1. Leather intro clips smoothly upward from bottom (clipPath inset 0% -> 100%, 1.5s, "snappy")
@@ -427,17 +418,23 @@ export default function LandingPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [introDone, lockedLedgerId, runPushReveal]);
 
-  function handleSelectPortal(portal) {
-    setActivePortalId(portal.id);
-    setActiveSubviewId(portal.subviews[0].id);
+  function handleJumpToFolio(idx) {
+    const st = folioTriggerRef.current;
+    if (st) {
+      const targetY = st.start + (st.end - st.start) * (idx / (PORTAL_DATA.length - 1));
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(targetY, { duration: 1.05 });
+      } else {
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
+      return;
+    }
+    const card = folioStageRef.current?.querySelectorAll('.ml-folio-sheet')?.[idx];
+    card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function handlePortalKeyDown(e) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    const dir = e.key === 'ArrowRight' ? 1 : -1;
-    const nextIdx = (activePortalIndex + dir + PORTAL_DATA.length) % PORTAL_DATA.length;
-    handleSelectPortal(PORTAL_DATA[nextIdx]);
+  function handleSelectFolioSubview(portalId, subviewId) {
+    setFolioSubviews((prev) => ({ ...prev, [portalId]: subviewId }));
   }
 
   function handleAnchorClick(e, targetId) {
@@ -548,9 +545,55 @@ export default function LandingPage() {
         );
       }
 
-      // Better Off data-layered curtain counter-travel on desktop
+      // Desktop-only Pinned Stacked Folio Deck (Menty — 02) + Better Off data-layered curtains
       const mm = gsap.matchMedia();
       mm.add('(min-width: 769px)', () => {
+        if (folioWrapRef.current && folioStageRef.current) {
+          const sheets = gsap.utils.toArray('.ml-folio-sheet', folioStageRef.current);
+          const railFill = folioStageRef.current.querySelector('.ml-folio-rail-fill');
+
+          if (sheets.length === 3) {
+            gsap.set(sheets[0], { yPercent: 0 });
+            gsap.set(sheets[1], { yPercent: 100 });
+            gsap.set(sheets[2], { yPercent: 100 });
+
+            const folioTl = gsap.timeline({
+              scrollTrigger: {
+                trigger: folioWrapRef.current,
+                pin: folioStageRef.current,
+                start: 'top top',
+                end: () => `+=${Math.round(window.innerHeight * 2.2)}`,
+                scrub: 0.6,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+                onUpdate: (self) => {
+                  const nextIdx = Math.min(2, Math.max(0, Math.round(self.progress * 2)));
+                  setActiveFolioIdx((prev) => (prev === nextIdx ? prev : nextIdx));
+                  if (railFill) {
+                    gsap.set(railFill, { scaleY: Math.max(0.08, self.progress) });
+                  }
+                }
+              }
+            });
+
+            folioTriggerRef.current = folioTl.scrollTrigger;
+
+            // 0 -> 1: Mentor sheet rises over Student sheet
+            const s0Inner = sheets[0].querySelector('.ml-folio-sheet-inner');
+            const s0Veil = sheets[0].querySelector('.ml-folio-sheet-veil');
+            folioTl.to(sheets[1], { yPercent: 0, ease: 'none', duration: 1 }, 0);
+            if (s0Inner) folioTl.to(s0Inner, { scale: 0.94, y: -28, ease: 'none', duration: 1 }, 0);
+            if (s0Veil) folioTl.to(s0Veil, { opacity: 0.48, ease: 'none', duration: 1 }, 0);
+
+            // 1 -> 2: Dean sheet rises over Mentor sheet
+            const s1Inner = sheets[1].querySelector('.ml-folio-sheet-inner');
+            const s1Veil = sheets[1].querySelector('.ml-folio-sheet-veil');
+            folioTl.to(sheets[2], { yPercent: 0, ease: 'none', duration: 1 }, 1);
+            if (s1Inner) folioTl.to(s1Inner, { scale: 0.94, y: -28, ease: 'none', duration: 1 }, 1);
+            if (s1Veil) folioTl.to(s1Veil, { opacity: 0.48, ease: 'none', duration: 1 }, 1);
+          }
+        }
+
         gsap.utils.toArray('[data-layered="true"]').forEach((section) => {
           const inner = section.querySelector('.ml-layer-inner');
           const veil = section.querySelector('.ml-layer-veil');
@@ -860,98 +903,89 @@ export default function LandingPage() {
             <div className="ml-layer-veil" aria-hidden="true" />
           </section>
 
-          {/* 3. Interactive Three-Portal Switcher — Layer 3 */}
-          <section className="ml-band--charcoal ml-portals ml-layer ml-layer--clip ml-layer--sheet ml-layer-3" id="portals" data-layered="true">
-            <div className="ml-layer-inner">
-              <div className="ml-container">
-                <div className="ml-meta-row">
-                  <span className="ml-meta-label">
-                    <span className="ml-meta-dot" aria-hidden="true" />
-                    Interactive tour
-                  </span>
-                  <span className="ml-meta-index">(Menty — 02)</span>
-                  <span className="ml-meta-right">Student · Mentor · Dean</span>
-                </div>
+          {/* 3. Pinned Stacked Folio Deck — Student · Mentor · Dean (Layer 3) */}
+          <section
+            className="ml-band--charcoal ml-folio ml-layer ml-layer--sheet ml-layer-3"
+            id="portals"
+            ref={folioWrapRef}
+          >
+            <div className="ml-folio-stage" ref={folioStageRef}>
+              {PORTAL_DATA.map((portal, idx) => {
+                const selectedId = folioSubviews[portal.id] || portal.subviews[0].id;
+                const activeSv =
+                  portal.subviews.find((sv) => sv.id === selectedId) || portal.subviews[0];
 
-                <div
-                  className="ml-portal-tablist"
-                  role="tablist"
-                  aria-label="Choose a Menty portal"
-                  onKeyDown={handlePortalKeyDown}
-                >
-                  <span
-                    className="ml-portal-tab-indicator"
-                    aria-hidden="true"
-                    style={{ transform: `translateX(${activePortalIndex * 100}%)` }}
-                  />
-                  {PORTAL_DATA.map((portal) => (
+                return (
+                  <article
+                    key={portal.id}
+                    className={`ml-folio-sheet ml-folio-sheet--${idx + 1}`}
+                    aria-label={`${portal.label} Desk`}
+                  >
+                    <div className="ml-folio-sheet-inner">
+                      <div className="ml-container ml-folio-container">
+                        <div className="ml-grid ml-folio-grid">
+                          <div className="ml-folio-copy">
+                            <span className="ml-folio-eyebrow">{portal.deskTag}</span>
+                            <h2 className="ml-folio-title">{portal.label}.</h2>
+                            <p className="ml-folio-statement">{portal.statement}</p>
+
+                            <div className="ml-folio-views" role="group" aria-label={`${portal.label} views`}>
+                              {portal.subviews.map((sv) => (
+                                <button
+                                  key={sv.id}
+                                  type="button"
+                                  className={`ml-folio-view-btn${sv.id === activeSv.id ? ' is-active' : ''}`}
+                                  aria-pressed={sv.id === activeSv.id}
+                                  onClick={() => handleSelectFolioSubview(portal.id, sv.id)}
+                                >
+                                  {sv.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="ml-folio-media">
+                            <div className="ml-folio-frame">
+                              <img
+                                key={activeSv.src}
+                                src={activeSv.src}
+                                alt={activeSv.alt}
+                                className="ml-folio-img"
+                                width="1920"
+                                height="1080"
+                              />
+                            </div>
+                            <span className="ml-folio-caption">{activeSv.caption}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="ml-folio-sheet-veil" aria-hidden="true" />
+                  </article>
+                );
+              })}
+
+              {/* Quiet right-edge index rail for direct jumping */}
+              <nav className="ml-folio-rail" aria-label="Jump to desk">
+                <div className="ml-folio-rail-track" aria-hidden="true">
+                  <span className="ml-folio-rail-fill" />
+                </div>
+                <div className="ml-folio-rail-items">
+                  {PORTAL_DATA.map((portal, idx) => (
                     <button
                       key={portal.id}
-                      id={`ml-tab-${portal.id}`}
                       type="button"
-                      role="tab"
-                      className="ml-portal-tab"
-                      aria-selected={portal.id === activePortalId}
-                      aria-controls={`ml-panel-${portal.id}`}
-                      tabIndex={portal.id === activePortalId ? 0 : -1}
-                      onClick={() => handleSelectPortal(portal)}
+                      className={`ml-folio-rail-btn${activeFolioIdx === idx ? ' is-active' : ''}`}
+                      aria-current={activeFolioIdx === idx ? 'step' : undefined}
+                      onClick={() => handleJumpToFolio(idx)}
                     >
-                      {portal.label}
+                      <span className="ml-folio-rail-num">{portal.num}</span>
+                      <span className="ml-folio-rail-label">{portal.label}</span>
                     </button>
                   ))}
                 </div>
-
-                <div
-                  className="ml-grid ml-portal-content"
-                  id={`ml-panel-${activePortal.id}`}
-                  role="tabpanel"
-                  aria-labelledby={`ml-tab-${activePortal.id}`}
-                >
-                  <div className="ml-portal-copy" key={activePortal.id}>
-                    <h2 className="ml-portal-heading">{activePortal.heading}</h2>
-                    <p className="ml-portal-desc">{activePortal.description}</p>
-                    <ul className="ml-portal-points">
-                      {activePortal.points.map((pt) => (
-                        <li key={pt.idx} className="ml-portal-point">
-                          <span>{pt.text}</span>
-                          <span className="ml-portal-point-idx">{pt.idx}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="ml-portal-stage">
-                    <div className="ml-portal-frame">
-                      <img
-                        key={activeSubview.src}
-                        src={activeSubview.src}
-                        alt={activeSubview.alt}
-                        className="ml-portal-img"
-                        width="1920"
-                        height="1080"
-                      />
-                    </div>
-                    <div className="ml-subview-bar">
-                      <div className="ml-subview-tabs" role="group" aria-label="Portal views">
-                        {activePortal.subviews.map((sv) => (
-                          <button
-                            key={sv.id}
-                            type="button"
-                            className={`ml-subview-btn${sv.id === activeSubview.id ? ' is-active' : ''}`}
-                            aria-pressed={sv.id === activeSubview.id}
-                            onClick={() => setActiveSubviewId(sv.id)}
-                          >
-                            {sv.label}
-                          </button>
-                        ))}
-                      </div>
-                      <span className="ml-subview-caption">{activeSubview.caption}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              </nav>
             </div>
-            <div className="ml-layer-veil" aria-hidden="true" />
           </section>
 
           {/* 4. Scroll-Expanding 80-Second Film — Layer 4 */}

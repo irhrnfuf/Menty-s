@@ -1220,182 +1220,260 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
 }
 
 /* ============================================================================
-   Section 3 — Interactive Three-Portal Switcher (#171717)
+   Section 3 — Pinned Stacked Folio Deck (#141413)
    ============================================================================ */
-.ml-portals {
-  padding-block: clamp(80px, 9vw, 136px);
-}
-
-.ml-portal-tablist {
-  display: inline-flex;
-  align-items: center;
+.ml-folio {
   position: relative;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--ml-charcoal-raised);
-  border: 1px solid var(--ml-rule-dark);
-  margin-bottom: clamp(36px, 4.5vw, 56px);
+  background: #141413;
+  color: var(--ml-ink-dark);
 }
 
-.ml-portal-tab-indicator {
+.ml-folio-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #141413;
+}
+
+.ml-folio-sheet {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / 3);
-  border-radius: 7px;
-  background: var(--ml-ink-dark);
-  transition: transform 320ms var(--ml-ease);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #161514;
+  will-change: transform;
 }
 
-.ml-portal-tab {
-  position: relative;
+.ml-folio-sheet--1 {
   z-index: 1;
-  min-width: 108px;
-  height: 36px;
-  padding: 0 20px;
-  border: 0;
-  background: transparent;
-  color: var(--ml-ink-dark-secondary);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  border-radius: 7px;
-  transition: color 180ms var(--ml-ease-ui);
+  background: #161514;
 }
 
-.ml-portal-tab[aria-selected='true'] {
-  color: var(--ml-charcoal);
+.ml-folio-sheet--2 {
+  z-index: 2;
+  background: #191816;
+  box-shadow: 0 -32px 84px rgba(0, 0, 0, 0.58);
 }
 
-.ml-portal-content {
-  align-items: start;
+.ml-folio-sheet--3 {
+  z-index: 3;
+  background: #151413;
+  box-shadow: 0 -32px 84px rgba(0, 0, 0, 0.62);
 }
 
-.ml-portal-copy {
+.ml-folio-sheet-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  will-change: transform;
+  transform-origin: center top;
+}
+
+.ml-folio-sheet-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #0a0908;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.ml-folio-container {
+  padding-top: 64px;
+  padding-bottom: 36px;
+  padding-right: clamp(24px, 7.5vw, 124px);
+}
+
+.ml-folio-grid {
+  align-items: center;
+  row-gap: 28px;
+}
+
+.ml-folio-copy {
   grid-column: 1 / span 4;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  animation: mlPortalCopyIn 750ms var(--ml-ease) both;
+  gap: 20px;
 }
 
-.ml-portal-heading {
-  margin: 0;
-  font-family: var(--ml-font-display);
-  font-size: clamp(36px, 3.8vw, 54px);
-  font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-  color: var(--ml-ink-dark);
-}
-
-.ml-portal-desc {
-  margin: 0;
-  font-size: 15.5px;
-  line-height: 1.6;
-  color: var(--ml-ink-dark-secondary);
-}
-
-.ml-portal-points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--ml-rule-dark);
-}
-
-.ml-portal-point {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 14px;
-  border-bottom: 1px solid var(--ml-rule-dark);
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--ml-ink-dark);
-}
-
-.ml-portal-point-idx {
+.ml-folio-eyebrow {
   font-family: var(--ml-font-mono);
   font-size: 12px;
-  color: var(--ml-ochre-dark);
-  flex-shrink: 0;
-  padding-top: 2px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #d8ad60;
 }
 
-.ml-portal-stage {
+.ml-folio-title {
+  margin: 0;
+  font-family: var(--ml-font-display);
+  font-size: clamp(56px, 6.4vw, 98px);
+  font-weight: 400;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  color: var(--ml-ink-dark);
+}
+
+.ml-folio-statement {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.62;
+  color: rgba(241, 240, 237, 0.74);
+  max-width: 34ch;
+}
+
+.ml-folio-views {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(241, 240, 237, 0.12);
+}
+
+.ml-folio-view-btn {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 0 0 5px;
+  font-family: var(--ml-font-mono);
+  font-size: 12.5px;
+  color: rgba(241, 240, 237, 0.5);
+  cursor: pointer;
+  transition: color 200ms var(--ml-ease-ui);
+}
+
+.ml-folio-view-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: #d8ad60;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms var(--ml-ease);
+}
+
+.ml-folio-view-btn:hover {
+  color: rgba(241, 240, 237, 0.86);
+}
+
+.ml-folio-view-btn.is-active {
+  color: #f7f5f0;
+}
+
+.ml-folio-view-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+.ml-folio-media {
   grid-column: 5 / span 8;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
-.ml-portal-frame {
+.ml-folio-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
-  border: 1px solid var(--ml-rule-dark);
-  background: #101010;
+  border: 1px solid rgba(241, 240, 237, 0.12);
+  background: #0f0e0d;
+  box-shadow: 0 32px 80px -24px rgba(0, 0, 0, 0.72);
 }
 
-.ml-portal-img {
+.ml-folio-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  animation: mlPortalMediaIn 750ms var(--ml-ease) both;
+  animation: mlImageReveal 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.ml-subview-bar {
+.ml-folio-caption {
+  font-family: var(--ml-font-mono);
+  font-size: 12px;
+  color: rgba(241, 240, 237, 0.48);
+  letter-spacing: 0.02em;
+}
+
+/* Quiet right-edge index rail */
+.ml-folio-rail {
+  position: absolute;
+  right: clamp(16px, 2.2vw, 36px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  align-items: stretch;
   gap: 12px;
 }
 
-.ml-subview-tabs {
+.ml-folio-rail-track {
+  width: 1.5px;
+  background: rgba(241, 240, 237, 0.14);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ml-folio-rail-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #d8ad60;
+  transform-origin: top center;
+  transform: scaleY(0.08);
+  will-change: transform;
+}
+
+.ml-folio-rail-items {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ml-folio-rail-btn {
+  display: inline-flex;
+  align-items: baseline;
   gap: 8px;
-}
-
-.ml-subview-btn {
-  border: 1px solid var(--ml-rule-dark);
+  border: 0;
   background: transparent;
-  color: var(--ml-ink-dark-secondary);
-  font-family: var(--ml-font-mono);
-  font-size: 12px;
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 2px 0;
   cursor: pointer;
-  transition: background-color 150ms var(--ml-ease-ui), color 150ms var(--ml-ease-ui),
-    border-color 150ms var(--ml-ease-ui);
+  text-align: left;
+  color: rgba(241, 240, 237, 0.38);
+  transition: color 220ms var(--ml-ease-ui);
 }
 
-.ml-subview-btn.is-active {
-  background: var(--ml-charcoal-raised);
-  border-color: var(--ml-ochre-dark);
-  color: var(--ml-ink-dark);
+.ml-folio-rail-btn:hover {
+  color: rgba(241, 240, 237, 0.8);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .ml-subview-btn:hover:not(.is-active) {
-    color: var(--ml-ink-dark);
-    border-color: var(--ml-rule-dark-strong);
-  }
+.ml-folio-rail-btn.is-active {
+  color: #f7f5f0;
 }
 
-.ml-subview-caption {
+.ml-folio-rail-num {
   font-family: var(--ml-font-mono);
-  font-size: 12px;
-  color: var(--ml-ink-dark-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #d8ad60;
+}
+
+.ml-folio-rail-label {
+  font-family: var(--ml-font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
 }
 
 /* ============================================================================
@@ -2198,12 +2276,15 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
     position: static;
     margin-bottom: 32px;
   }
-  .ml-portal-copy {
+  .ml-folio-copy,
+  .ml-folio-media {
     grid-column: 1 / -1;
-    margin-bottom: 28px;
   }
-  .ml-portal-stage {
-    grid-column: 1 / -1;
+  .ml-folio-container {
+    padding-right: var(--ml-gutter);
+  }
+  .ml-folio-rail {
+    display: none;
   }
   .ml-wf-list {
     grid-column: 1 / -1;
@@ -2282,15 +2363,21 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
     gap: 8px;
   }
 
-  .ml-portal-tablist {
-    width: 100%;
+  .ml-folio-stage {
+    height: auto;
+    overflow: visible;
   }
-  .ml-portal-tab {
-    flex: 1;
-    min-width: 0;
-    padding: 0 10px;
+  .ml-folio-sheet {
+    position: relative;
+    inset: auto;
+    height: auto;
+    padding-block: 48px;
+    border-top: 1px solid rgba(241, 240, 237, 0.1);
   }
-
+  .ml-folio-container {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
   .ml-arch-grid {
     grid-template-columns: 1fr;
   }
