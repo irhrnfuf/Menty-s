@@ -159,14 +159,7 @@ const MentyEngravedIntro = forwardRef(function MentyEngravedIntro(
             </filter>
           </defs>
 
-          {/* 1. Faint pre-scored debossed groove guide (like SAFDS stacked SVG) */}
-          <SignaturePaths
-            className="engr-guide"
-            stroke="rgba(14, 8, 4, 0.38)"
-            strokeWidth={6.5}
-          />
-
-          {/* 2. Deep sunken groove shadow shifted up-left */}
+          {/* 1. Deep sunken groove shadow shifted up-left (draws live with the pen) */}
           <g transform="translate(-1.3, -1.3)">
             <SignaturePaths
               className="engr-shadow"
