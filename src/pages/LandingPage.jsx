@@ -317,13 +317,12 @@ export default function LandingPage() {
 
     const tl = gsap.timeline({
       onComplete: () => {
-        // Remove all inline GSAP styles cleanly so nothing snaps back to pre-tween hidden states
+        // Release only the animated properties so SplitText line boxes & layout never reflow/flash
         pushEl.classList.add('is-settled');
-        pushEl.removeAttribute('style');
-        if (headerEl) headerEl.removeAttribute('style');
-        if (marqueeEl) marqueeEl.removeAttribute('style');
-        if (fadeEls?.length) fadeEls.forEach((el) => el.removeAttribute('style'));
-        heroSplit?.lines?.forEach((ln) => ln.removeAttribute('style'));
+        gsap.set(pushEl, { clearProps: 'transform' });
+        if (fadeList.length) gsap.set(fadeList, { clearProps: 'transform,opacity,visibility' });
+        if (marqueeEl) gsap.set(marqueeEl, { clearProps: 'transform' });
+        if (heroSplit?.lines?.length) gsap.set(heroSplit.lines, { clearProps: 'transform' });
         setIntroDone(true);
         ScrollTrigger.refresh(true);
       }

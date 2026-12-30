@@ -444,7 +444,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
   top: 0;
   left: 0;
   right: 0;
-  z-index: 60;
+  z-index: 220;
   height: 72px;
   display: flex;
   align-items: center;
@@ -540,7 +540,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
 .ml-drawer-scrim {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 240;
   background: rgba(18, 18, 18, 0.48);
   animation: mlFadeIn 180ms var(--ml-ease-ui) both;
 }
@@ -550,7 +550,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
   top: 0;
   left: 0;
   right: 0;
-  z-index: 90;
+  z-index: 250;
   background: var(--ml-paper);
   color: var(--ml-ink-light);
   border-bottom: 1px solid var(--ml-rule-light);
@@ -1869,7 +1869,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
 .ml-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 260;
   background: rgba(12, 12, 12, 0.94);
   display: flex;
   align-items: center;
@@ -1892,7 +1892,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 125;
+  z-index: 265;
 }
 
 .ml-lightbox-video {
