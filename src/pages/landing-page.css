@@ -15,13 +15,13 @@
 
   --ml-ink-light: #1c1917;
   --ml-ink-light-secondary: #57534e;
-  --ml-ink-light-muted: #78716c;
+  --ml-ink-light-muted: #6b655f;
   --ml-rule-light: rgba(28, 25, 23, 0.12);
   --ml-rule-light-strong: rgba(28, 25, 23, 0.22);
 
   --ml-ink-dark: #f1f0ed;
   --ml-ink-dark-secondary: #a8a49c;
-  --ml-ink-dark-muted: #827e77;
+  --ml-ink-dark-muted: #96938d;
   --ml-rule-dark: rgba(241, 240, 237, 0.13);
   --ml-rule-dark-strong: rgba(241, 240, 237, 0.26);
 
@@ -108,6 +108,15 @@ html .ml-page .ml-band--charcoal .ml-footer-heading {
 }
 
 .ml-page :focus-visible {
+  outline: 2px solid var(--ml-ochre-light);
+  outline-offset: 3px;
+}
+
+.ml-band--charcoal :focus-visible,
+.ml-band--cinema :focus-visible,
+.ml-ledger.has-bleed :focus-visible,
+.ml-nav--dark :focus-visible,
+.ml-lightbox :focus-visible {
   outline: 2px solid var(--ml-ochre-dark);
   outline-offset: 3px;
 }
@@ -216,17 +225,8 @@ html:has(.ml-page) body::-webkit-scrollbar,
   will-change: opacity;
 }
 
-/* Better Off split-line masked typography reveal (descender-safe) */
-.ml-line-mask {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.09em;
-  margin-bottom: -0.09em;
-}
-
 .ml-line {
   display: block;
-  will-change: transform;
 }
 
 /* Chapter meta row — (Menty — 01) inspired by Better Off */
@@ -287,6 +287,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
   justify-self: end;
   font-family: var(--ml-font-mono);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--ml-ink-light-secondary);
 }
 
@@ -436,8 +437,20 @@ html:has(.ml-page) body::-webkit-scrollbar,
   }
 }
 
+.ml-btn--ghost-light {
+  background: transparent;
+  color: var(--ml-ink-light);
+  border: 1px solid var(--ml-rule-light-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ml-btn--ghost-light:hover {
+    background: rgba(28, 25, 23, 0.06);
+  }
+}
+
 /* ============================================================================
-   Header — mix-blend-difference on desktop so it auto-inverts cleanly
+   Header — Adaptive frosted surface (legible over paper, charcoal & media)
    ============================================================================ */
 .ml-nav {
   position: fixed;
@@ -448,9 +461,34 @@ html:has(.ml-page) body::-webkit-scrollbar,
   height: 72px;
   display: flex;
   align-items: center;
-  color: #f1f0ed;
-  mix-blend-mode: difference;
-  pointer-events: none;
+  color: var(--ml-ink-light);
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 240ms var(--ml-ease-ui),
+    color 240ms var(--ml-ease-ui),
+    border-color 240ms var(--ml-ease-ui),
+    backdrop-filter 240ms var(--ml-ease-ui);
+}
+
+.ml-nav.is-scrolled.ml-nav--light {
+  background: rgba(247, 245, 240, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: var(--ml-rule-light);
+  color: var(--ml-ink-light);
+}
+
+.ml-nav.ml-nav--dark {
+  color: var(--ml-ink-dark);
+}
+
+.ml-nav.is-scrolled.ml-nav--dark {
+  background: rgba(23, 23, 23, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: var(--ml-rule-dark);
+  color: var(--ml-ink-dark);
 }
 
 .ml-nav-inner {
@@ -509,11 +547,16 @@ html:has(.ml-page) body::-webkit-scrollbar,
 }
 
 .ml-nav-cta {
-  background: #f1f0ed;
-  color: #171717;
-  height: 36px;
+  background: var(--ml-ink-light);
+  color: var(--ml-paper);
+  height: 38px;
   padding: 0 16px;
   font-size: 13.5px;
+}
+
+.ml-nav--dark .ml-nav-cta {
+  background: var(--ml-ink-dark);
+  color: var(--ml-charcoal);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -526,8 +569,8 @@ html:has(.ml-page) body::-webkit-scrollbar,
   display: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   border: 1px solid rgba(28, 25, 23, 0.14);
   background: transparent;
@@ -568,8 +611,8 @@ html:has(.ml-page) body::-webkit-scrollbar,
 }
 
 .ml-drawer-close {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -834,12 +877,16 @@ html:has(.ml-page) body::-webkit-scrollbar,
 }
 
 .ml-eye-pupils {
-  transform-origin: 50% 49%;
-  transition: transform 90ms ease-out, opacity 90ms ease-out;
+  will-change: transform;
 }
 
-.ml-eye-pupils.is-blinking {
-  transform: scaleY(0.12) !important;
+.ml-eye-blink {
+  transform-origin: 50% 49%;
+  transition: transform 90ms ease-out;
+}
+
+.ml-eye-blink.is-blinking {
+  transform: scaleY(0.12);
 }
 
 @keyframes mlMarqueeScroll {
@@ -910,79 +957,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
   line-height: 0.96;
   letter-spacing: -0.03em;
   color: var(--ml-ink-light);
-}
-
-/* Product Stage */
-.ml-stage-wrap {
-  position: relative;
-}
-
-.ml-stage-chrome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 12px;
-}
-
-.ml-stage-caption {
-  font-family: var(--ml-font-mono);
-  font-size: 12px;
-  color: var(--ml-ink-light-muted);
-}
-
-.ml-surface-switch {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  border-radius: 8px;
-  background: var(--ml-stone);
-  border: 1px solid var(--ml-rule-light);
-  gap: 2px;
-}
-
-.ml-surface-btn {
-  border: 0;
-  background: transparent;
-  color: var(--ml-ink-light-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  padding: 5px 11px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 160ms var(--ml-ease-ui), color 160ms var(--ml-ease-ui);
-}
-
-.ml-surface-btn.is-active {
-  background: var(--ml-white);
-  color: var(--ml-ink-light);
-  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
-}
-
-.ml-stage-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 14px;
-  overflow: hidden;
-  background: var(--ml-charcoal);
-  border: 1px solid var(--ml-rule-light);
-  box-shadow: 0 28px 64px -32px rgba(28, 25, 23, 0.28);
-}
-
-.ml-stage-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  opacity: 0;
-  transition: opacity 280ms var(--ml-ease-ui);
-}
-
-.ml-stage-img.is-visible {
-  opacity: 1;
+  text-wrap: balance;
 }
 
 /* ============================================================================
@@ -1030,9 +1005,9 @@ html:has(.ml-page) body::-webkit-scrollbar,
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 80% 72% at 50% 50%, rgba(18, 16, 14, 0.62) 0%, rgba(14, 13, 12, 0.84) 100%);
+    radial-gradient(ellipse 82% 74% at 50% 50%, rgba(18, 16, 14, 0.74) 0%, rgba(12, 11, 10, 0.88) 100%);
   opacity: 0;
-  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ml-ledger.has-bleed .ml-ledger-bleed-scrim {
@@ -1089,7 +1064,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
 }
 
 html .ml-page .ml-ledger.has-bleed h2.ml-ledger-statement {
-  color: rgba(247, 245, 240, 0.52) !important;
+  color: rgba(247, 245, 240, 0.66) !important;
 }
 
 .ml-ledger-trigger {
@@ -1115,7 +1090,7 @@ html .ml-page .ml-ledger.has-bleed h2.ml-ledger-statement {
 
 .ml-ledger-trigger:hover,
 .ml-ledger-trigger:focus-visible {
-  color: var(--ml-ochre-dark);
+  color: var(--ml-ochre-light);
   background-size: 100% 2.5px;
 }
 
@@ -1156,8 +1131,7 @@ html .ml-page .ml-ledger.has-bleed h2.ml-ledger-statement {
 
 .ml-ledger-rise {
   display: block;
-  will-change: transform;
-  animation: mlLedgerLineUp 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mlLedgerLineUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ml-ledger-rise-1 {
@@ -1165,11 +1139,11 @@ html .ml-page .ml-ledger.has-bleed h2.ml-ledger-statement {
 }
 
 .ml-ledger-rise-2 {
-  animation-delay: 85ms;
+  animation-delay: 65ms;
 }
 
 .ml-ledger-rise-3 {
-  animation-delay: 170ms;
+  animation-delay: 130ms;
 }
 
 @keyframes mlLedgerLineUp {
@@ -1185,6 +1159,7 @@ html .ml-page .ml-ledger.has-bleed h2.ml-ledger-statement {
   font-family: var(--ml-font-mono);
   font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   color: #d8ad60;
 }
@@ -1284,7 +1259,7 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
 .ml-folio-container {
   padding-top: 64px;
   padding-bottom: 36px;
-  padding-right: clamp(24px, 7.5vw, 124px);
+  padding-right: clamp(132px, 11.5vw, 176px);
 }
 
 .ml-folio-grid {
@@ -1303,6 +1278,7 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   font-family: var(--ml-font-mono);
   font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #d8ad60;
@@ -1330,9 +1306,10 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   font-family: var(--ml-font-display);
   font-size: clamp(22px, 2vw, 28px);
   font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
   color: #f7f5f0;
+  text-wrap: balance;
 }
 
 .ml-folio-statement {
@@ -1356,12 +1333,12 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   position: relative;
   border: 0;
   background: transparent;
-  padding: 0 0 5px;
+  padding: 10px 0 8px;
   font-family: var(--ml-font-mono);
   font-size: 12.5px;
-  color: rgba(241, 240, 237, 0.5);
+  color: rgba(241, 240, 237, 0.56);
   cursor: pointer;
-  transition: color 200ms var(--ml-ease-ui);
+  transition: color 150ms var(--ml-ease-ui);
 }
 
 .ml-folio-view-btn::after {
@@ -1369,16 +1346,17 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: 2px;
   height: 1.5px;
   background: #d8ad60;
+  opacity: 0;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 320ms var(--ml-ease);
+  transition: transform 220ms var(--ml-ease-ui), opacity 120ms linear;
 }
 
 .ml-folio-view-btn:hover {
-  color: rgba(241, 240, 237, 0.86);
+  color: rgba(241, 240, 237, 0.9);
 }
 
 .ml-folio-view-btn.is-active {
@@ -1386,6 +1364,7 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
 }
 
 .ml-folio-view-btn.is-active::after {
+  opacity: 1;
   transform: scaleX(1);
 }
 
@@ -1465,11 +1444,11 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   gap: 8px;
   border: 0;
   background: transparent;
-  padding: 2px 0;
+  padding: 8px 0;
   cursor: pointer;
   text-align: left;
-  color: rgba(241, 240, 237, 0.38);
-  transition: color 220ms var(--ml-ease-ui);
+  color: rgba(241, 240, 237, 0.62);
+  transition: color 180ms var(--ml-ease-ui);
 }
 
 .ml-folio-rail-btn:hover {
@@ -1643,14 +1622,20 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   color: var(--ml-ink-light-secondary);
   text-align: left;
   cursor: pointer;
-  transition: color 180ms var(--ml-ease-ui), border-color 180ms var(--ml-ease-ui),
-    padding-left 220ms var(--ml-ease);
+  transition: color 180ms var(--ml-ease-ui), border-color 180ms var(--ml-ease-ui);
+}
+
+.ml-wf-row > * {
+  transition: transform 220ms var(--ml-ease);
 }
 
 .ml-wf-row.is-active {
   color: var(--ml-ink-light);
   border-bottom-color: var(--ml-ink-light);
-  padding-left: 8px;
+}
+
+.ml-wf-row.is-active > * {
+  transform: translateX(8px);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1969,9 +1954,13 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
 .ml-compare-labels {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   margin-top: 12px;
   font-family: var(--ml-font-mono);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--ml-ink-light-secondary);
 }
 
@@ -2010,6 +1999,12 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
 
 .ml-faq-item {
   border-bottom: 1px solid var(--ml-rule-light);
+}
+
+.ml-faq-q-heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .ml-faq-trigger {
@@ -2118,6 +2113,10 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
 .ml-footer-col-top {
   grid-column: 11 / span 2;
   justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
 }
 
 .ml-footer-heading {
@@ -2137,10 +2136,19 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
 }
 
 .ml-footer-link {
-  color: rgba(241, 240, 237, 0.72);
+  display: inline-block;
+  padding-block: 4px;
+  color: rgba(241, 240, 237, 0.78);
   text-decoration: none;
   font-size: 14.5px;
   transition: color 150ms ease;
+}
+
+.ml-footer-text {
+  display: inline-block;
+  padding-block: 4px;
+  color: rgba(241, 240, 237, 0.62);
+  font-size: 14.5px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2159,7 +2167,7 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   font-family: var(--ml-font-mono);
   font-size: 12px;
   cursor: pointer;
-  padding: 0;
+  padding: 6px 0;
   transition: color 150ms ease;
 }
 
@@ -2219,8 +2227,8 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   position: fixed;
   top: 20px;
   right: 20px;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   border: 1px solid rgba(241, 240, 237, 0.28);
   background: rgba(23, 23, 23, 0.85);
@@ -2251,21 +2259,6 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes mlContentIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes mlPortalCopyIn {
-  from { opacity: 0; transform: translateY(12%); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes mlPortalMediaIn {
-  from { opacity: 0; transform: translateY(12%) scale(1.015); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
 @keyframes mlImageReveal {
   from { opacity: 0.25; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -2282,7 +2275,6 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
     grid-column: 6 / span 7;
   }
   .ml-ledger-statement,
-  .ml-pillars,
   .ml-arch-grid,
   .ml-faq-list {
     grid-column: 1 / -1;
@@ -2293,11 +2285,24 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
     position: static;
     margin-bottom: 32px;
   }
+  .ml-folio-stage {
+    height: auto;
+    overflow: visible;
+  }
+  .ml-folio-sheet {
+    position: relative;
+    inset: auto;
+    height: auto;
+    padding-block: 56px;
+    border-top: 1px solid rgba(241, 240, 237, 0.1);
+  }
   .ml-folio-copy,
   .ml-folio-media {
     grid-column: 1 / -1;
   }
   .ml-folio-container {
+    padding-top: 0;
+    padding-bottom: 0;
     padding-right: var(--ml-gutter);
   }
   .ml-folio-rail {
@@ -2316,9 +2321,9 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
 
 @media (max-width: 768px) {
   .ml-nav {
-    mix-blend-mode: normal;
     background: rgba(247, 245, 240, 0.92);
     backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: var(--ml-ink-light);
     border-bottom: 1px solid var(--ml-rule-light);
     height: 64px;
@@ -2334,6 +2339,22 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
     grid-column: 10 / span 3;
     justify-self: end;
     display: inline-flex;
+  }
+
+  .ml-hero,
+  .ml-hero-inner {
+    min-height: auto;
+  }
+  .ml-hero-inner {
+    padding-top: 96px;
+    gap: 40px;
+  }
+  .ml-ledger {
+    min-height: 70dvh;
+    padding-block: 56px;
+  }
+  .ml-ledger-detail {
+    min-height: 112px;
   }
 
   .ml-grid,
@@ -2360,6 +2381,7 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   .ml-footer-col-top {
     grid-column: 1 / -1;
     justify-self: start;
+    align-items: flex-start;
   }
 
   .ml-meta-row {
@@ -2375,26 +2397,6 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
     padding-bottom: 0;
   }
 
-  .ml-pillar {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .ml-folio-stage {
-    height: auto;
-    overflow: visible;
-  }
-  .ml-folio-sheet {
-    position: relative;
-    inset: auto;
-    height: auto;
-    padding-block: 48px;
-    border-top: 1px solid rgba(241, 240, 237, 0.1);
-  }
-  .ml-folio-container {
-    padding-top: 0;
-    padding-bottom: 0;
-  }
   .ml-arch-grid {
     grid-template-columns: 1fr;
   }
@@ -2408,9 +2410,8 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
     margin-top: 2px;
   }
 
-  .ml-stage-chrome {
-    flex-direction: column;
-    align-items: flex-start;
+  .ml-compare-labels {
+    font-size: 11px;
   }
 
   .ml-footer-wordmark {
@@ -2418,7 +2419,7 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
   }
 }
 
-/* Reduced motion safety */
+/* Reduced motion safety — stack Folio Deck in normal flow so all 3 desks stay reachable */
 @media (prefers-reduced-motion: reduce) {
   .ml-page *,
   .ml-page *::before,
@@ -2428,6 +2429,21 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .ml-folio-stage {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .ml-folio-sheet {
+    position: relative !important;
+    inset: auto !important;
+    height: auto !important;
+    padding-block: 64px !important;
+    transform: none !important;
+    border-top: 1px solid rgba(241, 240, 237, 0.12);
+  }
+  .ml-folio-rail {
+    display: none !important;
+  }
   .ml-film-frame-outer,
   .ml-layer-inner,
   .ml-line,
@@ -2435,7 +2451,8 @@ html .ml-page .ml-ledger.has-bleed h3.ml-ledger-detail-title {
     transform: none !important;
     animation: none !important;
   }
-  .ml-layer-veil {
+  .ml-layer-veil,
+  .ml-folio-sheet-veil {
     opacity: 0 !important;
   }
 }

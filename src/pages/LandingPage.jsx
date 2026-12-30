@@ -292,6 +292,11 @@ export default function LandingPage() {
   const folioStageRef = useRef(null);
   const folioTriggerRef = useRef(null);
   const filmOuterRef = useRef(null);
+  const filmVideoRef = useRef(null);
+  const drawerRef = useRef(null);
+  const drawerCloseRef = useRef(null);
+  const lightboxRef = useRef(null);
+  const lightboxCloseRef = useRef(null);
   const lightboxTriggerRef = useRef(null);
   const menuBtnRef = useRef(null);
   const hasPushedRef = useRef(false);
@@ -300,7 +305,20 @@ export default function LandingPage() {
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const [introDone, setIntroDone] = useState(prefersReduced);
+  const shouldSkipIntroInitial = (() => {
+    if (prefersReduced || typeof window === 'undefined') return true;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('intro') === '1') return false;
+    try {
+      return window.sessionStorage.getItem('menty_landing_intro_seen') === '1';
+    } catch {
+      return false;
+    }
+  })();
+
+  const [introDone, setIntroDone] = useState(shouldSkipIntroInitial);
+  const [navTheme, setNavTheme] = useState('light');
+  const [navScrolled, setNavScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredLedgerId, setHoveredLedgerId] = useState(null);
   const [lockedLedgerId, setLockedLedgerId] = useState(null);
@@ -354,7 +372,12 @@ export default function LandingPage() {
       onComplete: () => {
         if (fadeList.length) gsap.set(fadeList, { clearProps: 'transform,opacity,visibility' });
         if (marqueeEl) gsap.set(marqueeEl, { clearProps: 'transform' });
-        if (heroSplit?.lines?.length) gsap.set(heroSplit.lines, { clearProps: 'transform' });
+        heroSplit?.revert();
+        try {
+          window.sessionStorage.setItem('menty_landing_intro_seen', '1');
+        } catch {
+          // ignore storage errors
+        }
         setIntroDone(true);
       }
     });
@@ -406,7 +429,7 @@ export default function LandingPage() {
 
   // Pre-set initial hidden state for hero elements behind the leather curtain
   useEffect(() => {
-    if (prefersReduced || hasPushedRef.current) return;
+    if (prefersReduced || introDone || hasPushedRef.current) return;
     if (headerRef.current) {
       gsap.set(headerRef.current, { autoAlpha: 0, y: 48 });
     }
@@ -414,7 +437,23 @@ export default function LandingPage() {
     if (marqueeEl) gsap.set(marqueeEl, { yPercent: 100 });
     const fadeEls = pageRef.current?.querySelectorAll('.ml-hero-fade');
     if (fadeEls?.length) gsap.set(fadeEls, { autoAlpha: 0, y: 48 });
-  }, [prefersReduced]);
+  }, [prefersReduced, introDone]);
+
+  const handleReplayIntro = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem('menty_landing_intro_seen');
+    } catch {
+      // ignore storage errors
+    }
+    hasPushedRef.current = false;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+      lenisRef.current.stop();
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    setIntroDone(false);
+  }, []);
 
   // Esc skips engraving intro or unlocks a pinned Menty-01 phrase
   useEffect(() => {
@@ -462,6 +501,11 @@ export default function LandingPage() {
     }
   }
 
+  function closeMenu() {
+    setMenuOpen(false);
+    setTimeout(() => menuBtnRef.current?.focus(), 0);
+  }
+
   function openLightbox(e) {
     lightboxTriggerRef.current = e?.currentTarget || null;
     setLightboxOpen(true);
@@ -470,6 +514,11 @@ export default function LandingPage() {
   function closeLightbox() {
     setLightboxOpen(false);
     setTimeout(() => lightboxTriggerRef.current?.focus(), 0);
+  }
+
+  function handleToggleFaq(idx) {
+    setOpenFaqIdx((prev) => (prev === idx ? -1 : idx));
+    window.setTimeout(() => ScrollTrigger.refresh(), 320);
   }
 
   // Lenis inertial smooth scroll + SplitText below-the-fold reveals + Better Off data-layered curtains
@@ -557,9 +606,23 @@ export default function LandingPage() {
         );
       }
 
-      // Desktop-only Pinned Stacked Folio Deck (Menty — 02) + Better Off data-layered curtains
+      // Adaptive frosted header polarity & scroll state
+      const updateNavAppearance = () => {
+        setNavScrolled(window.scrollY > 24);
+        const darkBands = pageRef.current?.querySelectorAll('.ml-band--charcoal, .ml-band--cinema, .ml-ledger.has-bleed');
+        let overDark = false;
+        darkBands?.forEach((band) => {
+          const rect = band.getBoundingClientRect();
+          if (rect.top <= 40 && rect.bottom >= 40) overDark = true;
+        });
+        setNavTheme(overDark ? 'dark' : 'light');
+      };
+      lenis.on('scroll', updateNavAppearance);
+      updateNavAppearance();
+
+      // Desktop-only Pinned Stacked Folio Deck (Menty — 02, >= 1025px so tablets stack cleanly) + Better Off data-layered curtains
       const mm = gsap.matchMedia();
-      mm.add('(min-width: 769px)', () => {
+      mm.add('(min-width: 1025px)', () => {
         if (folioWrapRef.current && folioStageRef.current) {
           const sheets = gsap.utils.toArray('.ml-folio-sheet', folioStageRef.current);
           const railFill = folioStageRef.current.querySelector('.ml-folio-rail-fill');
@@ -654,7 +717,40 @@ export default function LandingPage() {
     }
   }, [introDone, menuOpen, lightboxOpen]);
 
-  // Lock Lenis + Escape for mobile menu or video lightbox
+  // Sync adaptive nav polarity when Section 2 full-bleed dark snapshot toggles
+  useEffect(() => {
+    if (!pageRef.current) return;
+    const darkBands = pageRef.current.querySelectorAll('.ml-band--charcoal, .ml-band--cinema, .ml-ledger.has-bleed');
+    let overDark = false;
+    darkBands.forEach((band) => {
+      const rect = band.getBoundingClientRect();
+      if (rect.top <= 40 && rect.bottom >= 40) overDark = true;
+    });
+    setNavTheme(overDark ? 'dark' : 'light');
+  }, [activeLedger]);
+
+  // Play walkthrough preview video only while scrolled into view (never under reduced motion)
+  useEffect(() => {
+    const vid = filmVideoRef.current;
+    if (!vid || prefersReduced) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(vid);
+    return () => {
+      observer.disconnect();
+      vid.pause();
+    };
+  }, [prefersReduced]);
+
+  // Lock Lenis + keyboard focus trap + Escape for mobile menu or video lightbox
   useEffect(() => {
     if (!menuOpen && !lightboxOpen) {
       if (introDone) lenisRef.current?.start();
@@ -664,12 +760,29 @@ export default function LandingPage() {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    const activeDialog = lightboxOpen ? lightboxRef.current : drawerRef.current;
+    const initialFocus = lightboxOpen ? lightboxCloseRef.current : drawerCloseRef.current;
+    window.setTimeout(() => initialFocus?.focus(), 0);
+
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         if (lightboxOpen) closeLightbox();
-        if (menuOpen) {
-          setMenuOpen(false);
-          setTimeout(() => menuBtnRef.current?.focus(), 0);
+        if (menuOpen) closeMenu();
+        return;
+      }
+      if (e.key === 'Tab' && activeDialog) {
+        const focusables = activeDialog.querySelectorAll(
+          'a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
         }
       }
     };
@@ -693,8 +806,11 @@ export default function LandingPage() {
         />
       )}
 
-      {/* Persistent floating header — auto-inverts over paper, white, stone & charcoal */}
-      <header className="ml-nav" ref={headerRef}>
+      {/* Persistent adaptive frosted header — legible over paper, charcoal & full-bleed media */}
+      <header
+        className={`ml-nav ml-nav--${navTheme}${navScrolled ? ' is-scrolled' : ''}`}
+        ref={headerRef}
+      >
         <div className="ml-nav-inner">
           <a
             href="#top"
@@ -714,7 +830,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="ml-nav-actions">
-            <Link to="/login" className="ml-nav-link ml-uline">Sign in</Link>
+            <Link to="/signup" className="ml-nav-link ml-uline">Create account</Link>
             <Link to="/login" className="ml-btn ml-nav-cta">
               Open workspace
             </Link>
@@ -739,19 +855,26 @@ export default function LandingPage() {
           <div
             className="ml-drawer-scrim"
             aria-hidden="true"
-            onClick={() => setMenuOpen(false)}
+            onClick={closeMenu}
           />
-          <div className="ml-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <div
+            ref={drawerRef}
+            className="ml-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+          >
             <div className="ml-drawer-top">
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
                 <MentyMarkSvg size={20} />
                 <span className="ml-nav-wordmark" style={{ fontSize: 23 }}>Menty</span>
               </span>
               <button
+                ref={drawerCloseRef}
                 type="button"
                 className="ml-drawer-close"
                 aria-label="Close menu"
-                onClick={() => setMenuOpen(false)}
+                onClick={closeMenu}
               >
                 <X size={18} strokeWidth={1.6} />
               </button>
@@ -763,7 +886,7 @@ export default function LandingPage() {
               <a href="#faq" className="ml-drawer-link" onClick={(e) => handleAnchorClick(e, '#faq')}>FAQ</a>
             </nav>
             <div className="ml-drawer-actions">
-              <Link to="/signup" className="ml-btn ml-btn--ghost-dark" style={{ color: '#1c1917', borderColor: 'rgba(28,25,23,0.2)' }}>
+              <Link to="/signup" className="ml-btn ml-btn--ghost-light">
                 Create account
               </Link>
               <Link to="/login" className="ml-btn ml-btn--dark">
@@ -977,6 +1100,8 @@ export default function LandingPage() {
                                 className="ml-folio-img"
                                 width="1920"
                                 height="1080"
+                                loading="lazy"
+                                decoding="async"
                               />
                             </div>
                           </div>
@@ -1020,7 +1145,7 @@ export default function LandingPage() {
                     <span className="ml-meta-dot" aria-hidden="true" />
                     Product film
                   </span>
-                  <span className="ml-meta-index">(Menty — 03)</span>
+                  <span className="ml-meta-index">(Menty — 01)</span>
                   <span className="ml-meta-right">1:20 · 1920×1080</span>
                 </div>
 
@@ -1036,12 +1161,12 @@ export default function LandingPage() {
                 <div className="ml-film-frame-outer" ref={filmOuterRef}>
                   <div className="ml-film-frame">
                     <video
+                      ref={filmVideoRef}
                       className="ml-film-video"
                       src="/landing/menty-film.mp4"
                       poster="/landing/screens/02-student-overview-dark.png"
                       muted
                       loop
-                      autoPlay
                       playsInline
                       preload="metadata"
                       aria-label="Menty 80-second walkthrough film preview"
@@ -1081,7 +1206,7 @@ export default function LandingPage() {
                   <span className="ml-meta-dot" aria-hidden="true" />
                   Core workflows
                 </span>
-                <span className="ml-meta-index">(Menty — 04)</span>
+                <span className="ml-meta-index">(Menty — 02)</span>
                 <span className="ml-meta-right">01 — 05</span>
               </div>
 
@@ -1114,7 +1239,7 @@ export default function LandingPage() {
                         </button>
                         {isActive && (
                           <div className="ml-wf-mobile-preview">
-                            <img src={item.src} alt={item.alt} width="1920" height="1080" />
+                            <img src={item.src} alt={item.alt} width="1920" height="1080" loading="lazy" decoding="async" />
                           </div>
                         )}
                       </div>
@@ -1132,6 +1257,8 @@ export default function LandingPage() {
                         className={`ml-wf-stage-img${idx === activeWorkflowIdx ? ' is-visible' : ''}`}
                         width="1920"
                         height="1080"
+                        loading="lazy"
+                        decoding="async"
                       />
                     ))}
                   </div>
@@ -1154,7 +1281,7 @@ export default function LandingPage() {
                   <span className="ml-meta-dot" aria-hidden="true" />
                   System ledger
                 </span>
-                <span className="ml-meta-index">(Menty — 05)</span>
+                <span className="ml-meta-index">(Menty — 03)</span>
                 <span className="ml-meta-right">Pilot & campus readiness</span>
               </div>
 
@@ -1190,7 +1317,7 @@ export default function LandingPage() {
                     <span className="ml-meta-dot" aria-hidden="true" />
                     Surface parity
                   </span>
-                  <span className="ml-meta-index">(Menty — 06)</span>
+                  <span className="ml-meta-index">(Menty — 04)</span>
                   <span className="ml-meta-right">Paper & Charcoal</span>
                 </div>
 
@@ -1213,6 +1340,8 @@ export default function LandingPage() {
                     className="ml-compare-img"
                     width="1920"
                     height="1080"
+                    loading="lazy"
+                    decoding="async"
                   />
                   <div className="ml-compare-overlay">
                     <img
@@ -1221,6 +1350,8 @@ export default function LandingPage() {
                       className="ml-compare-img"
                       width="1920"
                       height="1080"
+                      loading="lazy"
+                      decoding="async"
                     />
                   </div>
                   <input
@@ -1263,7 +1394,7 @@ export default function LandingPage() {
                     <span className="ml-meta-dot" aria-hidden="true" />
                     Frequently asked
                   </span>
-                  <span className="ml-meta-index">(Menty — 07)</span>
+                  <span className="ml-meta-index">(Menty — 05)</span>
                   <span className="ml-meta-right">6 answers</span>
                 </div>
 
@@ -1281,16 +1412,18 @@ export default function LandingPage() {
                       const panelId = `ml-faq-panel-${idx}`;
                       return (
                         <div key={item.q} className="ml-faq-item">
-                          <button
-                            type="button"
-                            className="ml-faq-trigger"
-                            aria-expanded={isOpen}
-                            aria-controls={panelId}
-                            onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                          >
-                            <span>{item.q}</span>
-                            <Plus size={18} strokeWidth={1.6} className="ml-faq-icon" aria-hidden="true" />
-                          </button>
+                          <h3 className="ml-faq-q-heading">
+                            <button
+                              type="button"
+                              className="ml-faq-trigger"
+                              aria-expanded={isOpen}
+                              aria-controls={panelId}
+                              onClick={() => handleToggleFaq(idx)}
+                            >
+                              <span>{item.q}</span>
+                              <Plus size={18} strokeWidth={1.6} className="ml-faq-icon" aria-hidden="true" />
+                            </button>
+                          </h3>
                           <div id={panelId} className={`ml-faq-panel${isOpen ? ' is-open' : ''}`}>
                             <div className="ml-faq-panel-inner">
                               <p className="ml-faq-answer">{item.a}</p>
@@ -1350,9 +1483,9 @@ export default function LandingPage() {
               <div className="ml-footer-col-3">
                 <h3 className="ml-footer-heading">System</h3>
                 <ul className="ml-footer-list">
-                  <li className="ml-footer-link" style={{ cursor: 'default' }}>Menty Co-Pilot</li>
-                  <li className="ml-footer-link" style={{ cursor: 'default' }}>Regulation Vault</li>
-                  <li className="ml-footer-link" style={{ cursor: 'default' }}>Form 4B Digital Seals</li>
+                  <li className="ml-footer-text">Menty Co-Pilot</li>
+                  <li className="ml-footer-text">Regulation Vault</li>
+                  <li className="ml-footer-text">Form 4B Digital Seals</li>
                 </ul>
               </div>
 
@@ -1365,6 +1498,15 @@ export default function LandingPage() {
                   Back to top
                   <ArrowUp size={13} strokeWidth={1.6} />
                 </button>
+                {!prefersReduced && (
+                  <button
+                    type="button"
+                    className="ml-back-top"
+                    onClick={handleReplayIntro}
+                  >
+                    Replay intro
+                  </button>
+                )}
               </div>
             </div>
 
@@ -1383,6 +1525,7 @@ export default function LandingPage() {
       {/* Fullscreen Video Lightbox Modal */}
       {lightboxOpen && (
         <div
+          ref={lightboxRef}
           className="ml-lightbox"
           role="dialog"
           aria-modal="true"
@@ -1392,6 +1535,7 @@ export default function LandingPage() {
           }}
         >
           <button
+            ref={lightboxCloseRef}
             type="button"
             className="ml-lightbox-close"
             aria-label="Close video player"

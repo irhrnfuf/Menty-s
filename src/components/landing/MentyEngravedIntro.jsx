@@ -141,9 +141,10 @@ const MentyEngravedIntro = forwardRef(function MentyEngravedIntro(
         className="ml-intro-leather"
         width="1024"
         height="1024"
+        fetchPriority="high"
+        decoding="async"
       />
       <div className="ml-intro-vignette" aria-hidden="true" />
-      <div className="ml-intro-dim" aria-hidden="true" />
 
       <div className="ml-intro-center">
         <svg
