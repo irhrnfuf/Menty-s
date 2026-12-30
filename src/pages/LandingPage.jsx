@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Lenis from 'lenis';
 import gsap from 'gsap';
+import { CustomEase } from 'gsap/CustomEase';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import {
@@ -18,7 +19,11 @@ import MentyEngravedIntro from '../components/landing/MentyEngravedIntro.jsx';
 import WelcomeMarquee from '../components/landing/WelcomeMarquee.jsx';
 import './landing-page.css';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+CustomEase.create(
+  'snappy',
+  'M0,0 C0.25,0 0.289,0.216 0.321,0.426 0.355,0.654 0.441,0.838 0.496,0.886 0.535,0.92 0.698,1 1,1'
+);
 
 const PORTAL_DATA = [
   {
@@ -275,13 +280,11 @@ export default function LandingPage() {
   const activeSubview =
     activePortal.subviews.find((s) => s.id === activeSubviewId) || activePortal.subviews[0];
 
-  /* Exact Better Off PUSH transition + Bottom-First Hero Choreography (6e1a87c.js):
-   * 1. Leather intro pushes up & scales to 0.95 behind a dim veil
-   * 2. Archival paper hero surface pushes straight up from yPercent: 100 -> 0
-   * 3. Bottom WELCOME marquee pops up FIRST (yPercent: 100 -> 0, expo.out)
-   * 4. Hero SplitText headline lines rise SECOND (yPercent: 105 -> 0, power3.out)
-   * 5. Hero description + buttons rise THIRD (y: 44 -> 0, expo.out)
-   * 6. Floating header settles in LAST
+  /* Exact Better Off Preloader-to-Hero Choreography (74059c5.js & 6e1a87c.js):
+   * 1. Leather intro recedes (scale 0.95, y -120) as paper hero pushes up (1.5s, "snappy")
+   * 2. Nav + left blurb + stage enter with soft fade-lift (y 48 -> 0, 1.25s, stagger 0.1s, expo.out)
+   * 3. Main headline SplitText lines rise cleanly out of overflow:hidden slots (yPercent 100 -> 0, 1.25s, stagger 0.1s, power3.out at 0.9s)
+   * 4. Giant WELCOME + Eye-Tracker marquee rises on the same 0.9s beat with a heavier 1.75s expo.out settle
    */
   const runPushReveal = useCallback(() => {
     if (hasPushedRef.current) return;
@@ -307,6 +310,11 @@ export default function LandingPage() {
       });
     }
 
+    const fadeList = [
+      ...(headerEl ? [headerEl] : []),
+      ...(fadeEls?.length ? Array.from(fadeEls) : [])
+    ];
+
     const tl = gsap.timeline({
       onComplete: () => {
         // Remove all inline GSAP styles cleanly so nothing snaps back to pre-tween hidden states
@@ -321,58 +329,48 @@ export default function LandingPage() {
       }
     });
 
-    // Outgoing leather sheet scales down & pushes upward behind a dim veil
+    // 1. Outgoing leather sheet recedes behind a dim veil ("snappy", 1.5s)
     if (introEl) {
       const dim = introEl.querySelector('.ml-intro-dim');
-      tl.to(introEl, { scale: 0.95, y: -120, duration: 1.25, ease: 'expo.inOut' }, 0);
-      if (dim) tl.to(dim, { opacity: 0.52, duration: 0.9, ease: 'power1.out' }, 0);
+      tl.to(introEl, { scale: 0.95, y: -120, duration: 1.5, ease: 'snappy' }, 0);
+      if (dim) tl.to(dim, { opacity: 0.52, duration: 1.0, ease: 'power1.out' }, 0);
     }
 
-    // Incoming hero sheet pushes straight up from bottom edge of viewport (100vh, NOT 100% of document height!)
+    // 2. Incoming hero sheet pushes straight up from bottom of viewport ("snappy", 1.5s)
     tl.fromTo(
       pushEl,
       { y: () => window.innerHeight },
-      { y: 0, duration: 1.25, ease: 'expo.inOut' },
+      { y: 0, duration: 1.5, ease: 'snappy' },
       0
     );
 
-    // Bottom-first stagger: WELCOME marquee + eye tracker pops up FIRST
-    if (marqueeEl) {
+    // 3. Top nav + left blurb + stage: soft fade + 3rem lift (1.25s, stagger 0.1s, expo.out)
+    if (fadeList.length) {
       tl.fromTo(
-        marqueeEl,
-        { yPercent: 105 },
-        { yPercent: 0, duration: 1.35, ease: 'expo.out' },
-        0.72
+        fadeList,
+        { y: 48, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 1.25, stagger: 0.1, ease: 'expo.out' },
+        0.85
       );
     }
 
-    // Hero headline SplitText lines follow right after
+    // 4. Main headline: line-by-line masked rise, zero fade (1.25s, stagger 0.1s, power3.out at 0.9s)
     if (heroSplit?.lines?.length) {
       tl.fromTo(
         heroSplit.lines,
-        { yPercent: 108 },
-        { yPercent: 0, duration: 1.15, stagger: 0.09, ease: 'power3.out' },
-        0.92
+        { yPercent: 100 },
+        { yPercent: 0, duration: 1.25, stagger: 0.1, ease: 'power3.out' },
+        0.9
       );
     }
 
-    // Supporting copy, buttons & product stage rise next
-    if (fadeEls?.length) {
+    // 5. Giant WELCOME + Eye-Tracker marquee: heavy masked rise (1.75s, expo.out at 0.9s)
+    if (marqueeEl) {
       tl.fromTo(
-        fadeEls,
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1.05, stagger: 0.08, ease: 'expo.out' },
-        1.08
-      );
-    }
-
-    // Floating header settles quietly last
-    if (headerEl) {
-      tl.fromTo(
-        headerEl,
-        { y: -24, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out' },
-        1.14
+        marqueeEl,
+        { yPercent: 100 },
+        { yPercent: 0, duration: 1.75, ease: 'expo.out' },
+        0.9
       );
     }
   }, []);
@@ -384,12 +382,12 @@ export default function LandingPage() {
       gsap.set(pushSurfaceRef.current, { y: window.innerHeight });
     }
     if (headerRef.current) {
-      gsap.set(headerRef.current, { autoAlpha: 0, y: -24 });
+      gsap.set(headerRef.current, { autoAlpha: 0, y: 48 });
     }
     const marqueeEl = pageRef.current?.querySelector('.ml-hero-marquee');
-    if (marqueeEl) gsap.set(marqueeEl, { yPercent: 105 });
+    if (marqueeEl) gsap.set(marqueeEl, { yPercent: 100 });
     const fadeEls = pageRef.current?.querySelectorAll('.ml-hero-fade');
-    if (fadeEls?.length) gsap.set(fadeEls, { opacity: 0, y: 40 });
+    if (fadeEls?.length) gsap.set(fadeEls, { autoAlpha: 0, y: 48 });
   }, [prefersReduced]);
 
   // Esc skips engraving intro immediately
@@ -470,11 +468,11 @@ export default function LandingPage() {
           onSplit: (self) =>
             gsap.fromTo(
               self.lines,
-              { yPercent: 108 },
+              { yPercent: 100 },
               {
                 yPercent: 0,
-                duration: 1.15,
-                stagger: 0.09,
+                duration: 1.25,
+                stagger: 0.1,
                 ease: 'power3.out',
                 clearProps: 'transform',
                 scrollTrigger: {

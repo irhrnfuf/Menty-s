@@ -737,12 +737,6 @@ html:has(.ml-page) body::-webkit-scrollbar,
   animation: mlMarqueeScroll 26s linear infinite;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .ml-marquee-shell:hover .ml-marquee-track {
-    animation-play-state: paused;
-  }
-}
-
 .ml-marquee-group {
   display: flex;
   align-items: center;
