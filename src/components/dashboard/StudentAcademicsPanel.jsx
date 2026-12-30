@@ -241,21 +241,21 @@ export default function StudentAcademicsPanel() {
             className={`wm-tab-link ${filterMode === 'all' ? 'active' : ''}`}
             onClick={() => setFilterMode('all')}
           >
-            All
+            All <span className="wm-tab-num tabular-nums">{courses.length}</span>
           </button>
           <button
             type="button"
             className={`wm-tab-link ${filterMode === 'below75' ? 'active' : ''}`}
             onClick={() => setFilterMode('below75')}
           >
-            Below 75%
+            Below 75% <span className="wm-tab-num tabular-nums">{below75Count}</span>
           </button>
           <button
             type="button"
             className={`wm-tab-link ${filterMode === 'safe' ? 'active' : ''}`}
             onClick={() => setFilterMode('safe')}
           >
-            Eligible
+            Eligible <span className="wm-tab-num tabular-nums">{safeCount}</span>
           </button>
         </div>
 
@@ -436,11 +436,22 @@ export default function StudentAcademicsPanel() {
                   from {(selectedCourse?.pct ?? 0).toFixed(0)}% ({selectedCourse ? `${selectedCourse.attended}/${selectedCourse.conducted}` : '0/0'} → {selectedCourse ? `${selectedCourse.attended + futureClasses}/${selectedCourse.conducted + futureClasses}` : '0/0'})
                 </span>
               </div>
-              <p className={`wm-wb-verdict ${crosses75 ? 'safe' : 'warn'}`}>
-                {crosses75
-                  ? 'Clears 75% exam eligibility'
-                  : `Needs ${Math.max(0, (selectedCourse?.neededFor75 || 0) - futureClasses)} more after +${futureClasses}`}
-              </p>
+              <div className="wm-wb-verdict-row">
+                <p className={`wm-wb-verdict ${crosses75 ? 'safe' : 'warn'}`}>
+                  {crosses75
+                    ? 'Clears 75% exam eligibility'
+                    : `Needs ${Math.max(0, (selectedCourse?.neededFor75 || 0) - futureClasses)} more after +${futureClasses}`}
+                </p>
+                {selectedCourse && !selectedCourse.isSafe && futureClasses < selectedCourse.neededFor75 && (
+                  <button
+                    type="button"
+                    className="wm-snap75-btn"
+                    onClick={() => setFutureClasses(Math.min(sliderMax, selectedCourse.neededFor75))}
+                  >
+                    Snap to 75% (+{selectedCourse.neededFor75})
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="wm-wb-controls">
@@ -483,12 +494,15 @@ export default function StudentAcademicsPanel() {
                   aria-label="Number of upcoming classes to attend"
                 />
                 {targetMarkerPct !== null && (
-                  <div
+                  <button
+                    type="button"
                     className="wm-slider-target"
                     style={{ left: `${targetMarkerPct}%` }}
+                    title={`Jump to ${selectedCourse.neededFor75} consecutive classes for 75%`}
+                    onClick={() => setFutureClasses(Math.min(sliderMax, selectedCourse.neededFor75))}
                   >
                     <span>75% (+{selectedCourse.neededFor75})</span>
-                  </div>
+                  </button>
                 )}
               </div>
             </div>

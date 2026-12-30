@@ -193,21 +193,162 @@ a.auth-submit-btn,
   transform: scale(0.985);
 }
 
-/* ── 7. Accessible Focus Rings Across Controls ──────────────────────────── */
-.primary-button:focus-visible,
-.secondary-button:focus-visible,
-.ghost-button:focus-visible,
-.cancel-btn:focus-visible,
-.hub-alert-btn:focus-visible,
-.so-brief-cell:focus-visible,
-.so-brief-btn:focus-visible,
-.mw-chip-btn:focus-visible,
-.mw-link-btn:focus-visible,
-.aw-pill-btn:focus-visible,
-.wg-add-btn:focus-visible,
-.wg-launcher-pill:focus-visible {
-  outline: 2px solid #d8ad60;
+/* ── 7. Universal Accessible Focus Rings (Jakob's Law & WCAG 2.2) ──────── */
+:is(button, a[href], [role="button"], [role="option"], summary):focus-visible {
+  outline: 2px solid var(--border-focus, #d8ad60);
   outline-offset: 2px;
+}
+
+/* ── 7b. Laws of UX Global Ergonomics (Fitts, Doherty, Goal-Gradient) ──── */
+.menty-route-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 9999;
+  overflow: hidden;
+  background: rgba(216, 173, 96, 0.16);
+  pointer-events: none;
+}
+
+.menty-route-loading-bar::after {
+  content: '';
+  display: block;
+  width: 38%;
+  height: 100%;
+  background: #d8ad60;
+  animation: mentyRouteLoad 950ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes mentyRouteLoad {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(360%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menty-route-loading-bar::after {
+    width: 100%;
+    animation: none;
+  }
+}
+
+/* Fitts's Law: generous hit targets on auth toggles, steppers, chips & search clear */
+.pwd-toggle-btn {
+  width: 36px !important;
+  height: 36px !important;
+  right: 4px !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.demo-access-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-access-label {
+  font-size: 12px;
+  color: var(--text-secondary, #78716c);
+}
+
+.demo-role-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.demo-role-chips .demo-fill-btn {
+  width: auto;
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.wm-stepper-btn,
+.wm-expand-icon {
+  min-width: 34px;
+  min-height: 34px;
+}
+
+.wm-qt-btn {
+  min-height: 32px;
+  padding: 5px 11px;
+}
+
+.timeframe-btn,
+.roster-chip {
+  min-height: 30px;
+}
+
+.menty-gsearch-clear-recent {
+  min-height: 28px;
+  padding: 4px 9px;
+}
+
+/* Goal-Gradient + Von Restorff: 1-click "Snap to 75%" button in Remediation Workbench */
+.wm-wb-verdict-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wm-snap75-btn {
+  border: 1px solid rgba(216, 173, 96, 0.45);
+  background: rgba(216, 173, 96, 0.14);
+  color: #d8ad60;
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease;
+}
+
+html:not(.dark) .wm-snap75-btn {
+  color: #8c5e11;
+  border-color: rgba(140, 94, 17, 0.35);
+  background: rgba(140, 94, 17, 0.1);
+}
+
+.wm-snap75-btn:hover {
+  background: rgba(216, 173, 96, 0.24);
+  border-color: #d8ad60;
+}
+
+.wm-snap75-btn:active {
+  transform: scale(0.96);
+}
+
+button.wm-slider-target {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+@media (pointer: coarse) {
+  .menty-esel-option,
+  .menty-esel-trigger,
+  .wm-stepper-btn,
+  .wm-expand-icon,
+  .wm-qt-btn,
+  .timeframe-btn,
+  .roster-chip,
+  .demo-role-chips .demo-fill-btn {
+    min-height: 40px;
+  }
 }
 
 /* ── 8. Universal Animated Editorial Select Popovers (All 3 Views) ─────── */

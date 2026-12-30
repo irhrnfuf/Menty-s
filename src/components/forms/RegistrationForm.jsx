@@ -138,14 +138,14 @@ export default function RegistrationForm() {
     setIsSubmitting(true);
     try {
       await registerStudent({
-        name: form.name,
-        email: form.email,
-        rollNo: form.rollNo,
-        department: form.department,
-        course: form.course,
+        name: cleanName,
+        email: cleanEmail.toLowerCase(),
+        rollNo: cleanRollNo.toUpperCase(),
+        department: cleanDepartment,
+        course: cleanCourse,
         password: form.password
       });
-      setRegisteredEmail(form.email.trim());
+      setRegisteredEmail(cleanEmail.toLowerCase());
     } catch (error) {
       setMessage(error.message || 'Unable to create your account. Please try again.');
     } finally {
@@ -175,7 +175,7 @@ export default function RegistrationForm() {
         {registeredEmail ? (
           <div className="registration-success" role="status">
             <p>Your account for <strong>{registeredEmail}</strong> is ready.</p>
-            <Link to="/login" className="auth-submit-btn">
+            <Link to="/login" state={{ prefillEmail: registeredEmail }} className="auth-submit-btn">
               Continue to sign in <ArrowRight className="lucide" />
             </Link>
           </div>
@@ -335,6 +335,9 @@ export default function RegistrationForm() {
                     {confirmPasswordVisible ? <EyeOff className="lucide" size={15} /> : <Eye className="lucide" size={15} />}
                   </button>
                 </div>
+                {(hasTypedConfirm || submitted) && !passwordsMatch && (
+                  <span className="reg-field-err" role="alert">Passwords do not match.</span>
+                )}
               </div>
 
               <div

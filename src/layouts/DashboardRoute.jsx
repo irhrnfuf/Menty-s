@@ -58,7 +58,7 @@ export default function DashboardRoute({ name }) {
         </>
       )}
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="menty-route-loading-bar" role="status" aria-label="Loading view" />}>
         {isStudent && path.startsWith('/student/academics') && <StudentAcademicsPanel />}
         {isStudent && path.startsWith('/student/productivity') && <ProductivityDisclosurePanel />}
         {isStudent && path.startsWith('/student/campus') && <CampusLifeBento />}

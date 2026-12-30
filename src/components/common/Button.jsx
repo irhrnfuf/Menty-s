@@ -1,4 +1,5 @@
 export default function Button({
+  ref,
   children,
   className = '',
   type = 'button',
@@ -6,7 +7,7 @@ export default function Button({
   onClick
 }) {
   return (
-    <button className={className} type={type} disabled={disabled} onClick={onClick}>
+    <button ref={ref} className={className} type={type} disabled={disabled} onClick={onClick}>
       {children}
     </button>
   );

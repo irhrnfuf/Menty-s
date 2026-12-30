@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   Building2,
   Eye,
   EyeOff,
+  Loader2,
   LockKeyhole,
   UserRound
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Button from '../common/Button.jsx';
 import MentyLogo from '../common/MentyLogo.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
@@ -16,8 +17,10 @@ import { confirmPasswordReset, getDashboardPath, requestPasswordReset } from '..
 
 export default function LoginForm() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const submitBtnRef = useRef(null);
   const { signIn, signInWithSso } = useAuth();
-  const [identifier, setIdentifier] = useState('');
+  const [identifier, setIdentifier] = useState(() => location.state?.prefillEmail || '');
   const [password, setPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [message, setMessage] = useState('');
@@ -34,19 +37,35 @@ export default function LoginForm() {
   const [resetNotice, setResetNotice] = useState('');
   const [resetSubmitting, setResetSubmitting] = useState(false);
 
+  // Jakob's Law: Escape closes SSO or Reset sub-panels cleanly
+  useEffect(() => {
+    if (!ssoOpen && !resetMode) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setMessage('');
+      setResetNotice('');
+      setSsoOpen(false);
+      setResetMode(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [ssoOpen, resetMode]);
+
   async function handleSubmit(event) {
     event.preventDefault();
     setMessage('');
     setRemainingAttempts(null);
 
-    if (!identifier.trim() || !password) {
+    // Postel's Law: accept pasted whitespace or uppercase characters cleanly
+    const cleanIdentifier = identifier.trim().toLowerCase();
+    if (!cleanIdentifier || !password) {
       setMessage('Please enter both your institutional ID and password.');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const user = await signIn(identifier, password);
+      const user = await signIn(cleanIdentifier, password);
       navigate(getDashboardPath(user), { replace: true });
     } catch (error) {
       setMessage(error.message || 'Invalid credentials. Please verify your details.');
@@ -57,12 +76,46 @@ export default function LoginForm() {
     }
   }
 
-  function fillDemoCredentials() {
-    setIdentifier('arjun.kumar@university.edu');
-    setPassword('FacultyPass#2026');
+  async function handleResetSubmit(event) {
+    event.preventDefault();
+    setMessage('');
+    setResetNotice('');
+    setResetSubmitting(true);
+    const cleanEmail = resetEmail.trim().toLowerCase();
+    const cleanCode = resetCode.replace(/\D/g, '');
+    try {
+      if (resetStep === 'request') {
+        const res = await requestPasswordReset(cleanEmail);
+        setResetNotice(res.demoResetCode ? `${res.message} (Dev code: ${res.demoResetCode})` : res.message);
+        setResetStep('verify');
+      } else {
+        const res = await confirmPasswordReset({
+          email: cleanEmail,
+          code: cleanCode,
+          newPassword: resetNewPassword
+        });
+        setResetNotice(res.message);
+        setResetCode('');
+        setResetNewPassword('');
+        setResetStep('request');
+        setResetMode(false);
+        setMessage('');
+      }
+    } catch (err) {
+      setMessage(err.message || 'Password reset failed.');
+    } finally {
+      setResetSubmitting(false);
+    }
+  }
+
+  // Hick's Law + Fitts's Law: 1-click role chips fill credentials & move focus to Sign In
+  function fillDemoRole(email, pwd) {
+    setIdentifier(email);
+    setPassword(pwd);
     setMessage('');
     setRemainingAttempts(null);
     setIsLocked(false);
+    window.setTimeout(() => submitBtnRef.current?.focus(), 0);
   }
 
   return (
@@ -133,7 +186,7 @@ export default function LoginForm() {
             ))}
           </div>
         ) : resetMode ? (
-          <div className="reset-panel">
+          <form className="reset-panel" onSubmit={handleResetSubmit} noValidate>
             <div className="sso-panel-header">
               <strong className="sso-panel-title">Reset Password</strong>
               <button
@@ -151,71 +204,50 @@ export default function LoginForm() {
             {resetNotice && (
               <small className="reset-panel-notice" style={{ fontFamily: 'var(--font-mono)' }}>{resetNotice}</small>
             )}
-            <label htmlFor="resetEmailInput" className="reset-panel-label">Institutional email</label>
-            <input
-              id="resetEmailInput"
-              type="email"
-              className="reset-panel-input"
-              placeholder="e.g. arjun.kumar@university.edu"
-              value={resetEmail}
-              onChange={(e) => setResetEmail(e.target.value)}
-            />
+            <div className="form-group">
+              <label htmlFor="resetEmailInput" className="reset-panel-label">Institutional email</label>
+              <input
+                id="resetEmailInput"
+                type="email"
+                className="reset-panel-input"
+                placeholder="e.g. arjun.kumar@university.edu"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+              />
+            </div>
             {resetStep === 'verify' && (
               <>
-                <label htmlFor="resetCodeInput" className="reset-panel-label">6-digit reset code</label>
-                <input
-                  id="resetCodeInput"
-                  type="text"
-                  className="reset-panel-input"
-                  placeholder="Enter 6-digit code"
-                  maxLength={6}
-                  value={resetCode}
-                  onChange={(e) => setResetCode(e.target.value)}
-                />
-                <label htmlFor="resetNewPwdInput" className="reset-panel-label">New password</label>
-                <input
-                  id="resetNewPwdInput"
-                  type="password"
-                  className="reset-panel-input"
-                  placeholder="8+ chars, number & symbol"
-                  value={resetNewPassword}
-                  onChange={(e) => setResetNewPassword(e.target.value)}
-                />
+                <div className="form-group">
+                  <label htmlFor="resetCodeInput" className="reset-panel-label">6-digit reset code</label>
+                  <input
+                    id="resetCodeInput"
+                    type="text"
+                    inputMode="numeric"
+                    className="reset-panel-input"
+                    placeholder="Enter 6-digit code"
+                    maxLength={6}
+                    value={resetCode}
+                    onChange={(e) => setResetCode(e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="resetNewPwdInput" className="reset-panel-label">New password</label>
+                  <input
+                    id="resetNewPwdInput"
+                    type="password"
+                    className="reset-panel-input"
+                    placeholder="8+ chars, number & symbol"
+                    value={resetNewPassword}
+                    onChange={(e) => setResetNewPassword(e.target.value)}
+                  />
+                </div>
               </>
             )}
             <div className="reset-panel-actions">
               <button
-                type="button"
+                type="submit"
                 className="reset-btn-primary"
                 disabled={resetSubmitting}
-                onClick={async () => {
-                  setMessage('');
-                  setResetNotice('');
-                  setResetSubmitting(true);
-                  try {
-                    if (resetStep === 'request') {
-                      const res = await requestPasswordReset(resetEmail);
-                      setResetNotice(res.demoResetCode ? `${res.message} (Dev code: ${res.demoResetCode})` : res.message);
-                      setResetStep('verify');
-                    } else {
-                      const res = await confirmPasswordReset({
-                        email: resetEmail,
-                        code: resetCode,
-                        newPassword: resetNewPassword
-                      });
-                      setResetNotice(res.message);
-                      setResetCode('');
-                      setResetNewPassword('');
-                      setResetStep('request');
-                      setResetMode(false);
-                      setMessage('');
-                    }
-                  } catch (err) {
-                    setMessage(err.message || 'Password reset failed.');
-                  } finally {
-                    setResetSubmitting(false);
-                  }
-                }}
               >
                 {resetSubmitting ? 'Processing...' : resetStep === 'request' ? 'Send Reset Code' : 'Update Password'}
               </button>
@@ -230,7 +262,7 @@ export default function LoginForm() {
                 Cancel
               </button>
             </div>
-          </div>
+          </form>
         ) : (
         <form onSubmit={handleSubmit} autoComplete="on" noValidate>
           <div className="form-group">
@@ -302,11 +334,15 @@ export default function LoginForm() {
             </div>
           )}
 
-          <Button type="submit" className="auth-submit-btn" disabled={isSubmitting || isLocked}>
+          <Button ref={submitBtnRef} type="submit" className="auth-submit-btn" disabled={isSubmitting || isLocked}>
             <span className="btn-text">
               {isLocked ? 'Account locked' : isSubmitting ? 'Signing in...' : 'Sign in'}
             </span>
-            <ArrowRight className="btn-icon lucide" />
+            {isSubmitting ? (
+              <Loader2 className="btn-icon lucide animate-spin" aria-hidden="true" />
+            ) : (
+              <ArrowRight className="btn-icon lucide" aria-hidden="true" />
+            )}
           </Button>
 
           <div className="auth-divider"><span>or</span></div>
@@ -324,10 +360,31 @@ export default function LoginForm() {
           </Button>
 
           {!import.meta.env.PROD && (
-            <div className="demo-access-box">
-              <button type="button" className="demo-fill-btn" onClick={fillDemoCredentials}>
-                <span>Fill demo:</span> <strong>arjun.kumar@university.edu</strong>
-              </button>
+            <div className="demo-access-box" role="group" aria-label="Quick demo role fill">
+              <span className="demo-access-label">Quick fill:</span>
+              <div className="demo-role-chips">
+                <button
+                  type="button"
+                  className="demo-fill-btn"
+                  onClick={() => fillDemoRole('meera.nair@student.university.edu', 'StudentPass#2026')}
+                >
+                  Student
+                </button>
+                <button
+                  type="button"
+                  className="demo-fill-btn"
+                  onClick={() => fillDemoRole('arjun.kumar@university.edu', 'FacultyPass#2026')}
+                >
+                  Mentor
+                </button>
+                <button
+                  type="button"
+                  className="demo-fill-btn"
+                  onClick={() => fillDemoRole('dean.jenkins@university.edu', 'DeanPass#2026')}
+                >
+                  Dean
+                </button>
+              </div>
             </div>
           )}
         </form>

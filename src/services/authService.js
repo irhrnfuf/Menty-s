@@ -21,13 +21,14 @@ export async function getCurrentUser() {
 }
 
 export async function login(identifier, password) {
+  const cleanIdentifier = String(identifier || '').trim().toLowerCase();
   let response;
   try {
     response = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ identifier, password })
+      body: JSON.stringify({ identifier: cleanIdentifier, password })
     });
   } catch (cause) {
     if (identifier.trim().toLowerCase() === DEMO_IDENTIFIER && password === DEMO_PASSWORD) {

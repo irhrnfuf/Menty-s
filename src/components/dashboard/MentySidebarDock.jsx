@@ -435,8 +435,8 @@ export default function MentySidebarDock() {
       <Dock
         orientation="vertical"
         expanded={snap.expanded}
-        baseSize={34}
-        magnification={44}
+        baseSize={40}
+        magnification={46}
         distance={108}
         className="msd-dock-surface"
       >

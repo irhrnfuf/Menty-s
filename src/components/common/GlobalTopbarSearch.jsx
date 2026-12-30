@@ -88,6 +88,15 @@ function scoreMatch(query, primaryText, secondaryText = '') {
   if (secWords.some((w) => w.startsWith(q))) return 35;
   if (secondary.includes(q)) return 20;
 
+  // Postel's Law: multi-token fallback ("arjun 22bca", "form 4b", etc.)
+  if (q.includes(' ')) {
+    const haystack = `${primary} ${secondary}`;
+    const tokens = q.split(/\s+/).filter(Boolean);
+    if (tokens.length > 1 && tokens.every((tok) => haystack.includes(tok))) {
+      return 30;
+    }
+  }
+
   return 0;
 }
 
@@ -277,16 +286,28 @@ export default function GlobalTopbarSearch() {
       setOpen(false);
     };
 
+    // Jakob's Law: pressing '/' outside text fields focuses global search
+    const onSlashKey = (e) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+      e.preventDefault();
+      input.focus();
+      input.select?.();
+    };
+
     input.addEventListener('focus', onFocus);
     input.addEventListener('input', onInput);
     clearBtn?.addEventListener('click', onClearClick);
     document.addEventListener('pointerdown', onDocPointerDown);
+    window.addEventListener('keydown', onSlashKey);
 
     return () => {
       input.removeEventListener('focus', onFocus);
       input.removeEventListener('input', onInput);
       clearBtn?.removeEventListener('click', onClearClick);
       document.removeEventListener('pointerdown', onDocPointerDown);
+      window.removeEventListener('keydown', onSlashKey);
     };
   }, []);
 
@@ -614,17 +635,17 @@ export default function GlobalTopbarSearch() {
         .filter(Boolean);
 
       if (recentMatches.length > 0) {
-        out.push({ title: 'Recent', isRecent: true, items: recentMatches });
+        out.push({ title: 'Recent', isRecent: true, items: recentMatches.slice(0, 3) });
       }
 
       out.push({
         title: 'Quick Jump',
-        items: catalog.pages.slice(0, 5)
+        items: catalog.pages.slice(0, 4)
       });
 
       out.push({
         title: 'Quick Actions',
-        items: catalog.actions.slice(0, 4)
+        items: catalog.actions.slice(0, 3)
       });
 
       return out;

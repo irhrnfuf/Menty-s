@@ -18,8 +18,8 @@ import {
   useTransform
 } from 'motion/react';
 
-const DEFAULT_MAGNIFICATION = 44;
-const DEFAULT_BASE_SIZE = 34;
+const DEFAULT_MAGNIFICATION = 46;
+const DEFAULT_BASE_SIZE = 40;
 const DEFAULT_DISTANCE = 108;
 const DEFAULT_SPRING = { mass: 0.1, stiffness: 190, damping: 15 };
 
