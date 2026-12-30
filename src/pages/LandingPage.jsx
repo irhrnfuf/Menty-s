@@ -25,6 +25,39 @@ CustomEase.create(
   'M0,0 C0.25,0 0.289,0.216 0.321,0.426 0.355,0.654 0.441,0.838 0.496,0.886 0.535,0.92 0.698,1 1,1'
 );
 
+const LEDGER_HOTSPOTS = [
+  {
+    id: 'attendance',
+    phrase: 'attendance log',
+    eyebrow: '01 · Student Academics',
+    subheading: 'Live subject standing, never a week behind',
+    sentence:
+      'Every lecture, lab session, and 75% eligibility threshold updates in real time—so shortfalls surface early on both the student desk and mentor radar.',
+    src: '/landing/screens/04-student-academics-dark.png',
+    alt: 'Menty Student Academics live course attendance log'
+  },
+  {
+    id: 'advising',
+    phrase: 'advising note',
+    eyebrow: '02 · Mentor Cohort Directory',
+    subheading: 'One continuous thread from 1-on-1s to follow-ups',
+    sentence:
+      'Meeting summaries, cohort triage flags, and policy context stay attached to the student record instead of disappearing into scattered spreadsheets.',
+    src: '/landing/screens/10-mentor-cohort-directory.png',
+    alt: 'Menty Mentor Cohort Directory and student advising notes'
+  },
+  {
+    id: 'condonation',
+    phrase: 'condonation seal',
+    eyebrow: '03 · Dean Form 4B Endorsement',
+    subheading: 'Statutory Form 4B approvals in a single endorsement',
+    sentence:
+      'Medical petitions arrive with verified attendance math and mentor context already attached, ready for the Dean’s digital seal in one click.',
+    src: '/landing/screens/12-dean-overview.png',
+    alt: 'Menty Dean Dashboard Form 4B digital seal endorsement queue'
+  }
+];
+
 const PORTAL_DATA = [
   {
     id: 'student',
@@ -266,6 +299,8 @@ export default function LandingPage() {
 
   const [introDone, setIntroDone] = useState(prefersReduced);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoveredLedgerId, setHoveredLedgerId] = useState(null);
+  const [lockedLedgerId, setLockedLedgerId] = useState(null);
   const [activePortalId, setActivePortalId] = useState('student');
   const [activeSubviewId, setActiveSubviewId] = useState('student-overview');
   const [activeWorkflowIdx, setActiveWorkflowIdx] = useState(0);
@@ -273,6 +308,8 @@ export default function LandingPage() {
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
+  const activeLedgerId = hoveredLedgerId || lockedLedgerId;
+  const activeLedger = LEDGER_HOTSPOTS.find((item) => item.id === activeLedgerId) || null;
   const activePortalIndex = PORTAL_DATA.findIndex((p) => p.id === activePortalId);
   const activePortal = PORTAL_DATA[activePortalIndex] || PORTAL_DATA[0];
   const activeSubview =
@@ -376,15 +413,19 @@ export default function LandingPage() {
     if (fadeEls?.length) gsap.set(fadeEls, { autoAlpha: 0, y: 48 });
   }, [prefersReduced]);
 
-  // Esc skips engraving intro immediately
+  // Esc skips engraving intro or unlocks a pinned Menty-01 phrase
   useEffect(() => {
-    if (introDone) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape') runPushReveal();
+      if (e.key !== 'Escape') return;
+      if (!introDone) {
+        runPushReveal();
+      } else if (lockedLedgerId) {
+        setLockedLedgerId(null);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [introDone, runPushReveal]);
+  }, [introDone, lockedLedgerId, runPushReveal]);
 
   function handleSelectPortal(portal) {
     setActivePortalId(portal.id);
@@ -715,43 +756,119 @@ export default function LandingPage() {
             <div className="ml-layer-veil" aria-hidden="true" />
           </section>
 
-          {/* 2. One Ledger, Three Desks — Layer 2 */}
-          <section className="ml-band--white ml-ledger ml-layer ml-layer--clip ml-layer--sheet ml-layer-2" data-layered="true">
-            <div className="ml-layer-inner">
-              <div className="ml-container">
+          {/* 2. One Ledger, Three Desks — Interactive Full-Bleed Headline (Layer 2) */}
+          <section
+            className={`ml-band--white ml-ledger ml-layer ml-layer--clip ml-layer--sheet ml-layer-2${activeLedger ? ' has-bleed' : ''}`}
+            data-layered="true"
+            onClick={(e) => {
+              if (!e.target.closest('.ml-ledger-trigger') && lockedLedgerId) {
+                setLockedLedgerId(null);
+              }
+            }}
+          >
+            {/* Full-bleed background snapshots that dissolve smoothly across the entire section */}
+            <div className="ml-ledger-bleed" aria-hidden="true">
+              {LEDGER_HOTSPOTS.map((item) => (
+                <img
+                  key={item.id}
+                  src={item.src}
+                  alt=""
+                  className={`ml-ledger-bleed-img${activeLedgerId === item.id ? ' is-active' : ''}`}
+                  width="1920"
+                  height="1080"
+                />
+              ))}
+              <div className="ml-ledger-bleed-scrim" />
+            </div>
+
+            <div className="ml-layer-inner ml-ledger-inner">
+              <div className="ml-container ml-ledger-container">
                 <div className="ml-meta-row">
                   <span className="ml-meta-label">
                     <span className="ml-meta-dot" aria-hidden="true" />
                     One ledger, three desks
                   </span>
                   <span className="ml-meta-index">(Menty — 01)</span>
-                  <span className="ml-meta-right">Shared academic record</span>
+                  <span className="ml-meta-right">
+                    {activeLedger ? activeLedger.eyebrow : 'Shared academic record'}
+                  </span>
                 </div>
 
-                <div className="ml-grid">
-                  <h2 className="ml-ledger-statement ml-split-heading">
-                    Every attendance log, advising note, and condonation seal updates across all three views at once.
+                <div className="ml-ledger-center">
+                  <h2 className="ml-ledger-statement">
+                    Every{' '}
+                    <button
+                      type="button"
+                      className={`ml-ledger-trigger${activeLedgerId === 'attendance' ? ' is-active' : ''}${lockedLedgerId === 'attendance' ? ' is-locked' : ''}`}
+                      aria-pressed={lockedLedgerId === 'attendance'}
+                      onMouseEnter={() => setHoveredLedgerId('attendance')}
+                      onMouseLeave={() => setHoveredLedgerId(null)}
+                      onFocus={() => setHoveredLedgerId('attendance')}
+                      onBlur={() => setHoveredLedgerId(null)}
+                      onClick={() =>
+                        setLockedLedgerId((prev) => (prev === 'attendance' ? null : 'attendance'))
+                      }
+                    >
+                      attendance log
+                    </button>
+                    ,{' '}
+                    <button
+                      type="button"
+                      className={`ml-ledger-trigger${activeLedgerId === 'advising' ? ' is-active' : ''}${lockedLedgerId === 'advising' ? ' is-locked' : ''}`}
+                      aria-pressed={lockedLedgerId === 'advising'}
+                      onMouseEnter={() => setHoveredLedgerId('advising')}
+                      onMouseLeave={() => setHoveredLedgerId(null)}
+                      onFocus={() => setHoveredLedgerId('advising')}
+                      onBlur={() => setHoveredLedgerId(null)}
+                      onClick={() =>
+                        setLockedLedgerId((prev) => (prev === 'advising' ? null : 'advising'))
+                      }
+                    >
+                      advising note
+                    </button>
+                    , and{' '}
+                    <button
+                      type="button"
+                      className={`ml-ledger-trigger${activeLedgerId === 'condonation' ? ' is-active' : ''}${lockedLedgerId === 'condonation' ? ' is-locked' : ''}`}
+                      aria-pressed={lockedLedgerId === 'condonation'}
+                      onMouseEnter={() => setHoveredLedgerId('condonation')}
+                      onMouseLeave={() => setHoveredLedgerId(null)}
+                      onFocus={() => setHoveredLedgerId('condonation')}
+                      onBlur={() => setHoveredLedgerId(null)}
+                      onClick={() =>
+                        setLockedLedgerId((prev) => (prev === 'condonation' ? null : 'condonation'))
+                      }
+                    >
+                      condonation seal
+                    </button>{' '}
+                    updates across all three views at once.
                   </h2>
 
-                  <div className="ml-pillars ml-scroll-reveal">
-                    <div className="ml-pillar">
-                      <h3 className="ml-pillar-title">Students see what matters today</h3>
-                      <p className="ml-pillar-body">
-                        Attendance percentages, upcoming tasks, course breakdowns, and a calm focus canvas stay on one home screen instead of scattered portals.
+                  <div className="ml-ledger-detail" aria-live="polite">
+                    {activeLedger ? (
+                      <div key={activeLedger.id} className="ml-ledger-detail-card">
+                        <div className="ml-ledger-mask">
+                          <span className="ml-ledger-detail-eyebrow ml-ledger-rise ml-ledger-rise-1">
+                            {activeLedger.eyebrow}
+                            {lockedLedgerId === activeLedger.id ? ' · Locked' : ''}
+                          </span>
+                        </div>
+                        <div className="ml-ledger-mask">
+                          <h3 className="ml-ledger-detail-title ml-ledger-rise ml-ledger-rise-2">
+                            {activeLedger.subheading}
+                          </h3>
+                        </div>
+                        <div className="ml-ledger-mask">
+                          <p className="ml-ledger-detail-body ml-ledger-rise ml-ledger-rise-3">
+                            {activeLedger.sentence}
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="ml-ledger-hint">
+                        Hover or click an underlined phrase to preview its live surface
                       </p>
-                    </div>
-                    <div className="ml-pillar">
-                      <h3 className="ml-pillar-title">Mentors catch risk before exams</h3>
-                      <p className="ml-pillar-body">
-                        Cohorts rank by shortfall and follow-up status so faculty can reach out, log 1-on-1 meetings, and review policy rules weeks ahead of finals.
-                      </p>
-                    </div>
-                    <div className="ml-pillar">
-                      <h3 className="ml-pillar-title">Deans govern without spreadsheets</h3>
-                      <p className="ml-pillar-body">
-                        Department health, modular analytics orbs, and Form 4B digital seal endorsements live beside a live chronological activity feed.
-                      </p>
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>
