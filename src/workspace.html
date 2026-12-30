@@ -2148,17 +2148,14 @@
             <nav class="workspace-tabs-bar" aria-label="Workspace sections">
               <div class="workspace-tab-group" role="tablist">
                 <button type="button" class="ws-tab active" id="tabNotesBtn" role="tab" aria-selected="true">
-                  <i data-lucide="file-edit"></i>
                   <span>Notes</span>
                 </button>
                 <button type="button" class="ws-tab" id="tabAttendanceBtn" role="tab" aria-selected="false">
-                  <i data-lucide="user-check"></i>
-                  <span>Verified Attendance</span>
-                  <span class="ws-tab-pill" id="roomAttendanceStatusText">Verified</span>
+                  <span>Attendance</span>
+                  <span class="ws-tab-dot" aria-hidden="true"></span>
                 </button>
                 <button type="button" class="ws-tab" id="tabActionsBtn" role="tab" aria-selected="false">
-                  <i data-lucide="check-square"></i>
-                  <span>Action Items</span>
+                  <span>Actions</span>
                   <span class="ws-tab-count" id="actionItemsCount">2</span>
                 </button>
               </div>
@@ -2167,17 +2164,17 @@
             <div class="workspace-panes-body" id="workspacePanesBody">
               <!-- Tab Content 1: Live Notes Pane -->
               <div class="ws-tab-pane active" id="paneLiveNotes">
-                <!-- Meeting Focus Context Strip (Borderless) -->
+                <!-- Meeting Focus Context Strip -->
                 <div class="notes-focus-strip" id="notesFocusStrip">
                   <span class="notes-focus-label">Meeting Focus</span>
                   <p class="notes-focus-text" id="notesFocusText">Academic support &amp; attendance check-in</p>
                 </div>
 
-                <!-- Dedicated AI Session Summary Card (Explicit & Idempotent Insertion) -->
+                <!-- Dedicated AI Session Summary Card (Single cohesive surface, no nested box) -->
                 <div class="ai-summary-card" id="aiSummaryCard" hidden>
                   <div class="ai-summary-card-header">
                     <div class="ai-summary-badge-group">
-                      <span class="ai-summary-badge"><span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span> AI-Generated Summary</span>
+                      <span class="ai-summary-badge"><span class="menty-eyemark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><rect x="7.2" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/><rect x="13.4" y="8" width="3.4" height="8" rx="1.7" fill="var(--background-primary, #171717)"/></svg></span> AI Summary</span>
                       <span class="ai-summary-time" id="aiSummaryTimestamp"></span>
                     </div>
                     <button type="button" class="ai-summary-dismiss" id="dismissAiSummaryBtn" aria-label="Dismiss summary" title="Dismiss">
@@ -2197,16 +2194,14 @@
                   </div>
                 </div>
 
-                <!-- Clean Borderless Editable Notes Canvas -->
+                <!-- Clean Editable Session Notes Canvas -->
                 <div class="notes-editor-shell">
-                  <div class="notes-inline-input-row">
-                    <label for="liveNotesText" class="notes-inline-prefix">Student mentioned:</label>
-                    <textarea
-                      id="liveNotesText"
-                      class="room-notes-textarea"
-                      placeholder="provide your input here...."
-                    ></textarea>
-                  </div>
+                  <label for="liveNotesText" class="notes-section-label">Session Notes</label>
+                  <textarea
+                    id="liveNotesText"
+                    class="room-notes-textarea"
+                    placeholder="Capture key points, commitments, or follow-ups…"
+                  ></textarea>
                 </div>
               </div>
 
@@ -2216,8 +2211,11 @@
                   <div class="attendance-verification-card">
                     <div class="att-card-header">
                       <div class="att-card-icon"><i data-lucide="shield-check"></i></div>
-                      <div>
-                        <h4>Verified Live Attendance</h4>
+                      <div class="att-card-title-wrap">
+                        <div class="att-card-title-row">
+                          <h4>Live Attendance</h4>
+                          <span class="ws-tab-pill" id="roomAttendanceStatusText">Verified</span>
+                        </div>
                         <p>Locked with institutional timestamp and faculty seal.</p>
                       </div>
                     </div>
