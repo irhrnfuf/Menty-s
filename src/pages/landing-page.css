@@ -608,10 +608,211 @@ html:has(.ml-page) body::-webkit-scrollbar,
 }
 
 /* ============================================================================
+   Intro Curtain — Cosmos #4 Leather + Burnished Ochre Engraved "menty"
+   ============================================================================ */
+.ml-intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 200;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #23160e;
+  cursor: pointer;
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+.ml-page.is-intro-active {
+  background: #23160e;
+}
+
+.ml-intro-leather {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center;
+  filter: contrast(1.04) brightness(0.9);
+  pointer-events: none;
+}
+
+.ml-intro-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 72% 68% at 50% 48%, rgba(28, 17, 10, 0.08) 0%, rgba(12, 7, 4, 0.62) 100%),
+    linear-gradient(to bottom, rgba(16, 10, 6, 0.25), rgba(12, 7, 4, 0.36));
+  pointer-events: none;
+}
+
+.ml-intro-dim {
+  position: absolute;
+  inset: 0;
+  background: #0d0805;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ml-intro-center {
+  position: relative;
+  z-index: 2;
+  width: min(640px, 82vw);
+  padding-inline: 16px;
+}
+
+.ml-intro-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+
+.ml-intro-skip {
+  position: fixed;
+  right: clamp(20px, 3vw, 44px);
+  bottom: clamp(20px, 3vw, 36px);
+  z-index: 4;
+  border: 1px solid rgba(216, 173, 96, 0.28);
+  background: rgba(18, 11, 6, 0.42);
+  color: rgba(237, 230, 216, 0.72);
+  font-family: var(--ml-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ml-intro-skip:hover {
+    color: #f7f5f0;
+    border-color: rgba(216, 173, 96, 0.65);
+    background: rgba(18, 11, 6, 0.68);
+  }
+}
+
+.ml-push-surface {
+  position: relative;
+  z-index: 210;
+  will-change: transform;
+}
+
+.ml-push-surface.is-settled {
+  z-index: auto;
+  will-change: auto;
+}
+
+/* ============================================================================
+   WELCOME Marquee + Interactive Eye-Tracker Bot (Better Off Hero Signature)
+   ============================================================================ */
+.ml-marquee-shell {
+  width: 100%;
+  overflow: hidden;
+  padding-block: clamp(12px, 2vw, 24px) clamp(24px, 3.2vw, 44px);
+  user-select: none;
+}
+
+.ml-marquee-mask {
+  overflow: hidden;
+  width: 100%;
+}
+
+.ml-marquee-rise {
+  width: 100%;
+  will-change: transform;
+}
+
+.ml-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: mlMarqueeScroll 26s linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ml-marquee-shell:hover .ml-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+.ml-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ml-marquee-unit {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 36px);
+  padding-right: clamp(18px, 2.2vw, 36px);
+}
+
+.ml-marquee-word {
+  font-family: var(--ml-font-sans);
+  font-size: clamp(78px, 14vw, 210px);
+  font-weight: 700;
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  color: var(--ml-ink-light);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ml-eye-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(66px, 11.8vw, 176px);
+  height: clamp(66px, 11.8vw, 176px);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 220ms var(--ml-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ml-eye-tile:hover {
+    transform: scale(1.045);
+  }
+}
+
+.ml-eye-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ml-eye-pupils {
+  transform-origin: 50% 49%;
+  transition: transform 90ms ease-out, opacity 90ms ease-out;
+}
+
+.ml-eye-pupils.is-blinking {
+  transform: scaleY(0.12) !important;
+}
+
+@keyframes mlMarqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ============================================================================
    Section 1 — Opening Hero (#F7F5F0)
    ============================================================================ */
 .ml-hero {
-  padding-top: clamp(104px, 11vw, 152px);
+  padding-top: clamp(92px, 9.5vw, 132px);
   padding-bottom: clamp(48px, 6vw, 88px);
 }
 
@@ -1365,23 +1566,57 @@ html:has(.ml-page) body::-webkit-scrollbar,
   transform: translateX(-50%);
   pointer-events: none;
   box-shadow: 0 0 0 1px rgba(23, 23, 23, 0.25);
+  z-index: 3;
 }
 
 .ml-compare-handle {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  background: #fdfcf9;
-  color: #171717;
-  border: 1px solid rgba(28, 25, 23, 0.2);
-  transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+  gap: 5px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(24, 23, 21, 0.88);
+  border: 1px solid rgba(241, 240, 237, 0.28);
+  transform: translate(calc(-1 * var(--ml-split, 50%)), -50%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(8px);
+}
+
+.ml-compare-orb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: transform 180ms var(--ml-ease-ui), opacity 180ms var(--ml-ease-ui), box-shadow 180ms ease;
+}
+
+.ml-compare-orb--sun {
+  background-color: #f4d36c;
+  background-image: url('/images/theme/sun.webp');
+  background-size: 138%;
+  background-position: 48% 46%;
+}
+
+.ml-compare-orb--moon {
+  background-color: #25262b;
+  background-image: url('/images/theme/moon.webp');
+  background-size: 118%;
+}
+
+.ml-compare-orb.is-muted {
+  opacity: 0.48;
+  transform: scale(0.86);
+}
+
+.ml-compare-orb.is-emphasized {
+  opacity: 1;
+  transform: scale(1.04);
+  box-shadow: 0 0 0 1.5px rgba(247, 245, 240, 0.8);
 }
 
 .ml-compare-range {
@@ -1855,8 +2090,10 @@ html:has(.ml-page) body::-webkit-scrollbar,
   }
   .ml-film-frame-outer,
   .ml-layer-inner,
-  .ml-line {
+  .ml-line,
+  .ml-marquee-track {
     transform: none !important;
+    animation: none !important;
   }
   .ml-layer-veil {
     opacity: 0 !important;

@@ -1,22 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
   Menu,
-  MoveHorizontal,
   Play,
   Plus,
   X
 } from 'lucide-react';
 import { MENTY_SERIF_M_PATH } from '../components/common/MentyLogo.jsx';
+import MentyEngravedIntro from '../components/landing/MentyEngravedIntro.jsx';
+import WelcomeMarquee from '../components/landing/WelcomeMarquee.jsx';
 import './landing-page.css';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const PORTAL_DATA = [
   {
@@ -112,7 +114,7 @@ const PORTAL_DATA = [
         id: 'dean-orbs',
         label: 'Analytics Orbs',
         src: '/landing/screens/13-dean-analytics-orbs.png',
-        alt: 'Menty Dean modular performance analytics orbs fanned out on screen',
+        alt: 'Menty Dean modular performance analytics orbs fanned out beside active sidebar node',
         caption: 'Performance Analytics — draggable orb fan'
       },
       {
@@ -161,7 +163,7 @@ const WORKFLOW_ITEMS = [
     description: 'Pull individual trajectory and risk orbs onto the Dean canvas without cluttering the page.',
     role: 'Dean',
     src: '/landing/screens/13-dean-analytics-orbs.png',
-    alt: 'Menty Dean draggable analytics orbs'
+    alt: 'Menty Dean draggable analytics orbs beside active sidebar node'
   },
   {
     id: 'wf-05',
@@ -242,34 +244,29 @@ function MentyMarkSvg({ size = 22 }) {
   );
 }
 
-/* Better Off split-line masked reveal wrapper (descender-safe padding) */
-function MaskedLines({ as = 'h2', lines, className = '', hero = false }) {
-  const Tag = as;
-  const lineClass = hero ? 'ml-line ml-hero-line' : 'ml-line ml-scroll-line';
-  return (
-    <Tag className={`${className} ${hero ? '' : 'ml-line-group'}`.trim()}>
-      {lines.map((line, i) => (
-        <span className="ml-line-mask" key={i}>
-          <span className={lineClass}>{line}</span>
-        </span>
-      ))}
-    </Tag>
-  );
-}
-
 export default function LandingPage() {
   const pageRef = useRef(null);
+  const introRef = useRef(null);
+  const pushSurfaceRef = useRef(null);
+  const headerRef = useRef(null);
+  const heroTitleRef = useRef(null);
   const lenisRef = useRef(null);
   const filmOuterRef = useRef(null);
   const lightboxTriggerRef = useRef(null);
   const menuBtnRef = useRef(null);
+  const hasPushedRef = useRef(false);
 
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const [introDone, setIntroDone] = useState(prefersReduced);
   const [menuOpen, setMenuOpen] = useState(false);
   const [heroTheme, setHeroTheme] = useState('light');
   const [activePortalId, setActivePortalId] = useState('student');
   const [activeSubviewId, setActiveSubviewId] = useState('student-overview');
   const [activeWorkflowIdx, setActiveWorkflowIdx] = useState(0);
-  const [splitPct, setSplitPct] = useState(52);
+  const [splitPct, setSplitPct] = useState(50);
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
@@ -277,6 +274,133 @@ export default function LandingPage() {
   const activePortal = PORTAL_DATA[activePortalIndex] || PORTAL_DATA[0];
   const activeSubview =
     activePortal.subviews.find((s) => s.id === activeSubviewId) || activePortal.subviews[0];
+
+  /* Exact Better Off PUSH transition + Bottom-First Hero Choreography (6e1a87c.js):
+   * 1. Leather intro pushes up & scales to 0.95 behind a dim veil
+   * 2. Archival paper hero surface pushes straight up from yPercent: 100 -> 0
+   * 3. Bottom WELCOME marquee pops up FIRST (yPercent: 100 -> 0, expo.out)
+   * 4. Hero SplitText headline lines rise SECOND (yPercent: 105 -> 0, power3.out)
+   * 5. Hero description + buttons rise THIRD (y: 44 -> 0, expo.out)
+   * 6. Floating header settles in LAST
+   */
+  const runPushReveal = useCallback(() => {
+    if (hasPushedRef.current) return;
+    hasPushedRef.current = true;
+
+    const introEl = introRef.current;
+    const pushEl = pushSurfaceRef.current;
+    const marqueeEl = pageRef.current?.querySelector('.ml-hero-marquee');
+    const fadeEls = pageRef.current?.querySelectorAll('.ml-hero-fade');
+    const headerEl = headerRef.current;
+
+    if (!pushEl) {
+      setIntroDone(true);
+      return;
+    }
+
+    let heroSplit = null;
+    if (heroTitleRef.current) {
+      heroSplit = new SplitText(heroTitleRef.current, {
+        type: 'lines',
+        mask: 'lines',
+        linesClass: 'ml-line'
+      });
+    }
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        // Remove all inline GSAP styles cleanly so nothing snaps back to pre-tween hidden states
+        pushEl.classList.add('is-settled');
+        pushEl.removeAttribute('style');
+        if (headerEl) headerEl.removeAttribute('style');
+        if (marqueeEl) marqueeEl.removeAttribute('style');
+        if (fadeEls?.length) fadeEls.forEach((el) => el.removeAttribute('style'));
+        heroSplit?.lines?.forEach((ln) => ln.removeAttribute('style'));
+        setIntroDone(true);
+        ScrollTrigger.refresh(true);
+      }
+    });
+
+    // Outgoing leather sheet scales down & pushes upward behind a dim veil
+    if (introEl) {
+      const dim = introEl.querySelector('.ml-intro-dim');
+      tl.to(introEl, { scale: 0.95, y: -120, duration: 1.25, ease: 'expo.inOut' }, 0);
+      if (dim) tl.to(dim, { opacity: 0.52, duration: 0.9, ease: 'power1.out' }, 0);
+    }
+
+    // Incoming hero sheet pushes straight up from bottom edge of viewport (100vh, NOT 100% of document height!)
+    tl.fromTo(
+      pushEl,
+      { y: () => window.innerHeight },
+      { y: 0, duration: 1.25, ease: 'expo.inOut' },
+      0
+    );
+
+    // Bottom-first stagger: WELCOME marquee + eye tracker pops up FIRST
+    if (marqueeEl) {
+      tl.fromTo(
+        marqueeEl,
+        { yPercent: 105 },
+        { yPercent: 0, duration: 1.35, ease: 'expo.out' },
+        0.72
+      );
+    }
+
+    // Hero headline SplitText lines follow right after
+    if (heroSplit?.lines?.length) {
+      tl.fromTo(
+        heroSplit.lines,
+        { yPercent: 108 },
+        { yPercent: 0, duration: 1.15, stagger: 0.09, ease: 'power3.out' },
+        0.92
+      );
+    }
+
+    // Supporting copy, buttons & product stage rise next
+    if (fadeEls?.length) {
+      tl.fromTo(
+        fadeEls,
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1.05, stagger: 0.08, ease: 'expo.out' },
+        1.08
+      );
+    }
+
+    // Floating header settles quietly last
+    if (headerEl) {
+      tl.fromTo(
+        headerEl,
+        { y: -24, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out' },
+        1.14
+      );
+    }
+  }, []);
+
+  // Pre-set initial hidden state for PUSH reveal while leather engraving runs
+  useEffect(() => {
+    if (prefersReduced || hasPushedRef.current) return;
+    if (pushSurfaceRef.current) {
+      gsap.set(pushSurfaceRef.current, { y: window.innerHeight });
+    }
+    if (headerRef.current) {
+      gsap.set(headerRef.current, { autoAlpha: 0, y: -24 });
+    }
+    const marqueeEl = pageRef.current?.querySelector('.ml-hero-marquee');
+    if (marqueeEl) gsap.set(marqueeEl, { yPercent: 105 });
+    const fadeEls = pageRef.current?.querySelectorAll('.ml-hero-fade');
+    if (fadeEls?.length) gsap.set(fadeEls, { opacity: 0, y: 40 });
+  }, [prefersReduced]);
+
+  // Esc skips engraving intro immediately
+  useEffect(() => {
+    if (introDone) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') runPushReveal();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [introDone, runPushReveal]);
 
   function handleSelectPortal(portal) {
     setActivePortalId(portal.id);
@@ -314,12 +438,10 @@ export default function LandingPage() {
     setTimeout(() => lightboxTriggerRef.current?.focus(), 0);
   }
 
-  // Lenis inertial smooth scroll (exact SAFDS physics) + Better Off data-layered curtain & masked line reveals
+  // Lenis inertial smooth scroll + SplitText below-the-fold reveals + Better Off data-layered curtains
+  // IMPORTANT: Create ScrollTriggers ONLY after introDone so .ml-push-surface is at y=0 (exact geometry).
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !pageRef.current) return undefined;
+    if (prefersReduced || !pageRef.current || !introDone) return undefined;
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -336,54 +458,37 @@ export default function LandingPage() {
     gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
 
+    const splits = [];
     const ctx = gsap.context(() => {
-      // 1. Hero split-line masked entrance (Better Off 34760de.js: yPercent 100->0, stagger 0.1, duration 1.15, power3.out)
-      gsap.fromTo(
-        '.ml-hero-line',
-        { yPercent: 105 },
-        {
-          yPercent: 0,
-          duration: 1.15,
-          stagger: 0.1,
-          ease: 'power3.out',
-          delay: 0.08,
-          clearProps: 'transform'
-        }
-      );
-
-      gsap.from('.ml-hero-fade', {
-        y: 18,
-        opacity: 0,
-        duration: 0.85,
-        ease: 'power3.out',
-        stagger: 0.09,
-        delay: 0.18,
-        clearProps: 'transform,opacity'
+      // Responsive SplitText line reveals for all below-the-fold headings
+      gsap.utils.toArray('.ml-split-heading').forEach((el) => {
+        const split = new SplitText(el, {
+          type: 'lines',
+          mask: 'lines',
+          autoSplit: true,
+          linesClass: 'ml-line',
+          onSplit: (self) =>
+            gsap.fromTo(
+              self.lines,
+              { yPercent: 108 },
+              {
+                yPercent: 0,
+                duration: 1.15,
+                stagger: 0.09,
+                ease: 'power3.out',
+                clearProps: 'transform',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 86%',
+                  once: true
+                }
+              }
+            )
+        });
+        splits.push(split);
       });
 
-      // 2. Below-the-fold split-line masked heading reveals
-      gsap.utils.toArray('.ml-line-group').forEach((group) => {
-        const lines = group.querySelectorAll('.ml-scroll-line');
-        if (!lines.length) return;
-        gsap.fromTo(
-          lines,
-          { yPercent: 105 },
-          {
-            yPercent: 0,
-            duration: 1.2,
-            stagger: 0.09,
-            ease: 'power3.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: group,
-              start: 'top 84%',
-              once: true
-            }
-          }
-        );
-      });
-
-      // 3. Subtle fade/rise for supporting copy blocks
+      // Subtle fade/rise for supporting blocks
       gsap.utils.toArray('.ml-scroll-reveal').forEach((el) => {
         gsap.from(el, {
           y: 20,
@@ -399,7 +504,7 @@ export default function LandingPage() {
         });
       });
 
-      // 4. Scroll-scrubbed scale expansion on the 80s walkthrough film
+      // Scroll-scrubbed scale expansion on the 80s walkthrough film
       if (filmOuterRef.current) {
         gsap.fromTo(
           filmOuterRef.current,
@@ -417,7 +522,7 @@ export default function LandingPage() {
         );
       }
 
-      // 5. Exact Better Off data-layered curtain counter-travel on desktop
+      // Better Off data-layered curtain counter-travel on desktop
       const mm = gsap.matchMedia();
       mm.add('(min-width: 769px)', () => {
         gsap.utils.toArray('[data-layered="true"]').forEach((section) => {
@@ -433,10 +538,15 @@ export default function LandingPage() {
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               const p = self.progress;
+              if (p <= 0.005) {
+                gsap.set(inner, { y: 0 });
+                if (veil) gsap.set(veil, { opacity: 0 });
+                return;
+              }
               const eased = 1 - Math.cos((p * Math.PI) / 2);
               const counterY = eased * window.innerHeight * 0.42;
               gsap.set(inner, { y: counterY });
-              if (veil) gsap.set(veil, { opacity: eased * 0.22 });
+              if (veil) gsap.set(veil, { opacity: eased * 0.18 });
             },
             onLeaveBack: () => {
               gsap.set(inner, { y: 0 });
@@ -448,17 +558,18 @@ export default function LandingPage() {
     }, pageRef);
 
     return () => {
+      splits.forEach((s) => s.revert());
       ctx.revert();
       gsap.ticker.remove(onTick);
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [prefersReduced, introDone]);
 
   // Lock Lenis + Escape for mobile menu or video lightbox
   useEffect(() => {
     if (!menuOpen && !lightboxOpen) {
-      lenisRef.current?.start();
+      if (introDone) lenisRef.current?.start();
       return undefined;
     }
     lenisRef.current?.stop();
@@ -478,15 +589,24 @@ export default function LandingPage() {
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
-      lenisRef.current?.start();
+      if (introDone) lenisRef.current?.start();
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [menuOpen, lightboxOpen]);
+  }, [menuOpen, lightboxOpen, introDone]);
 
   return (
-    <div className="ml-page" ref={pageRef}>
+    <div className={`ml-page${!introDone ? ' is-intro-active' : ''}`} ref={pageRef}>
+      {/* Leather + Burnished Ochre Handwritten "menty" Engraving Intro */}
+      {!introDone && (
+        <MentyEngravedIntro
+          ref={introRef}
+          onComplete={runPushReveal}
+          onSkip={runPushReveal}
+        />
+      )}
+
       {/* Persistent floating header — auto-inverts over paper, white, stone & charcoal */}
-      <header className="ml-nav">
+      <header className="ml-nav" ref={headerRef}>
         <div className="ml-nav-inner">
           <a
             href="#top"
@@ -566,602 +686,594 @@ export default function LandingPage() {
         </>
       )}
 
-      <main id="top">
-        {/* 1. Opening Hero — Layer 1 */}
-        <section className="ml-band--paper ml-hero ml-layer ml-layer--clip ml-layer-1" data-layered="true">
-          <div className="ml-layer-inner">
-            <div className="ml-container">
-              <div className="ml-grid ml-hero-top">
-                <div className="ml-hero-aside ml-hero-fade">
-                  <p className="ml-hero-lead">
-                    One academic portal uniting daily student focus, faculty mentoring, and dean oversight across attendance, advising notes, and Form 4B approvals.
-                  </p>
-                  <div className="ml-hero-ctas">
-                    <Link to="/login" className="ml-btn ml-btn--dark">
-                      Open workspace
-                      <ArrowRight size={15} strokeWidth={1.6} />
-                    </Link>
-                    <button type="button" className="ml-uline-double" onClick={openLightbox}>
-                      Watch 1:20 film
-                    </button>
-                  </div>
-                </div>
-
-                <div className="ml-hero-title-wrap">
-                  <MaskedLines
-                    as="h1"
-                    className="ml-hero-title"
-                    hero
-                    lines={['Academic advising, kept in', 'one quiet place']}
-                  />
-                </div>
-              </div>
-
-              <div className="ml-stage-wrap ml-hero-fade">
-                <div className="ml-stage-chrome">
-                  <span className="ml-stage-caption">
-                    Live capture · Student Overview ({heroTheme === 'light' ? 'Archival Paper' : 'Warm Charcoal'})
-                  </span>
-                  <div className="ml-surface-switch" role="group" aria-label="Preview theme surface">
-                    <button
-                      type="button"
-                      className={`ml-surface-btn${heroTheme === 'light' ? ' is-active' : ''}`}
-                      aria-pressed={heroTheme === 'light'}
-                      onClick={() => setHeroTheme('light')}
-                    >
-                      Paper
-                    </button>
-                    <button
-                      type="button"
-                      className={`ml-surface-btn${heroTheme === 'dark' ? ' is-active' : ''}`}
-                      aria-pressed={heroTheme === 'dark'}
-                      onClick={() => setHeroTheme('dark')}
-                    >
-                      Charcoal
-                    </button>
-                  </div>
-                </div>
-
-                <div className="ml-stage-frame">
-                  <img
-                    src="/landing/screens/07-student-overview-light.png"
-                    alt="Menty Student Overview in archival stone paper light mode"
-                    className={`ml-stage-img${heroTheme === 'light' ? ' is-visible' : ''}`}
-                    width="1920"
-                    height="1080"
-                  />
-                  <img
-                    src="/landing/screens/02-student-overview-dark.png"
-                    alt="Menty Student Overview in warm charcoal dark mode"
-                    className={`ml-stage-img${heroTheme === 'dark' ? ' is-visible' : ''}`}
-                    width="1920"
-                    height="1080"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="ml-layer-veil" aria-hidden="true" />
-        </section>
-
-        {/* 2. One Ledger, Three Desks — Layer 2 */}
-        <section className="ml-band--white ml-ledger ml-layer ml-layer--clip ml-layer--sheet ml-layer-2" data-layered="true">
-          <div className="ml-layer-inner">
-            <div className="ml-container">
-              <div className="ml-meta-row">
-                <span className="ml-meta-label">
-                  <span className="ml-meta-dot" aria-hidden="true" />
-                  One ledger, three desks
-                </span>
-                <span className="ml-meta-index">(Menty — 01)</span>
-                <span className="ml-meta-right">Shared academic record</span>
-              </div>
-
-              <div className="ml-grid">
-                <MaskedLines
-                  as="h2"
-                  className="ml-ledger-statement"
-                  lines={[
-                    'Every attendance log, advising note, and',
-                    'condonation seal updates across all three',
-                    'views at once.'
-                  ]}
-                />
-
-                <div className="ml-pillars ml-scroll-reveal">
-                  <div className="ml-pillar">
-                    <h3 className="ml-pillar-title">Students see what matters today</h3>
-                    <p className="ml-pillar-body">
-                      Attendance percentages, upcoming tasks, course breakdowns, and a calm focus canvas stay on one home screen instead of scattered portals.
+      {/* Main page surface that PUSHES up over the leather engraving intro */}
+      <div className={`ml-push-surface${introDone ? ' is-settled' : ''}`} ref={pushSurfaceRef}>
+        <main id="top">
+          {/* 1. Opening Hero — Layer 1 */}
+          <section className="ml-band--paper ml-hero ml-layer ml-layer--clip ml-layer-1" data-layered="true">
+            <div className="ml-layer-inner">
+              <div className="ml-container">
+                <div className="ml-grid ml-hero-top">
+                  <div className="ml-hero-aside ml-hero-fade">
+                    <p className="ml-hero-lead">
+                      One academic portal uniting daily student focus, faculty mentoring, and dean oversight across attendance, advising notes, and Form 4B approvals.
                     </p>
-                  </div>
-                  <div className="ml-pillar">
-                    <h3 className="ml-pillar-title">Mentors catch risk before exams</h3>
-                    <p className="ml-pillar-body">
-                      Cohorts rank by shortfall and follow-up status so faculty can reach out, log 1-on-1 meetings, and review policy rules weeks ahead of finals.
-                    </p>
-                  </div>
-                  <div className="ml-pillar">
-                    <h3 className="ml-pillar-title">Deans govern without spreadsheets</h3>
-                    <p className="ml-pillar-body">
-                      Department health, modular analytics orbs, and Form 4B digital seal endorsements live beside a live chronological activity feed.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="ml-layer-veil" aria-hidden="true" />
-        </section>
-
-        {/* 3. Interactive Three-Portal Switcher — Layer 3 */}
-        <section className="ml-band--charcoal ml-portals ml-layer ml-layer--clip ml-layer--sheet ml-layer-3" id="portals" data-layered="true">
-          <div className="ml-layer-inner">
-            <div className="ml-container">
-              <div className="ml-meta-row">
-                <span className="ml-meta-label">
-                  <span className="ml-meta-dot" aria-hidden="true" />
-                  Interactive tour
-                </span>
-                <span className="ml-meta-index">(Menty — 02)</span>
-                <span className="ml-meta-right">Student · Mentor · Dean</span>
-              </div>
-
-              <div
-                className="ml-portal-tablist"
-                role="tablist"
-                aria-label="Choose a Menty portal"
-                onKeyDown={handlePortalKeyDown}
-              >
-                <span
-                  className="ml-portal-tab-indicator"
-                  aria-hidden="true"
-                  style={{ transform: `translateX(${activePortalIndex * 100}%)` }}
-                />
-                {PORTAL_DATA.map((portal) => (
-                  <button
-                    key={portal.id}
-                    id={`ml-tab-${portal.id}`}
-                    type="button"
-                    role="tab"
-                    className="ml-portal-tab"
-                    aria-selected={portal.id === activePortalId}
-                    aria-controls={`ml-panel-${portal.id}`}
-                    tabIndex={portal.id === activePortalId ? 0 : -1}
-                    onClick={() => handleSelectPortal(portal)}
-                  >
-                    {portal.label}
-                  </button>
-                ))}
-              </div>
-
-              <div
-                className="ml-grid ml-portal-content"
-                id={`ml-panel-${activePortal.id}`}
-                role="tabpanel"
-                aria-labelledby={`ml-tab-${activePortal.id}`}
-              >
-                <div className="ml-portal-copy" key={activePortal.id}>
-                  <h2 className="ml-portal-heading">{activePortal.heading}</h2>
-                  <p className="ml-portal-desc">{activePortal.description}</p>
-                  <ul className="ml-portal-points">
-                    {activePortal.points.map((pt) => (
-                      <li key={pt.idx} className="ml-portal-point">
-                        <span>{pt.text}</span>
-                        <span className="ml-portal-point-idx">{pt.idx}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="ml-portal-stage">
-                  <div className="ml-portal-frame">
-                    <img
-                      key={activeSubview.src}
-                      src={activeSubview.src}
-                      alt={activeSubview.alt}
-                      className="ml-portal-img"
-                      width="1920"
-                      height="1080"
-                    />
-                  </div>
-                  <div className="ml-subview-bar">
-                    <div className="ml-subview-tabs" role="group" aria-label="Portal views">
-                      {activePortal.subviews.map((sv) => (
-                        <button
-                          key={sv.id}
-                          type="button"
-                          className={`ml-subview-btn${sv.id === activeSubview.id ? ' is-active' : ''}`}
-                          aria-pressed={sv.id === activeSubview.id}
-                          onClick={() => setActiveSubviewId(sv.id)}
-                        >
-                          {sv.label}
-                        </button>
-                      ))}
+                    <div className="ml-hero-ctas">
+                      <Link to="/login" className="ml-btn ml-btn--dark">
+                        Open workspace
+                        <ArrowRight size={15} strokeWidth={1.6} />
+                      </Link>
+                      <button type="button" className="ml-uline-double" onClick={openLightbox}>
+                        Watch 1:20 film
+                      </button>
                     </div>
-                    <span className="ml-subview-caption">{activeSubview.caption}</span>
+                  </div>
+
+                  <div className="ml-hero-title-wrap">
+                    <h1 ref={heroTitleRef} className="ml-hero-title">
+                      Academic advising, kept in one quiet place
+                    </h1>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
-          <div className="ml-layer-veil" aria-hidden="true" />
-        </section>
 
-        {/* 4. Scroll-Expanding 80-Second Film — Layer 4 */}
-        <section className="ml-band--cinema ml-film ml-layer ml-layer--clip ml-layer--sheet ml-layer-4" id="film" data-layered="true">
-          <div className="ml-layer-inner">
-            <div className="ml-container">
-              <div className="ml-meta-row">
-                <span className="ml-meta-label">
-                  <span className="ml-meta-dot" aria-hidden="true" />
-                  Product film
-                </span>
-                <span className="ml-meta-index">(Menty — 03)</span>
-                <span className="ml-meta-right">1:20 · 1920×1080</span>
-              </div>
+              {/* Better Off bottom-first WELCOME marquee + interactive Eye-Tracker Bot */}
+              <WelcomeMarquee />
 
-              <div className="ml-grid ml-film-head">
-                <MaskedLines
-                  as="h2"
-                  className="ml-film-title"
-                  lines={['Eighty seconds through the', 'working interface']}
-                />
-                <p className="ml-film-sub ml-scroll-reveal">
-                  Recorded directly from live screens across the Student, Mentor, and Dean desks—no rendered mockups.
-                </p>
-              </div>
-
-              <div className="ml-film-frame-outer" ref={filmOuterRef}>
-                <div className="ml-film-frame">
-                  <video
-                    className="ml-film-video"
-                    src="/landing/menty-film.mp4"
-                    poster="/landing/screens/02-student-overview-dark.png"
-                    muted
-                    loop
-                    autoPlay
-                    playsInline
-                    preload="metadata"
-                    aria-label="Menty 80-second walkthrough film preview"
-                  />
-                  <button
-                    type="button"
-                    className="ml-film-play-overlay"
-                    aria-label="Watch the 80-second film with sound in fullscreen"
-                    onClick={openLightbox}
-                  >
-                    <span className="ml-film-play-pill">
-                      <Play size={14} strokeWidth={2} fill="currentColor" />
-                      Watch with sound
+              <div className="ml-container">
+                <div className="ml-stage-wrap ml-hero-fade">
+                  <div className="ml-stage-chrome">
+                    <span className="ml-stage-caption">
+                      Live capture · Student Overview ({heroTheme === 'light' ? 'Archival Paper' : 'Warm Charcoal'})
                     </span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="ml-film-bar">
-                <span className="ml-film-meta">
-                  Walkthrough film · 1:20 · Live interface capture · Tactile audio mix
-                </span>
-                <button type="button" className="ml-uline-double" onClick={openLightbox}>
-                  Open full screen
-                </button>
-              </div>
-            </div>
-          </div>
-          <div className="ml-layer-veil" aria-hidden="true" />
-        </section>
-
-        {/* 5. Five Core Workflows Hover-Takeover Index — Layer 5 (preserves position: sticky) */}
-        <section className="ml-band--paper ml-workflows ml-layer ml-layer--sticky ml-layer--sheet ml-layer-5" id="workflows">
-          <div className="ml-container">
-            <div className="ml-meta-row">
-              <span className="ml-meta-label">
-                <span className="ml-meta-dot" aria-hidden="true" />
-                Core workflows
-              </span>
-              <span className="ml-meta-index">(Menty — 04)</span>
-              <span className="ml-meta-right">01 — 05</span>
-            </div>
-
-            <div className="ml-grid">
-              <MaskedLines
-                as="h2"
-                className="ml-workflows-head"
-                lines={['Built around the five tasks staff', 'and students repeat every week']}
-              />
-            </div>
-
-            <div className="ml-grid ml-wf-layout">
-              <div className="ml-wf-list" role="list">
-                {WORKFLOW_ITEMS.map((item, idx) => {
-                  const isActive = idx === activeWorkflowIdx;
-                  return (
-                    <div key={item.id} role="listitem">
+                    <div className="ml-surface-switch" role="group" aria-label="Preview theme surface">
                       <button
                         type="button"
-                        className={`ml-wf-row${isActive ? ' is-active' : ''}`}
-                        aria-pressed={isActive}
-                        onMouseEnter={() => setActiveWorkflowIdx(idx)}
-                        onFocus={() => setActiveWorkflowIdx(idx)}
-                        onClick={() => setActiveWorkflowIdx(idx)}
+                        className={`ml-surface-btn${heroTheme === 'light' ? ' is-active' : ''}`}
+                        aria-pressed={heroTheme === 'light'}
+                        onClick={() => setHeroTheme('light')}
                       >
-                        <span className="ml-wf-num">{item.num}</span>
-                        <span className="ml-wf-copy">
-                          <span className="ml-wf-title">{item.title}</span>
-                          <span className="ml-wf-desc">{item.description}</span>
-                        </span>
-                        <span className="ml-wf-role">{item.role}</span>
+                        Paper
                       </button>
-                      {isActive && (
-                        <div className="ml-wf-mobile-preview">
-                          <img src={item.src} alt={item.alt} width="1920" height="1080" />
-                        </div>
-                      )}
+                      <button
+                        type="button"
+                        className={`ml-surface-btn${heroTheme === 'dark' ? ' is-active' : ''}`}
+                        aria-pressed={heroTheme === 'dark'}
+                        onClick={() => setHeroTheme('dark')}
+                      >
+                        Charcoal
+                      </button>
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
 
-              <div className="ml-wf-stage-col">
-                <div className="ml-wf-stage">
-                  {WORKFLOW_ITEMS.map((item, idx) => (
+                  <div className="ml-stage-frame">
                     <img
-                      key={item.id}
-                      src={item.src}
-                      alt={item.alt}
-                      className={`ml-wf-stage-img${idx === activeWorkflowIdx ? ' is-visible' : ''}`}
+                      src="/landing/screens/07-student-overview-light.png"
+                      alt="Menty Student Overview in archival stone paper light mode"
+                      className={`ml-stage-img${heroTheme === 'light' ? ' is-visible' : ''}`}
                       width="1920"
                       height="1080"
                     />
+                    <img
+                      src="/landing/screens/02-student-overview-dark.png"
+                      alt="Menty Student Overview in warm charcoal dark mode"
+                      className={`ml-stage-img${heroTheme === 'dark' ? ' is-visible' : ''}`}
+                      width="1920"
+                      height="1080"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="ml-layer-veil" aria-hidden="true" />
+          </section>
+
+          {/* 2. One Ledger, Three Desks — Layer 2 */}
+          <section className="ml-band--white ml-ledger ml-layer ml-layer--clip ml-layer--sheet ml-layer-2" data-layered="true">
+            <div className="ml-layer-inner">
+              <div className="ml-container">
+                <div className="ml-meta-row">
+                  <span className="ml-meta-label">
+                    <span className="ml-meta-dot" aria-hidden="true" />
+                    One ledger, three desks
+                  </span>
+                  <span className="ml-meta-index">(Menty — 01)</span>
+                  <span className="ml-meta-right">Shared academic record</span>
+                </div>
+
+                <div className="ml-grid">
+                  <h2 className="ml-ledger-statement ml-split-heading">
+                    Every attendance log, advising note, and condonation seal updates across all three views at once.
+                  </h2>
+
+                  <div className="ml-pillars ml-scroll-reveal">
+                    <div className="ml-pillar">
+                      <h3 className="ml-pillar-title">Students see what matters today</h3>
+                      <p className="ml-pillar-body">
+                        Attendance percentages, upcoming tasks, course breakdowns, and a calm focus canvas stay on one home screen instead of scattered portals.
+                      </p>
+                    </div>
+                    <div className="ml-pillar">
+                      <h3 className="ml-pillar-title">Mentors catch risk before exams</h3>
+                      <p className="ml-pillar-body">
+                        Cohorts rank by shortfall and follow-up status so faculty can reach out, log 1-on-1 meetings, and review policy rules weeks ahead of finals.
+                      </p>
+                    </div>
+                    <div className="ml-pillar">
+                      <h3 className="ml-pillar-title">Deans govern without spreadsheets</h3>
+                      <p className="ml-pillar-body">
+                        Department health, modular analytics orbs, and Form 4B digital seal endorsements live beside a live chronological activity feed.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="ml-layer-veil" aria-hidden="true" />
+          </section>
+
+          {/* 3. Interactive Three-Portal Switcher — Layer 3 */}
+          <section className="ml-band--charcoal ml-portals ml-layer ml-layer--clip ml-layer--sheet ml-layer-3" id="portals" data-layered="true">
+            <div className="ml-layer-inner">
+              <div className="ml-container">
+                <div className="ml-meta-row">
+                  <span className="ml-meta-label">
+                    <span className="ml-meta-dot" aria-hidden="true" />
+                    Interactive tour
+                  </span>
+                  <span className="ml-meta-index">(Menty — 02)</span>
+                  <span className="ml-meta-right">Student · Mentor · Dean</span>
+                </div>
+
+                <div
+                  className="ml-portal-tablist"
+                  role="tablist"
+                  aria-label="Choose a Menty portal"
+                  onKeyDown={handlePortalKeyDown}
+                >
+                  <span
+                    className="ml-portal-tab-indicator"
+                    aria-hidden="true"
+                    style={{ transform: `translateX(${activePortalIndex * 100}%)` }}
+                  />
+                  {PORTAL_DATA.map((portal) => (
+                    <button
+                      key={portal.id}
+                      id={`ml-tab-${portal.id}`}
+                      type="button"
+                      role="tab"
+                      className="ml-portal-tab"
+                      aria-selected={portal.id === activePortalId}
+                      aria-controls={`ml-panel-${portal.id}`}
+                      tabIndex={portal.id === activePortalId ? 0 : -1}
+                      onClick={() => handleSelectPortal(portal)}
+                    >
+                      {portal.label}
+                    </button>
                   ))}
                 </div>
-                <div className="ml-wf-stage-caption">
-                  <span>
-                    {WORKFLOW_ITEMS[activeWorkflowIdx].num} — {WORKFLOW_ITEMS[activeWorkflowIdx].title}
+
+                <div
+                  className="ml-grid ml-portal-content"
+                  id={`ml-panel-${activePortal.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`ml-tab-${activePortal.id}`}
+                >
+                  <div className="ml-portal-copy" key={activePortal.id}>
+                    <h2 className="ml-portal-heading">{activePortal.heading}</h2>
+                    <p className="ml-portal-desc">{activePortal.description}</p>
+                    <ul className="ml-portal-points">
+                      {activePortal.points.map((pt) => (
+                        <li key={pt.idx} className="ml-portal-point">
+                          <span>{pt.text}</span>
+                          <span className="ml-portal-point-idx">{pt.idx}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="ml-portal-stage">
+                    <div className="ml-portal-frame">
+                      <img
+                        key={activeSubview.src}
+                        src={activeSubview.src}
+                        alt={activeSubview.alt}
+                        className="ml-portal-img"
+                        width="1920"
+                        height="1080"
+                      />
+                    </div>
+                    <div className="ml-subview-bar">
+                      <div className="ml-subview-tabs" role="group" aria-label="Portal views">
+                        {activePortal.subviews.map((sv) => (
+                          <button
+                            key={sv.id}
+                            type="button"
+                            className={`ml-subview-btn${sv.id === activeSubview.id ? ' is-active' : ''}`}
+                            aria-pressed={sv.id === activeSubview.id}
+                            onClick={() => setActiveSubviewId(sv.id)}
+                          >
+                            {sv.label}
+                          </button>
+                        ))}
+                      </div>
+                      <span className="ml-subview-caption">{activeSubview.caption}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="ml-layer-veil" aria-hidden="true" />
+          </section>
+
+          {/* 4. Scroll-Expanding 80-Second Film — Layer 4 */}
+          <section className="ml-band--cinema ml-film ml-layer ml-layer--clip ml-layer--sheet ml-layer-4" id="film" data-layered="true">
+            <div className="ml-layer-inner">
+              <div className="ml-container">
+                <div className="ml-meta-row">
+                  <span className="ml-meta-label">
+                    <span className="ml-meta-dot" aria-hidden="true" />
+                    Product film
                   </span>
-                  <span>{WORKFLOW_ITEMS[activeWorkflowIdx].role}</span>
+                  <span className="ml-meta-index">(Menty — 03)</span>
+                  <span className="ml-meta-right">1:20 · 1920×1080</span>
                 </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
-        {/* 6. Architecture & Pilot Readiness Ledger — Layer 6 (preserves position: sticky) */}
-        <section className="ml-band--white ml-arch ml-layer ml-layer--sticky ml-layer--sheet ml-layer-6">
-          <div className="ml-container">
-            <div className="ml-meta-row">
-              <span className="ml-meta-label">
-                <span className="ml-meta-dot" aria-hidden="true" />
-                System ledger
-              </span>
-              <span className="ml-meta-index">(Menty — 05)</span>
-              <span className="ml-meta-right">Pilot & campus readiness</span>
-            </div>
-
-            <div className="ml-grid">
-              <div className="ml-arch-aside">
-                <MaskedLines
-                  as="h2"
-                  className="ml-arch-title"
-                  lines={['Built for a department', 'pilot, structured for an', 'entire campus']}
-                />
-                <p className="ml-arch-note ml-scroll-reveal">
-                  Every interface sits on top of role-checked API routes, indexed university bylaws, and keyboard-accessible controls.
-                </p>
-              </div>
-
-              <div className="ml-arch-grid ml-scroll-reveal">
-                {ARCHITECTURE_ITEMS.map((cell) => (
-                  <article key={cell.idx} className="ml-arch-cell">
-                    <span className="ml-arch-idx">({cell.idx})</span>
-                    <h3 className="ml-arch-heading">{cell.title}</h3>
-                    <p className="ml-arch-body">{cell.body}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 7. Daylight / Charcoal Split Comparison — Layer 7 */}
-        <section className="ml-band--stone ml-compare ml-layer ml-layer--clip ml-layer--sheet ml-layer-7" data-layered="true">
-          <div className="ml-layer-inner">
-            <div className="ml-container">
-              <div className="ml-meta-row">
-                <span className="ml-meta-label">
-                  <span className="ml-meta-dot" aria-hidden="true" />
-                  Surface parity
-                </span>
-                <span className="ml-meta-index">(Menty — 06)</span>
-                <span className="ml-meta-right">Paper & Charcoal</span>
-              </div>
-
-              <div className="ml-grid ml-compare-head">
-                <MaskedLines
-                  as="h2"
-                  className="ml-compare-title"
-                  lines={['Drag across daylight paper', 'and evening charcoal']}
-                />
-                <p className="ml-compare-desc ml-scroll-reveal">
-                  Both themes come from the same archival palette—warm stone for bright lecture halls, low-glare charcoal for late study hours.
-                </p>
-              </div>
-
-              <div
-                className="ml-compare-stage"
-                style={{ '--ml-split': `${splitPct}%` }}
-              >
-                <img
-                  src="/landing/screens/02-student-overview-dark.png"
-                  alt="Menty Student Overview in warm charcoal dark mode"
-                  className="ml-compare-img"
-                  width="1920"
-                  height="1080"
-                  loading="lazy"
-                />
-                <div className="ml-compare-overlay">
-                  <img
-                    src="/landing/screens/07-student-overview-light.png"
-                    alt="Menty Student Overview in archival stone paper light mode"
-                    className="ml-compare-img"
-                    width="1920"
-                    height="1080"
-                    loading="lazy"
-                  />
-                </div>
-                <input
-                  type="range"
-                  min="5"
-                  max="95"
-                  value={splitPct}
-                  onChange={(e) => setSplitPct(Number(e.target.value))}
-                  className="ml-compare-range"
-                  aria-label="Compare archival paper and warm charcoal themes"
-                />
-                <div className="ml-compare-divider" aria-hidden="true">
-                  <span className="ml-compare-handle">
-                    <MoveHorizontal size={16} strokeWidth={1.6} />
-                  </span>
-                </div>
-              </div>
-
-              <div className="ml-compare-labels">
-                <span>Archival paper (#F7F5F0)</span>
-                <span className="ml-mono">{splitPct}%</span>
-                <span>Warm charcoal (#171717)</span>
-              </div>
-            </div>
-          </div>
-          <div className="ml-layer-veil" aria-hidden="true" />
-        </section>
-
-        {/* 8. Practical FAQ Accordion — Layer 8 */}
-        <section className="ml-band--white ml-faq ml-layer ml-layer--clip ml-layer--sheet ml-layer-8" id="faq" data-layered="true">
-          <div className="ml-layer-inner">
-            <div className="ml-container">
-              <div className="ml-meta-row">
-                <span className="ml-meta-label">
-                  <span className="ml-meta-dot" aria-hidden="true" />
-                  Frequently asked
-                </span>
-                <span className="ml-meta-index">(Menty — 07)</span>
-                <span className="ml-meta-right">6 answers</span>
-              </div>
-
-              <div className="ml-grid">
-                <div className="ml-faq-aside">
-                  <MaskedLines as="h2" className="ml-faq-title" lines={['Questions']} />
-                  <p className="ml-faq-note">
-                    Practical details on how Menty handles roles, bylaws, Form 4B workflows, and department pilots.
+                <div className="ml-grid ml-film-head">
+                  <h2 className="ml-film-title ml-split-heading">
+                    Eighty seconds through the working interface
+                  </h2>
+                  <p className="ml-film-sub ml-scroll-reveal">
+                    Recorded directly from live screens across the Student, Mentor, and Dean desks—no rendered mockups.
                   </p>
                 </div>
 
-                <div className="ml-faq-list">
-                  {FAQ_ITEMS.map((item, idx) => {
-                    const isOpen = openFaqIdx === idx;
-                    const panelId = `ml-faq-panel-${idx}`;
+                <div className="ml-film-frame-outer" ref={filmOuterRef}>
+                  <div className="ml-film-frame">
+                    <video
+                      className="ml-film-video"
+                      src="/landing/menty-film.mp4"
+                      poster="/landing/screens/02-student-overview-dark.png"
+                      muted
+                      loop
+                      autoPlay
+                      playsInline
+                      preload="metadata"
+                      aria-label="Menty 80-second walkthrough film preview"
+                    />
+                    <button
+                      type="button"
+                      className="ml-film-play-overlay"
+                      aria-label="Watch the 80-second film with sound in fullscreen"
+                      onClick={openLightbox}
+                    >
+                      <span className="ml-film-play-pill">
+                        <Play size={14} strokeWidth={2} fill="currentColor" />
+                        Watch with sound
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="ml-film-bar">
+                  <span className="ml-film-meta">
+                    Walkthrough film · 1:20 · Live interface capture · Tactile audio mix
+                  </span>
+                  <button type="button" className="ml-uline-double" onClick={openLightbox}>
+                    Open full screen
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="ml-layer-veil" aria-hidden="true" />
+          </section>
+
+          {/* 5. Five Core Workflows Hover-Takeover Index — Layer 5 (preserves position: sticky) */}
+          <section className="ml-band--paper ml-workflows ml-layer ml-layer--sticky ml-layer--sheet ml-layer-5" id="workflows">
+            <div className="ml-container">
+              <div className="ml-meta-row">
+                <span className="ml-meta-label">
+                  <span className="ml-meta-dot" aria-hidden="true" />
+                  Core workflows
+                </span>
+                <span className="ml-meta-index">(Menty — 04)</span>
+                <span className="ml-meta-right">01 — 05</span>
+              </div>
+
+              <div className="ml-grid">
+                <h2 className="ml-workflows-head ml-split-heading">
+                  Built around the five tasks staff and students repeat every week
+                </h2>
+              </div>
+
+              <div className="ml-grid ml-wf-layout">
+                <div className="ml-wf-list" role="list">
+                  {WORKFLOW_ITEMS.map((item, idx) => {
+                    const isActive = idx === activeWorkflowIdx;
                     return (
-                      <div key={item.q} className="ml-faq-item">
+                      <div key={item.id} role="listitem">
                         <button
                           type="button"
-                          className="ml-faq-trigger"
-                          aria-expanded={isOpen}
-                          aria-controls={panelId}
-                          onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                          className={`ml-wf-row${isActive ? ' is-active' : ''}`}
+                          aria-pressed={isActive}
+                          onMouseEnter={() => setActiveWorkflowIdx(idx)}
+                          onFocus={() => setActiveWorkflowIdx(idx)}
+                          onClick={() => setActiveWorkflowIdx(idx)}
                         >
-                          <span>{item.q}</span>
-                          <Plus size={18} strokeWidth={1.6} className="ml-faq-icon" aria-hidden="true" />
+                          <span className="ml-wf-num">{item.num}</span>
+                          <span className="ml-wf-copy">
+                            <span className="ml-wf-title">{item.title}</span>
+                            <span className="ml-wf-desc">{item.description}</span>
+                          </span>
+                          <span className="ml-wf-role">{item.role}</span>
                         </button>
-                        <div id={panelId} className={`ml-faq-panel${isOpen ? ' is-open' : ''}`}>
-                          <div className="ml-faq-panel-inner">
-                            <p className="ml-faq-answer">{item.a}</p>
+                        {isActive && (
+                          <div className="ml-wf-mobile-preview">
+                            <img src={item.src} alt={item.alt} width="1920" height="1080" />
                           </div>
-                        </div>
+                        )}
                       </div>
                     );
                   })}
                 </div>
+
+                <div className="ml-wf-stage-col">
+                  <div className="ml-wf-stage">
+                    {WORKFLOW_ITEMS.map((item, idx) => (
+                      <img
+                        key={item.id}
+                        src={item.src}
+                        alt={item.alt}
+                        className={`ml-wf-stage-img${idx === activeWorkflowIdx ? ' is-visible' : ''}`}
+                        width="1920"
+                        height="1080"
+                      />
+                    ))}
+                  </div>
+                  <div className="ml-wf-stage-caption">
+                    <span>
+                      {WORKFLOW_ITEMS[activeWorkflowIdx].num} — {WORKFLOW_ITEMS[activeWorkflowIdx].title}
+                    </span>
+                    <span>{WORKFLOW_ITEMS[activeWorkflowIdx].role}</span>
+                  </div>
+                </div>
               </div>
             </div>
+          </section>
+
+          {/* 6. Architecture & Pilot Readiness Ledger — Layer 6 (preserves position: sticky) */}
+          <section className="ml-band--white ml-arch ml-layer ml-layer--sticky ml-layer--sheet ml-layer-6">
+            <div className="ml-container">
+              <div className="ml-meta-row">
+                <span className="ml-meta-label">
+                  <span className="ml-meta-dot" aria-hidden="true" />
+                  System ledger
+                </span>
+                <span className="ml-meta-index">(Menty — 05)</span>
+                <span className="ml-meta-right">Pilot & campus readiness</span>
+              </div>
+
+              <div className="ml-grid">
+                <div className="ml-arch-aside">
+                  <h2 className="ml-arch-title ml-split-heading">
+                    Built for a department pilot, structured for an entire campus
+                  </h2>
+                  <p className="ml-arch-note ml-scroll-reveal">
+                    Every interface sits on top of role-checked API routes, indexed university bylaws, and keyboard-accessible controls.
+                  </p>
+                </div>
+
+                <div className="ml-arch-grid ml-scroll-reveal">
+                  {ARCHITECTURE_ITEMS.map((cell) => (
+                    <article key={cell.idx} className="ml-arch-cell">
+                      <span className="ml-arch-idx">({cell.idx})</span>
+                      <h3 className="ml-arch-heading">{cell.title}</h3>
+                      <p className="ml-arch-body">{cell.body}</p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 7. Daylight / Charcoal Split Comparison — Full 0%–100% with Sun & Moon Avatars */}
+          <section className="ml-band--stone ml-compare ml-layer ml-layer--clip ml-layer--sheet ml-layer-7" data-layered="true">
+            <div className="ml-layer-inner">
+              <div className="ml-container">
+                <div className="ml-meta-row">
+                  <span className="ml-meta-label">
+                    <span className="ml-meta-dot" aria-hidden="true" />
+                    Surface parity
+                  </span>
+                  <span className="ml-meta-index">(Menty — 06)</span>
+                  <span className="ml-meta-right">Paper & Charcoal</span>
+                </div>
+
+                <div className="ml-grid ml-compare-head">
+                  <h2 className="ml-compare-title ml-split-heading">
+                    Drag across daylight paper and evening charcoal
+                  </h2>
+                  <p className="ml-compare-desc ml-scroll-reveal">
+                    Both themes come from the same archival palette—warm stone for bright lecture halls, low-glare charcoal for late study hours.
+                  </p>
+                </div>
+
+                <div
+                  className="ml-compare-stage"
+                  style={{ '--ml-split': `${splitPct}%` }}
+                >
+                  <img
+                    src="/landing/screens/02-student-overview-dark.png"
+                    alt="Menty Student Overview in warm charcoal dark mode"
+                    className="ml-compare-img"
+                    width="1920"
+                    height="1080"
+                  />
+                  <div className="ml-compare-overlay">
+                    <img
+                      src="/landing/screens/07-student-overview-light.png"
+                      alt="Menty Student Overview in archival stone paper light mode"
+                      className="ml-compare-img"
+                      width="1920"
+                      height="1080"
+                    />
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={splitPct}
+                    onChange={(e) => setSplitPct(Number(e.target.value))}
+                    className="ml-compare-range"
+                    aria-label="Compare archival paper and warm charcoal themes"
+                  />
+                  <div className="ml-compare-divider" aria-hidden="true">
+                    <span className="ml-compare-handle">
+                      <span
+                        className={`ml-compare-orb ml-compare-orb--sun${splitPct >= 50 ? ' is-emphasized' : ' is-muted'}`}
+                      />
+                      <span
+                        className={`ml-compare-orb ml-compare-orb--moon${splitPct <= 50 ? ' is-emphasized' : ' is-muted'}`}
+                      />
+                    </span>
+                  </div>
+                </div>
+
+                <div className="ml-compare-labels">
+                  <span>Archival paper (#F7F5F0)</span>
+                  <span className="ml-mono">{splitPct}%</span>
+                  <span>Warm charcoal (#171717)</span>
+                </div>
+              </div>
+            </div>
+            <div className="ml-layer-veil" aria-hidden="true" />
+          </section>
+
+          {/* 8. Practical FAQ Accordion — Layer 8 */}
+          <section className="ml-band--white ml-faq ml-layer ml-layer--clip ml-layer--sheet ml-layer-8" id="faq" data-layered="true">
+            <div className="ml-layer-inner">
+              <div className="ml-container">
+                <div className="ml-meta-row">
+                  <span className="ml-meta-label">
+                    <span className="ml-meta-dot" aria-hidden="true" />
+                    Frequently asked
+                  </span>
+                  <span className="ml-meta-index">(Menty — 07)</span>
+                  <span className="ml-meta-right">6 answers</span>
+                </div>
+
+                <div className="ml-grid">
+                  <div className="ml-faq-aside">
+                    <h2 className="ml-faq-title ml-split-heading">Questions</h2>
+                    <p className="ml-faq-note">
+                      Practical details on how Menty handles roles, bylaws, Form 4B workflows, and department pilots.
+                    </p>
+                  </div>
+
+                  <div className="ml-faq-list">
+                    {FAQ_ITEMS.map((item, idx) => {
+                      const isOpen = openFaqIdx === idx;
+                      const panelId = `ml-faq-panel-${idx}`;
+                      return (
+                        <div key={item.q} className="ml-faq-item">
+                          <button
+                            type="button"
+                            className="ml-faq-trigger"
+                            aria-expanded={isOpen}
+                            aria-controls={panelId}
+                            onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                          >
+                            <span>{item.q}</span>
+                            <Plus size={18} strokeWidth={1.6} className="ml-faq-icon" aria-hidden="true" />
+                          </button>
+                          <div id={panelId} className={`ml-faq-panel${isOpen ? ' is-open' : ''}`}>
+                            <div className="ml-faq-panel-inner">
+                              <p className="ml-faq-answer">{item.a}</p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="ml-layer-veil" aria-hidden="true" />
+          </section>
+        </main>
+
+        {/* Monumental Dark Footer — Layer 9 */}
+        <footer className="ml-band--charcoal ml-footer ml-layer ml-layer--sheet ml-layer-9">
+          <div className="ml-container">
+            <div className="ml-grid ml-footer-cta-row">
+              <div className="ml-footer-cta-copy">
+                <h2 className="ml-footer-cta-title ml-split-heading">
+                  Walk through all three desks
+                </h2>
+              </div>
+              <div className="ml-footer-cta-actions">
+                <Link to="/login" className="ml-uline-double">
+                  Open live workspace
+                  <ArrowUpRight size={16} strokeWidth={1.6} />
+                </Link>
+                <Link to="/signup" className="ml-btn ml-btn--ghost-dark">
+                  Create account
+                </Link>
+              </div>
+            </div>
+
+            <div className="ml-grid ml-footer-cols">
+              <div className="ml-footer-col-1">
+                <h3 className="ml-footer-heading">Portals</h3>
+                <ul className="ml-footer-list">
+                  <li><Link to="/login" className="ml-footer-link">Student workspace</Link></li>
+                  <li><Link to="/login" className="ml-footer-link">Mentor workspace</Link></li>
+                  <li><Link to="/login" className="ml-footer-link">Dean workspace</Link></li>
+                </ul>
+              </div>
+
+              <div className="ml-footer-col-2">
+                <h3 className="ml-footer-heading">On this page</h3>
+                <ul className="ml-footer-list">
+                  <li><a href="#portals" className="ml-footer-link" onClick={(e) => handleAnchorClick(e, '#portals')}>Three Desks</a></li>
+                  <li><a href="#film" className="ml-footer-link" onClick={(e) => handleAnchorClick(e, '#film')}>Product Film</a></li>
+                  <li><a href="#workflows" className="ml-footer-link" onClick={(e) => handleAnchorClick(e, '#workflows')}>Core Workflows</a></li>
+                  <li><a href="#faq" className="ml-footer-link" onClick={(e) => handleAnchorClick(e, '#faq')}>FAQ</a></li>
+                </ul>
+              </div>
+
+              <div className="ml-footer-col-3">
+                <h3 className="ml-footer-heading">System</h3>
+                <ul className="ml-footer-list">
+                  <li className="ml-footer-link" style={{ cursor: 'default' }}>Menty Co-Pilot</li>
+                  <li className="ml-footer-link" style={{ cursor: 'default' }}>Regulation Vault</li>
+                  <li className="ml-footer-link" style={{ cursor: 'default' }}>Form 4B Digital Seals</li>
+                </ul>
+              </div>
+
+              <div className="ml-footer-col-top">
+                <button
+                  type="button"
+                  className="ml-back-top"
+                  onClick={(e) => handleAnchorClick(e, '#top')}
+                >
+                  Back to top
+                  <ArrowUp size={13} strokeWidth={1.6} />
+                </button>
+              </div>
+            </div>
+
+            <div className="ml-footer-wordmark-wrap" aria-hidden="true">
+              <span className="ml-footer-wordmark">Menty</span>
+            </div>
+
+            <div className="ml-footer-bottom">
+              <span>Menty Academic Portal · Student · Mentor · Dean</span>
+              <span>IST (India Standard Time)</span>
+            </div>
           </div>
-          <div className="ml-layer-veil" aria-hidden="true" />
-        </section>
-      </main>
-
-      {/* Monumental Dark Footer — Layer 9 */}
-      <footer className="ml-band--charcoal ml-footer ml-layer ml-layer--sheet ml-layer-9">
-        <div className="ml-container">
-          <div className="ml-grid ml-footer-cta-row">
-            <div className="ml-footer-cta-copy">
-              <MaskedLines
-                as="h2"
-                className="ml-footer-cta-title"
-                lines={['Walk through all three desks']}
-              />
-            </div>
-            <div className="ml-footer-cta-actions">
-              <Link to="/login" className="ml-uline-double">
-                Open live workspace
-                <ArrowUpRight size={16} strokeWidth={1.6} />
-              </Link>
-              <Link to="/signup" className="ml-btn ml-btn--ghost-dark">
-                Create account
-              </Link>
-            </div>
-          </div>
-
-          <div className="ml-grid ml-footer-cols">
-            <div className="ml-footer-col-1">
-              <h3 className="ml-footer-heading">Portals</h3>
-              <ul className="ml-footer-list">
-                <li><Link to="/login" className="ml-footer-link">Student workspace</Link></li>
-                <li><Link to="/login" className="ml-footer-link">Mentor workspace</Link></li>
-                <li><Link to="/login" className="ml-footer-link">Dean workspace</Link></li>
-              </ul>
-            </div>
-
-            <div className="ml-footer-col-2">
-              <h3 className="ml-footer-heading">On this page</h3>
-              <ul className="ml-footer-list">
-                <li><a href="#portals" className="ml-footer-link" onClick={(e) => handleAnchorClick(e, '#portals')}>Three Desks</a></li>
-                <li><a href="#film" className="ml-footer-link" onClick={(e) => handleAnchorClick(e, '#film')}>Product Film</a></li>
-                <li><a href="#workflows" className="ml-footer-link" onClick={(e) => handleAnchorClick(e, '#workflows')}>Core Workflows</a></li>
-                <li><a href="#faq" className="ml-footer-link" onClick={(e) => handleAnchorClick(e, '#faq')}>FAQ</a></li>
-              </ul>
-            </div>
-
-            <div className="ml-footer-col-3">
-              <h3 className="ml-footer-heading">System</h3>
-              <ul className="ml-footer-list">
-                <li className="ml-footer-link" style={{ cursor: 'default' }}>Menty Co-Pilot</li>
-                <li className="ml-footer-link" style={{ cursor: 'default' }}>Regulation Vault</li>
-                <li className="ml-footer-link" style={{ cursor: 'default' }}>Form 4B Digital Seals</li>
-              </ul>
-            </div>
-
-            <div className="ml-footer-col-top">
-              <button
-                type="button"
-                className="ml-back-top"
-                onClick={(e) => handleAnchorClick(e, '#top')}
-              >
-                Back to top
-                <ArrowUp size={13} strokeWidth={1.6} />
-              </button>
-            </div>
-          </div>
-
-          <div className="ml-footer-wordmark-wrap" aria-hidden="true">
-            <span className="ml-footer-wordmark">Menty</span>
-          </div>
-
-          <div className="ml-footer-bottom">
-            <span>Menty Academic Portal · Student · Mentor · Dean</span>
-            <span>IST (India Standard Time)</span>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
       {/* Fullscreen Video Lightbox Modal */}
       {lightboxOpen && (
