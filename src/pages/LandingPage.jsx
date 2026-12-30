@@ -53,8 +53,8 @@ const LEDGER_HOTSPOTS = [
     subheading: 'Statutory Form 4B approvals in a single endorsement',
     sentence:
       'Medical petitions arrive with verified attendance math and mentor context already attached, ready for the Dean’s digital seal in one click.',
-    src: '/landing/screens/12-dean-overview.png',
-    alt: 'Menty Dean Dashboard Form 4B digital seal endorsement queue'
+    src: '/landing/screens/15-dean-activity-seals-dark.png',
+    alt: 'Menty Dean Activity Feed and Form 4B Digital Seal Endorsement queue in dark mode'
   }
 ];
 
@@ -308,7 +308,7 @@ export default function LandingPage() {
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const activeLedgerId = hoveredLedgerId || lockedLedgerId;
+  const activeLedgerId = lockedLedgerId || hoveredLedgerId;
   const activeLedger = LEDGER_HOTSPOTS.find((item) => item.id === activeLedgerId) || null;
   const activePortalIndex = PORTAL_DATA.findIndex((p) => p.id === activePortalId);
   const activePortal = PORTAL_DATA[activePortalIndex] || PORTAL_DATA[0];
@@ -783,17 +783,6 @@ export default function LandingPage() {
 
             <div className="ml-layer-inner ml-ledger-inner">
               <div className="ml-container ml-ledger-container">
-                <div className="ml-meta-row">
-                  <span className="ml-meta-label">
-                    <span className="ml-meta-dot" aria-hidden="true" />
-                    One ledger, three desks
-                  </span>
-                  <span className="ml-meta-index">(Menty — 01)</span>
-                  <span className="ml-meta-right">
-                    {activeLedger ? activeLedger.eyebrow : 'Shared academic record'}
-                  </span>
-                </div>
-
                 <div className="ml-ledger-center">
                   <h2 className="ml-ledger-statement">
                     Every{' '}
@@ -845,12 +834,11 @@ export default function LandingPage() {
                   </h2>
 
                   <div className="ml-ledger-detail" aria-live="polite">
-                    {activeLedger ? (
+                    {activeLedger && (
                       <div key={activeLedger.id} className="ml-ledger-detail-card">
                         <div className="ml-ledger-mask">
                           <span className="ml-ledger-detail-eyebrow ml-ledger-rise ml-ledger-rise-1">
                             {activeLedger.eyebrow}
-                            {lockedLedgerId === activeLedger.id ? ' · Locked' : ''}
                           </span>
                         </div>
                         <div className="ml-ledger-mask">
@@ -864,10 +852,6 @@ export default function LandingPage() {
                           </p>
                         </div>
                       </div>
-                    ) : (
-                      <p className="ml-ledger-hint">
-                        Hover or click an underlined phrase to preview its live surface
-                      </p>
                     )}
                   </div>
                 </div>
