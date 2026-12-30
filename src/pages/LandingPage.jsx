@@ -252,7 +252,6 @@ function MentyMarkSvg({ size = 22 }) {
 export default function LandingPage() {
   const pageRef = useRef(null);
   const introRef = useRef(null);
-  const pushSurfaceRef = useRef(null);
   const headerRef = useRef(null);
   const heroTitleRef = useRef(null);
   const lenisRef = useRef(null);
@@ -267,7 +266,6 @@ export default function LandingPage() {
 
   const [introDone, setIntroDone] = useState(prefersReduced);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [heroTheme, setHeroTheme] = useState('light');
   const [activePortalId, setActivePortalId] = useState('student');
   const [activeSubviewId, setActiveSubviewId] = useState('student-overview');
   const [activeWorkflowIdx, setActiveWorkflowIdx] = useState(0);
@@ -280,10 +278,13 @@ export default function LandingPage() {
   const activeSubview =
     activePortal.subviews.find((s) => s.id === activeSubviewId) || activePortal.subviews[0];
 
-  /* Exact Better Off Preloader-to-Hero Choreography (74059c5.js & 6e1a87c.js):
-   * 1. Leather intro recedes (scale 0.95, y -120) as paper hero pushes up (1.5s, "snappy")
-   * 2. Nav + left blurb + stage enter with soft fade-lift (y 48 -> 0, 1.25s, stagger 0.1s, expo.out)
-   * 3. Main headline SplitText lines rise cleanly out of overflow:hidden slots (yPercent 100 -> 0, 1.25s, stagger 0.1s, power3.out at 0.9s)
+  /* Exact Better Off Preloader Curtain-Wipe + 3-Layer Hero Wave (74059c5.js):
+   * 1. Leather intro clips smoothly upward from bottom (clipPath inset 0% -> 100%, 1.5s, "snappy")
+   *    while the engraved signature gently recedes (scale 0.82, y -96).
+   *    Because the hero page stays at y=0 the entire time (no full-document GPU layer teardown),
+   *    there is ZERO post-reveal frame flash or snap when the intro unmounts.
+   * 2. Nav + left blurb enter with soft fade-lift (y 48 -> 0, 1.25s, stagger 0.1s, expo.out)
+   * 3. Main headline SplitText lines rise cleanly out of overflow:hidden slots (1.25s, stagger 0.1s, power3.out)
    * 4. Giant WELCOME + Eye-Tracker marquee rises on the same 0.9s beat with a heavier 1.75s expo.out settle
    */
   const runPushReveal = useCallback(() => {
@@ -291,15 +292,9 @@ export default function LandingPage() {
     hasPushedRef.current = true;
 
     const introEl = introRef.current;
-    const pushEl = pushSurfaceRef.current;
     const marqueeEl = pageRef.current?.querySelector('.ml-hero-marquee');
     const fadeEls = pageRef.current?.querySelectorAll('.ml-hero-fade');
     const headerEl = headerRef.current;
-
-    if (!pushEl) {
-      setIntroDone(true);
-      return;
-    }
 
     let heroSplit = null;
     if (heroTitleRef.current) {
@@ -317,33 +312,28 @@ export default function LandingPage() {
 
     const tl = gsap.timeline({
       onComplete: () => {
-        // Release only the animated properties so SplitText line boxes & layout never reflow/flash
-        pushEl.classList.add('is-settled');
-        gsap.set(pushEl, { clearProps: 'transform' });
         if (fadeList.length) gsap.set(fadeList, { clearProps: 'transform,opacity,visibility' });
         if (marqueeEl) gsap.set(marqueeEl, { clearProps: 'transform' });
         if (heroSplit?.lines?.length) gsap.set(heroSplit.lines, { clearProps: 'transform' });
         setIntroDone(true);
-        ScrollTrigger.refresh(true);
       }
     });
 
-    // 1. Outgoing leather sheet recedes behind a dim veil ("snappy", 1.5s)
+    // 1. Leather curtain wipes upward from the bottom edge (Better Off --clip-y-reverse, 1.5s, "snappy")
     if (introEl) {
-      const dim = introEl.querySelector('.ml-intro-dim');
-      tl.to(introEl, { scale: 0.95, y: -120, duration: 1.5, ease: 'snappy' }, 0);
-      if (dim) tl.to(dim, { opacity: 0.52, duration: 1.0, ease: 'power1.out' }, 0);
+      const center = introEl.querySelector('.ml-intro-center');
+      const skip = introEl.querySelector('.ml-intro-skip');
+      if (skip) tl.to(skip, { autoAlpha: 0, duration: 0.25, ease: 'power1.out' }, 0);
+      if (center) tl.to(center, { scale: 0.82, y: -96, duration: 1.5, ease: 'snappy' }, 0);
+      tl.fromTo(
+        introEl,
+        { clipPath: 'inset(0% 0% 0% 0%)' },
+        { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.5, ease: 'snappy' },
+        0
+      );
     }
 
-    // 2. Incoming hero sheet pushes straight up from bottom of viewport ("snappy", 1.5s)
-    tl.fromTo(
-      pushEl,
-      { y: () => window.innerHeight },
-      { y: 0, duration: 1.5, ease: 'snappy' },
-      0
-    );
-
-    // 3. Top nav + left blurb + stage: soft fade + 3rem lift (1.25s, stagger 0.1s, expo.out)
+    // 2. Top nav + left blurb: soft fade + 3rem lift (1.25s, stagger 0.1s, expo.out)
     if (fadeList.length) {
       tl.fromTo(
         fadeList,
@@ -353,7 +343,7 @@ export default function LandingPage() {
       );
     }
 
-    // 4. Main headline: line-by-line masked rise, zero fade (1.25s, stagger 0.1s, power3.out at 0.9s)
+    // 3. Main headline: line-by-line masked rise, zero fade (1.25s, stagger 0.1s, power3.out at 0.9s)
     if (heroSplit?.lines?.length) {
       tl.fromTo(
         heroSplit.lines,
@@ -363,7 +353,7 @@ export default function LandingPage() {
       );
     }
 
-    // 5. Giant WELCOME + Eye-Tracker marquee: heavy masked rise (1.75s, expo.out at 0.9s)
+    // 4. Giant WELCOME + Eye-Tracker marquee: heavy masked rise (1.75s, expo.out at 0.9s)
     if (marqueeEl) {
       tl.fromTo(
         marqueeEl,
@@ -374,12 +364,9 @@ export default function LandingPage() {
     }
   }, []);
 
-  // Pre-set initial hidden state for PUSH reveal while leather engraving runs
+  // Pre-set initial hidden state for hero elements behind the leather curtain
   useEffect(() => {
     if (prefersReduced || hasPushedRef.current) return;
-    if (pushSurfaceRef.current) {
-      gsap.set(pushSurfaceRef.current, { y: window.innerHeight });
-    }
     if (headerRef.current) {
       gsap.set(headerRef.current, { autoAlpha: 0, y: 48 });
     }
@@ -436,9 +423,9 @@ export default function LandingPage() {
   }
 
   // Lenis inertial smooth scroll + SplitText below-the-fold reveals + Better Off data-layered curtains
-  // IMPORTANT: Create ScrollTriggers ONLY after introDone so .ml-push-surface is at y=0 (exact geometry).
+  // Mount immediately at y=0 (zero post-intro layer swap or flash); pause Lenis only while intro plays.
   useEffect(() => {
-    if (prefersReduced || !pageRef.current || !introDone) return undefined;
+    if (prefersReduced || !pageRef.current) return undefined;
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -449,6 +436,7 @@ export default function LandingPage() {
       autoRaf: false
     });
     lenisRef.current = lenis;
+    if (!introDone) lenis.stop();
     lenis.on('scroll', ScrollTrigger.update);
 
     const onTick = (time) => lenis.raf(time * 1000);
@@ -561,7 +549,14 @@ export default function LandingPage() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [prefersReduced, introDone]);
+  }, [prefersReduced]);
+
+  // Resume Lenis once the intro curtain finishes wiping away
+  useEffect(() => {
+    if (introDone && !menuOpen && !lightboxOpen) {
+      lenisRef.current?.start();
+    }
+  }, [introDone, menuOpen, lightboxOpen]);
 
   // Lock Lenis + Escape for mobile menu or video lightbox
   useEffect(() => {
@@ -592,7 +587,7 @@ export default function LandingPage() {
   }, [menuOpen, lightboxOpen, introDone]);
 
   return (
-    <div className={`ml-page${!introDone ? ' is-intro-active' : ''}`} ref={pageRef}>
+    <div className="ml-page" ref={pageRef}>
       {/* Leather + Burnished Ochre Handwritten "menty" Engraving Intro */}
       {!introDone && (
         <MentyEngravedIntro
@@ -683,12 +678,12 @@ export default function LandingPage() {
         </>
       )}
 
-      {/* Main page surface that PUSHES up over the leather engraving intro */}
-      <div className={`ml-push-surface${introDone ? ' is-settled' : ''}`} ref={pushSurfaceRef}>
+      {/* Main editorial landing flow — stays cleanly at y=0 behind the intro curtain */}
+      <div className="ml-push-surface">
         <main id="top">
-          {/* 1. Opening Hero — Layer 1 */}
+          {/* 1. Opening Hero — Full 100dvh Viewport Sheet (Layer 1) */}
           <section className="ml-band--paper ml-hero ml-layer ml-layer--clip ml-layer-1" data-layered="true">
-            <div className="ml-layer-inner">
+            <div className="ml-layer-inner ml-hero-inner">
               <div className="ml-container">
                 <div className="ml-grid ml-hero-top">
                   <div className="ml-hero-aside ml-hero-fade">
@@ -714,53 +709,8 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Better Off bottom-first WELCOME marquee + interactive Eye-Tracker Bot */}
+              {/* Better Off full-bleed WELCOME marquee + interactive Eye-Tracker Bot */}
               <WelcomeMarquee />
-
-              <div className="ml-container">
-                <div className="ml-stage-wrap ml-hero-fade">
-                  <div className="ml-stage-chrome">
-                    <span className="ml-stage-caption">
-                      Live capture · Student Overview ({heroTheme === 'light' ? 'Archival Paper' : 'Warm Charcoal'})
-                    </span>
-                    <div className="ml-surface-switch" role="group" aria-label="Preview theme surface">
-                      <button
-                        type="button"
-                        className={`ml-surface-btn${heroTheme === 'light' ? ' is-active' : ''}`}
-                        aria-pressed={heroTheme === 'light'}
-                        onClick={() => setHeroTheme('light')}
-                      >
-                        Paper
-                      </button>
-                      <button
-                        type="button"
-                        className={`ml-surface-btn${heroTheme === 'dark' ? ' is-active' : ''}`}
-                        aria-pressed={heroTheme === 'dark'}
-                        onClick={() => setHeroTheme('dark')}
-                      >
-                        Charcoal
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="ml-stage-frame">
-                    <img
-                      src="/landing/screens/07-student-overview-light.png"
-                      alt="Menty Student Overview in archival stone paper light mode"
-                      className={`ml-stage-img${heroTheme === 'light' ? ' is-visible' : ''}`}
-                      width="1920"
-                      height="1080"
-                    />
-                    <img
-                      src="/landing/screens/02-student-overview-dark.png"
-                      alt="Menty Student Overview in warm charcoal dark mode"
-                      className={`ml-stage-img${heroTheme === 'dark' ? ' is-visible' : ''}`}
-                      width="1920"
-                      height="1080"
-                    />
-                  </div>
-                </div>
-              </div>
             </div>
             <div className="ml-layer-veil" aria-hidden="true" />
           </section>

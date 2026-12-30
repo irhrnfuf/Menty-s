@@ -622,12 +622,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
   justify-content: center;
   background: #23160e;
   cursor: pointer;
-  transform-origin: center top;
-  will-change: transform, opacity;
-}
-
-.ml-page.is-intro-active {
-  background: #23160e;
+  will-change: clip-path;
 }
 
 .ml-intro-leather {
@@ -701,13 +696,6 @@ html:has(.ml-page) body::-webkit-scrollbar,
 
 .ml-push-surface {
   position: relative;
-  z-index: 210;
-  will-change: transform;
-}
-
-.ml-push-surface.is-settled {
-  z-index: auto;
-  will-change: auto;
 }
 
 /* ============================================================================
@@ -716,7 +704,8 @@ html:has(.ml-page) body::-webkit-scrollbar,
 .ml-marquee-shell {
   width: 100%;
   overflow: hidden;
-  padding-block: clamp(12px, 2vw, 24px) clamp(24px, 3.2vw, 44px);
+  padding-top: clamp(8px, 1.4vw, 18px);
+  padding-bottom: 0;
   user-select: none;
 }
 
@@ -727,6 +716,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
 
 .ml-marquee-rise {
   width: 100%;
+  padding-bottom: clamp(56px, 5.5vw, 76px);
   will-change: transform;
 }
 
@@ -734,7 +724,7 @@ html:has(.ml-page) body::-webkit-scrollbar,
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: mlMarqueeScroll 26s linear infinite;
+  animation: mlMarqueeScroll 28s linear infinite;
 }
 
 .ml-marquee-group {
@@ -746,27 +736,38 @@ html:has(.ml-page) body::-webkit-scrollbar,
 .ml-marquee-unit {
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2.2vw, 36px);
-  padding-right: clamp(18px, 2.2vw, 36px);
+  gap: clamp(22px, 2.6vw, 44px);
+  padding-right: clamp(22px, 2.6vw, 44px);
 }
 
 .ml-marquee-word {
   font-family: var(--ml-font-sans);
-  font-size: clamp(78px, 14vw, 210px);
+  font-size: clamp(112px, 20.5vw, 300px);
   font-weight: 700;
-  line-height: 0.84;
+  line-height: 0.82;
   letter-spacing: -0.055em;
   color: var(--ml-ink-light);
   text-transform: uppercase;
   white-space: nowrap;
 }
 
+.ml-eye-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .ml-eye-tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: clamp(66px, 11.8vw, 176px);
-  height: clamp(66px, 11.8vw, 176px);
+  width: clamp(94px, 17.2vw, 252px);
+  height: clamp(94px, 17.2vw, 252px);
+  padding: 0;
+  border: 0;
+  background: transparent;
   flex-shrink: 0;
   cursor: pointer;
   transition: transform 220ms var(--ml-ease);
@@ -774,7 +775,54 @@ html:has(.ml-page) body::-webkit-scrollbar,
 
 @media (hover: hover) and (pointer: fine) {
   .ml-eye-tile:hover {
-    transform: scale(1.045);
+    transform: scale(1.04);
+  }
+}
+
+.ml-eye-tile:active {
+  transform: scale(0.95);
+}
+
+.ml-eye-pill {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #1c1917;
+  color: #f7f5f0;
+  font-family: var(--ml-font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  box-shadow: 0 12px 28px -8px rgba(28, 25, 23, 0.34);
+  pointer-events: none;
+  animation: mlEyePillPop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ml-eye-pill::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 6px solid #1c1917;
+}
+
+@keyframes mlEyePillPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
   }
 }
 
@@ -803,16 +851,27 @@ html:has(.ml-page) body::-webkit-scrollbar,
 }
 
 /* ============================================================================
-   Section 1 — Opening Hero (#F7F5F0)
+   Section 1 — Opening Hero (#F7F5F0, full 100dvh viewport sheet)
    ============================================================================ */
 .ml-hero {
-  padding-top: clamp(92px, 9.5vw, 132px);
-  padding-bottom: clamp(48px, 6vw, 88px);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ml-hero-inner {
+  flex: 1 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: clamp(112px, 11.5vw, 152px);
+  padding-bottom: clamp(8px, 1.4vw, 18px);
 }
 
 .ml-hero-top {
   align-items: end;
-  margin-bottom: clamp(40px, 5vw, 68px);
+  margin-bottom: clamp(24px, 3vw, 44px);
 }
 
 .ml-hero-aside {
