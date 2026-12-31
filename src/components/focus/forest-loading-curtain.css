@@ -1,0 +1,313 @@
+/* ==========================================================================
+   Forest Sanctuary — GSAP Botanical Skeleton Loader & Automatic PUSH Stage
+   ========================================================================== */
+
+.forest-launch-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2400;
+  background: #121411;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Live Forest Sanctuary Game Layer (pushes up from yPercent: 100 -> 0) */
+.forest-game-push-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  will-change: transform, border-radius;
+  z-index: 2;
+}
+
+/* Loading Curtain Layer (pushes out to yPercent: -100) */
+.forest-loader-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(18px, 2.8vw, 32px);
+  background:
+    radial-gradient(62% 54% at 50% 48%, rgba(44, 62, 46, 0.42) 0%, rgba(20, 23, 19, 0.92) 64%, #111310 100%);
+  color: #f1f0ed;
+  overflow: hidden;
+  will-change: transform;
+  user-select: none;
+}
+
+.forest-loader-veil {
+  position: absolute;
+  inset: 0;
+  background: #0a0b09;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.forest-loader-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  will-change: transform, opacity;
+}
+
+/* Subtle atmospheric firefly motes */
+.forest-loader-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.forest-mote {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d8ad60;
+  opacity: 0.35;
+  box-shadow: 0 0 12px rgba(216, 173, 96, 0.55);
+}
+
+/* Shimmer Skeleton Blocks (Game HUD Silhouette) */
+.forest-skel-block {
+  position: relative;
+  overflow: hidden;
+  background: rgba(241, 240, 237, 0.055);
+  border: 1px solid rgba(241, 240, 237, 0.08);
+  border-radius: 999px;
+}
+
+.forest-skel-block::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(216, 173, 96, 0.14) 50%,
+    transparent 100%
+  );
+  animation: forestSkelSweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes forestSkelSweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Top HUD Skeleton Row */
+.forest-loader-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.forest-loader-hud-left,
+.forest-loader-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.forest-skel-pill-brand {
+  height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: rgba(23, 25, 22, 0.72);
+  border: 1px solid rgba(216, 173, 96, 0.26);
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d8ad60;
+}
+
+.forest-skel-pill-sm {
+  width: 78px;
+  height: 32px;
+}
+
+.forest-skel-pill-md {
+  width: 112px;
+  height: 32px;
+}
+
+.forest-skel-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+/* Center Botanical Growth Stage */
+.forest-loader-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.forest-botanical-stage {
+  position: relative;
+  width: clamp(190px, 24vw, 248px);
+  height: clamp(190px, 24vw, 248px);
+  display: grid;
+  place-items: center;
+}
+
+.forest-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.forest-ring-track {
+  fill: none;
+  stroke: rgba(241, 240, 237, 0.08);
+  stroke-width: 2;
+}
+
+.forest-ring-progress {
+  fill: none;
+  stroke: #d8ad60;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.forest-tree-svg {
+  position: relative;
+  z-index: 2;
+  width: 68%;
+  height: 68%;
+  overflow: visible;
+}
+
+.forest-loader-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.forest-loader-title {
+  margin: 0;
+  font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #f4f2ee;
+}
+
+.forest-loader-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 12px;
+  color: #a6a29a;
+  font-variant-numeric: tabular-nums;
+}
+
+.forest-loader-pct {
+  color: #d8ad60;
+  font-weight: 600;
+  min-width: 3.4ch;
+  text-align: end;
+}
+
+.forest-loader-sep {
+  opacity: 0.4;
+}
+
+.forest-loader-stage-label {
+  min-width: 18ch;
+  text-align: start;
+}
+
+/* Bottom Controls Skeleton Row (mirrors Forest Sanctuary dock) */
+.forest-loader-hud-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.forest-skel-meadow-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.forest-skel-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.forest-skel-dock {
+  width: min(440px, 92vw);
+  height: 54px;
+  border-radius: 16px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(24, 26, 23, 0.78);
+  border: 1px solid rgba(241, 240, 237, 0.08);
+}
+
+.forest-skel-dock-timer {
+  width: 84px;
+  height: 28px;
+}
+
+.forest-skel-dock-cta {
+  width: 146px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(216, 173, 96, 0.14);
+  border-color: rgba(216, 173, 96, 0.24);
+}
+
+.forest-skel-dock-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.forest-skel-dock-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forest-skel-block::after {
+    animation: none;
+  }
+}

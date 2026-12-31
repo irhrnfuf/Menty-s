@@ -296,12 +296,14 @@ export interface ForestSanctuaryProps {
   onClose?: () => void;
   onProgressChange?: (progress: SavedSanctuaryProgress) => void;
   onSessionComplete?: (minutes: number) => void;
+  onReady?: () => void;
 }
 
 export default function App({
   onClose,
   onProgressChange,
   onSessionComplete,
+  onReady,
 }: ForestSanctuaryProps = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stepperRef = useRef<ReturnType<typeof createFixedStepper>>();
@@ -317,6 +319,14 @@ export default function App({
   const {assets, isReady: assetsReady} = useAssets(ASSETS_MANIFEST);
   const isPageVisible = usePageVisibility();
   const isMobile = useIsMobile();
+
+  const readySignaledRef = useRef(false);
+  useEffect(() => {
+    if (assetsReady && !readySignaledRef.current) {
+      readySignaledRef.current = true;
+      onReady?.();
+    }
+  }, [assetsReady, onReady]);
 
   const canvasWidth = getConfig('baseCanvasWidth');
   const canvasHeight = getConfig('baseCanvasHeight');

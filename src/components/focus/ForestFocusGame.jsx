@@ -2,8 +2,9 @@
 
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Flame, Play, Sparkles, Star, Trees } from 'lucide-react';
+import { Flame, Play, Star, Trees } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.jsx';
+import ForestLoadingCurtain from './ForestLoadingCurtain.jsx';
 import { ASSETS_MANIFEST } from './playground/constants';
 import {
   computePlanterLevel,
@@ -22,6 +23,22 @@ export default function ForestFocusGame({ inline = false } = {}) {
   const hostRef = useRef(null);
 
   const [sanctuaryOpen, setSanctuaryOpen] = useState(false);
+  const [sanctuaryAssetsReady, setSanctuaryAssetsReady] = useState(false);
+  const [showLoaderCurtain, setShowLoaderCurtain] = useState(false);
+  const gameLayerRef = useRef(null);
+
+  const openSanctuary = useCallback(() => {
+    setSanctuaryAssetsReady(false);
+    setShowLoaderCurtain(true);
+    setSanctuaryOpen(true);
+  }, []);
+
+  const closeSanctuary = useCallback(() => {
+    setProgress(loadSavedProgress());
+    setSanctuaryOpen(false);
+    setShowLoaderCurtain(false);
+    setSanctuaryAssetsReady(false);
+  }, []);
   const [progress, setProgress] = useState(() => loadSavedProgress());
   const [streak, setStreak] = useState({
     focusStreak: 0,
@@ -144,13 +161,13 @@ export default function ForestFocusGame({ inline = false } = {}) {
   const cardContent = (
     <div
       className="forest-card"
-      onClick={() => setSanctuaryOpen(true)}
+      onClick={openSanctuary}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          setSanctuaryOpen(true);
+          openSanctuary();
         }
       }}
       aria-label="Open Forest Focus Sanctuary"
@@ -352,7 +369,7 @@ export default function ForestFocusGame({ inline = false } = {}) {
             className="focus-btn-action primary forest-primary-btn"
             onClick={(e) => {
               e.stopPropagation();
-              setSanctuaryOpen(true);
+              openSanctuary();
             }}
           >
             <Play size={15} />
@@ -365,37 +382,28 @@ export default function ForestFocusGame({ inline = false } = {}) {
 
   const sanctuaryPortal = sanctuaryOpen
     ? createPortal(
-        <Suspense
-          fallback={
-            <div
-              style={{
-                position: 'fixed',
-                inset: 0,
-                zIndex: 1500,
-                background: '#171717',
-                color: '#F1F0ED',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '10px',
-                fontFamily: 'var(--font-mono)'
-              }}
-            >
-              <Sparkles size={28} />
-              <span style={{ fontWeight: 700 }}>Loading Forest Sanctuary...</span>
-            </div>
-          }
-        >
-          <SanctuaryApp
-            onClose={() => {
-              setProgress(loadSavedProgress());
-              setSanctuaryOpen(false);
-            }}
-            onProgressChange={setProgress}
-            onSessionComplete={handleSessionComplete}
-          />
-        </Suspense>,
+        <div className="forest-launch-stage">
+          <div ref={gameLayerRef} className="forest-game-push-layer">
+            <Suspense fallback={null}>
+              <SanctuaryApp
+                onClose={closeSanctuary}
+                onProgressChange={setProgress}
+                onSessionComplete={handleSessionComplete}
+                onReady={() => setSanctuaryAssetsReady(true)}
+              />
+            </Suspense>
+          </div>
+          {showLoaderCurtain && (
+            <ForestLoadingCurtain
+              gameReady={sanctuaryAssetsReady}
+              speciesName={speciesSpec.name}
+              landscapeName={landscapeSpec.name}
+              planterLevel={planterLevel}
+              gameLayerRef={gameLayerRef}
+              onPushComplete={() => setShowLoaderCurtain(false)}
+            />
+          )}
+        </div>,
         document.body
       )
     : null;
