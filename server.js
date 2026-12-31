@@ -1075,10 +1075,13 @@ app.post('/api/auth/register', authLimiter, async (req, res) => {
       roll_no: cleanRollNo
     });
     if (userErr) {
+      console.error('[Registration] Supabase users insert failed:', userErr.message);
       return res.status(500).json({ success: false, message: 'Unable to save your account. Please try again.' });
     }
 
     const parsedCourse = cleanCourse.split('·')[0].trim() || 'BCA';
+    const semMatch = cleanCourse.match(/sem(?:ester)?\s*(\d+)/i);
+    const parsedSemester = semMatch ? Math.min(8, Math.max(1, Number(semMatch[1]))) : 4;
     const { error: studentErr } = await supabaseAdmin.from('students').insert({
       id: studentId,
       user_id: studentId,
@@ -1086,14 +1089,15 @@ app.post('/api/auth/register', authLimiter, async (req, res) => {
       name: cleanName,
       roll_no: cleanRollNo,
       course: parsedCourse,
-      semester: 4,
+      semester: parsedSemester,
       attendance_pct: 0,
       missed_labs: 0,
       risk_level: 'on-track',
-      priority_reason: 'New Enrollment',
-      follow_up_status: 'followed_up'
+      priority_reason: 'Academics',
+      follow_up_status: 'resolved'
     });
     if (studentErr) {
+      console.error('[Registration] Supabase students insert failed:', studentErr.message);
       await supabaseAdmin.from('users').delete().eq('id', studentId);
       return res.status(500).json({ success: false, message: 'Unable to save your student profile. Please try again.' });
     }
