@@ -5697,7 +5697,7 @@ body:has(#authScreen:not([hidden])) {
 .sso-back-btn {
   border: none;
   background: transparent;
-  color: var(--text-link);
+  color: var(--text-primary);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
