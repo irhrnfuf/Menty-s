@@ -5238,15 +5238,10 @@ body:has(#authScreen:not([hidden])) {
 }
 
 .auth-footer a::after {
-  background: var(--accent-ochre, #d8ad60);
+  background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
   transition-delay: 0.14s;
-}
-
-[data-theme="light"] .auth-footer a::after,
-.light-mode .auth-footer a::after {
-  background: #8c5e11;
 }
 
 @media (hover: hover) and (pointer: fine) {
