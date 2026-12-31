@@ -5211,17 +5211,59 @@ body:has(#authScreen:not([hidden])) {
 }
 
 .auth-footer a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   color: var(--text-primary);
   font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--border-secondary);
-  transition: text-decoration-color 140ms ease;
+  text-decoration: none;
+  padding-bottom: 3px;
+}
+
+.auth-footer a::before,
+.auth-footer a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-footer a::before {
+  background: var(--border-secondary, rgba(241, 240, 237, 0.35));
+  transform: scaleX(1);
+  transform-origin: right;
+}
+
+.auth-footer a::after {
+  background: var(--accent-ochre, #d8ad60);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition-delay: 0.14s;
+}
+
+[data-theme="light"] .auth-footer a::after,
+.light-mode .auth-footer a::after {
+  background: #8c5e11;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .auth-footer a:hover {
-    text-decoration-color: var(--text-primary);
+  .auth-footer a:hover::before,
+  .auth-footer a:focus-visible::before {
+    transform: scaleX(0);
+  }
+  .auth-footer a:hover::after,
+  .auth-footer a:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-footer a::before,
+  .auth-footer a::after {
+    transition: none;
   }
 }
 

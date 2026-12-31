@@ -391,7 +391,7 @@ export default function LoginForm() {
         )}
         <div className="auth-footer">
           <span>New to Menty?</span>
-          <Link to="/signup">Create a student account</Link>
+          <Link to="/signup">Create new account</Link>
         </div>
       </div>
     </div>
