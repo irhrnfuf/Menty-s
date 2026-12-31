@@ -5461,21 +5461,31 @@ body:has(#authScreen:not([hidden])) {
 
 .pwd-toggle-btn {
   position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 4px;
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
+  width: 34px;
+  height: 34px;
+  transform: none;
+  transform-origin: center;
   background: none;
   border: 0;
   color: var(--text-tertiary);
   cursor: pointer;
-  padding: 4px;
-  display: flex;
+  padding: 0;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 6px;
   z-index: 5;
   pointer-events: auto;
-  transition: color 150ms var(--ease-out);
+  transition: color 150ms var(--ease-out), transform 100ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pwd-toggle-btn:not(:disabled):active {
+  transform: scale(0.94);
+  transition: transform 80ms ease-out;
 }
 
 .pwd-toggle-btn--input-bottom {

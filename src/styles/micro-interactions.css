@@ -238,10 +238,17 @@ a.auth-submit-btn,
   width: 36px !important;
   height: 36px !important;
   right: 4px !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  margin: auto 0 !important;
   padding: 0 !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.pwd-toggle-btn:not(:disabled):active {
+  transform: scale(0.94) !important;
 }
 
 .demo-access-box {
