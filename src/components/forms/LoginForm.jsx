@@ -321,6 +321,8 @@ export default function LoginForm() {
                 type="button"
                 className="pwd-toggle-btn"
                 aria-label={passwordVisible ? 'Hide password' : 'Show password'}
+                aria-pressed={passwordVisible}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setPasswordVisible((visible) => !visible)}
               >
                 {passwordVisible ? <EyeOff className="lucide" /> : <Eye className="lucide" />}

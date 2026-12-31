@@ -305,6 +305,8 @@ export default function RegistrationForm() {
                     type="button"
                     className="pwd-toggle-btn"
                     aria-label={passwordVisible ? 'Hide password' : 'Show password'}
+                    aria-pressed={passwordVisible}
+                    onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setPasswordVisible((visible) => !visible)}
                   >
                     {passwordVisible ? <EyeOff className="lucide" size={15} /> : <Eye className="lucide" size={15} />}
@@ -330,6 +332,8 @@ export default function RegistrationForm() {
                     type="button"
                     className="pwd-toggle-btn"
                     aria-label={confirmPasswordVisible ? 'Hide confirmation password' : 'Show confirmation password'}
+                    aria-pressed={confirmPasswordVisible}
+                    onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setConfirmPasswordVisible((visible) => !visible)}
                   >
                     {confirmPasswordVisible ? <EyeOff className="lucide" size={15} /> : <Eye className="lucide" size={15} />}

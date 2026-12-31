@@ -5453,6 +5453,12 @@ body:has(#authScreen:not([hidden])) {
   }
 }
 
+/* Suppress native Edge/IE password reveal & clear controls that collide with .pwd-toggle-btn */
+.input-wrap input[type="password"]::-ms-reveal,
+.input-wrap input[type="password"]::-ms-clear {
+  display: none;
+}
+
 .pwd-toggle-btn {
   position: absolute;
   right: 10px;
@@ -5467,7 +5473,8 @@ body:has(#authScreen:not([hidden])) {
   align-items: center;
   justify-content: center;
   border-radius: 6px;
-  z-index: 2;
+  z-index: 5;
+  pointer-events: auto;
   transition: color 150ms var(--ease-out);
 }
 
